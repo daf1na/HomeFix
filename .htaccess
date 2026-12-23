@@ -1,0 +1,33 @@
+# HOMEFIX - Rregullat e sigurisë dhe URL-ve për Apache (XAMPP / hosting)
+Options -Indexes
+DirectoryIndex index.php
+AddDefaultCharset UTF-8
+
+# Mbro skedarët e fshehur dhe sensitivë
+<FilesMatch "(^\.|\.(env|sql|log|ini|md|ts|tsx|mjs|sh)$|^(composer|package)(-lock)?\.json$|^(tsconfig|drizzle\.config)\.json$|^router\.php$)">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Dosjet e brendshme nuk hapen nga shfletuesi
+    RewriteRule ^(config|core|models|includes|database|logs|storage|scripts|src|node_modules|\.next)(/|$) - [F,L]
+
+    # URL të pastra pa ekstensionin .php (p.sh. /kerko -> kerko.php)
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}\.php -f
+    RewriteRule ^(.+?)/?$ $1.php [L]
+</IfModule>
+
+# Ridrejtimi në HTTPS (aktivizoni në prodhim)
+# <IfModule mod_rewrite.c>
+#     RewriteCond %{HTTPS} off
+#     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# </IfModule>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

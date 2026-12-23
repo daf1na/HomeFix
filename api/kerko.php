@@ -1,0 +1,46 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * API (AJAX) - Kërkimi i mjeshtrave. Kthen JSON me HTML-në e rezultateve.
+ * GET /api/kerko.php?kategoria=2&qyteti=Prishtinë&page=1 ...
+ */
+require_once __DIR__ . '/../config/bootstrap.php';
+
+header('Content-Type: application/json; charset=utf-8');
+
+try {
+    if (!empty($_GET['clear'])) {
+        Security::clearPreferences();
+    }
+    $filters = searchFiltersFromRequest();
+    if (empty($_GET['clear']) && ($filters['qyteti'] !== '' || $filters['renditja'] !== '' || $filters['kategoria'] > 0)) {
+        $slug = '';
+        if ($filters['kategoria'] > 0) {
+            foreach (Craftsmen::categories() as $cat) {
+                if ((int) $cat['ID_Kategoria'] === (int) $filters['kategoria']) {
+                    $slug = (string) $cat['Slug'];
+                    break;
+                }
+            }
+        }
+        Security::savePreferences(['kategoria' => $slug, 'qyteti' => $filters['qyteti'], 'renditja' => $filters['renditja']]);
+    }
+    $result = Craftsmen::search($filters, (int) $filters['page']);
+    $favIds = Auth::can('favorite.manage') ? Social::favoriteIds((int) Auth::id()) : [];
+    $query = array_filter($filters, static fn($k): bool => $k !== 'page', ARRAY_FILTER_USE_KEY);
+
+    echo json_encode([
+        'ok'    => true,
+        'total' => (int) $result['total'],
+        'pages' => (int) $result['pages'],
+        'html'  => searchResultsHtml($result, $query, $favIds, Auth::role()),
+    ], JSON_UNESCAPED_UNICODE);
+} catch (AppException $e) {
+    http_response_code(422);
+    echo json_encode(['ok' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+} catch (Throwable $e) {
+    Logger::error('Kërkimi AJAX dështoi', ['gabimi' => $e->getMessage()]);
+    http_response_code(500);
+    echo json_encode(['ok' => false, 'message' => 'Kërkimi nuk u krye. Provoni përsëri.'], JSON_UNESCAPED_UNICODE);
+}

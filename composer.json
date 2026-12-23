@@ -1,0 +1,24 @@
+{
+  "name": "homefix/marketplace",
+  "description": "HOMEFIX – Platforma e shërbimeve shtëpiake (PHP 8+, MySQL, PDO, Bootstrap 5, Chart.js)",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": ">=8.1",
+    "ext-pdo": "*",
+    "ext-pdo_mysql": "*",
+    "ext-mbstring": "*",
+    "ext-openssl": "*",
+    "ext-fileinfo": "*",
+    "ext-json": "*",
+    "ext-session": "*",
+    "ext-filter": "*"
+  },
+  "scripts": {
+    "serve": "php -S 127.0.0.1:8080 router.php",
+    "lint": "find . -maxdepth 3 -name '*.php' -not -path './node_modules/*' -print0 | xargs -0 -n1 php -l"
+  },
+  "config": {
+    "sort-packages": true
+  }
+}

@@ -1,0 +1,141 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../config/bootstrap.php';
+
+Auth::requireRole(Auth::ROLE_ADMIN);
+$adminId = (int) Auth::id();
+$pageTitle = 'Rezervimet & Vlerësimet';
+$layout = 'panel';
+
+$tab = (string) (filter_input(INPUT_GET, 'tab', FILTER_UNSAFE_RAW) ?? 'rezervimet');
+$tab = $tab === 'vleresimet' ? 'vleresimet' : 'rezervimet';
+$statusFilter = (string) (filter_input(INPUT_GET, 'statusi', FILTER_UNSAFE_RAW) ?? '');
+if (!in_array($statusFilter, Bookings::STATUSES, true)) {
+    $statusFilter = '';
+}
+$q = mb_substr(trim((string) (filter_input(INPUT_GET, 'q', FILTER_UNSAFE_RAW) ?? '')), 0, 100);
+$back = 'admin/rezervimet.php?tab=' . $tab;
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $action = (string) ($_POST['action'] ?? '');
+    try {
+        if ($action === 'statusi') {
+            Bookings::changeStatus((int) ($_POST['rezervimi'] ?? 0), (string) ($_POST['statusi'] ?? ''), $adminId, Auth::ROLE_ADMIN);
+            flash('success', 'Statusi u ndryshua nga administratori.');
+        } elseif ($action === 'rez_fshi') {
+            Admin::deleteBooking((int) ($_POST['id'] ?? 0));
+            flash('success', 'Rezervimi u fshi dhe u regjistrua në historik.');
+        } elseif ($action === 'vleresim_fshi') {
+            Admin::deleteReview((int) ($_POST['id'] ?? 0));
+            flash('success', 'Vlerësimi u fshi dhe mesatarja u rillogarit automatikisht nga triggeri.');
+        } else {
+            throw new AppException('Veprimi nuk njihet.');
+        }
+    } catch (AppException $e) {
+        flash('danger', $e->getMessage());
+    }
+    redirect($back);
+}
+
+$bookings = Bookings::all(['statusi' => $statusFilter, 'q' => $q]);
+$reviews = Admin::reviews();
+$counts = Bookings::countByStatus(Bookings::all([]));
+
+include __DIR__ . '/../includes/header.php';
+?>
+
+<div class="hf-page-head">
+    <div>
+        <h2>Rezervimet & vlerësimet</h2>
+        <p>Monitoroni çdo rezervim, ndryshoni statusin si administrator dhe moderoni vlerësimet.</p>
+    </div>
+    <a class="btn btn-hf-outline" href="<?= e(url('admin/raportet.php')) ?>"><i class="bi bi-download"></i> Eksporto CSV</a>
+</div>
+
+<ul class="nav hf-tabs mb-4">
+    <li class="nav-item"><a class="nav-link <?= $tab === 'rezervimet' ? 'active' : '' ?>" href="<?= e(url('admin/rezervimet.php')) ?>">Rezervimet (<?= count($bookings) ?>)</a></li>
+    <li class="nav-item"><a class="nav-link <?= $tab === 'vleresimet' ? 'active' : '' ?>" href="<?= e(url('admin/rezervimet.php?tab=vleresimet')) ?>">Vlerësimet (<?= count($reviews) ?>)</a></li>
+</ul>
+
+<?php if ($tab === 'rezervimet'): ?>
+    <form class="row g-2 mb-3" method="get" action="<?= e(url('admin/rezervimet.php')) ?>">
+        <div class="col-md-5"><input class="form-control" name="q" maxlength="100" value="<?= e($q) ?>" placeholder="Kërko sipas kodit, klientit, mjeshtrit ose shërbimit"></div>
+        <div class="col-md-4">
+            <select class="form-select" name="statusi">
+                <option value="">Çdo status</option>
+                <?php foreach (Bookings::STATUSES as $st): ?><option <?= $statusFilter === $st ? 'selected' : '' ?>><?= e($st) ?></option><?php endforeach; ?>
+            </select>
+        </div>
+        <div class="col-md-3"><button class="btn btn-hf-navy w-100"><i class="bi bi-funnel"></i> Filtro</button></div>
+    </form>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <?php foreach ($counts as $st => $n): ?><span class="hf-tag"><?= e($st) ?>: <?= (int) $n ?></span><?php endforeach; ?>
+    </div>
+
+    <div class="hf-card overflow-hidden reveal">
+        <div class="hf-table-wrap">
+            <table class="table hf-table align-middle mb-0">
+                <thead><tr><th>Kodi</th><th>Klienti → Mjeshtri</th><th>Shërbimi</th><th>Data</th><th>Çmimi</th><th>Statusi</th><th>Ndrysho statusin</th></tr></thead>
+                <tbody>
+                <?php foreach ($bookings as $b): ?>
+                    <tr>
+                        <td class="fw-bold text-navy text-nowrap"><?= e($b['Kodi']) ?></td>
+                        <td class="small"><?= e($b['KlientEmri'] . ' ' . $b['KlientMbiemri']) ?><div class="text-secondary">→ <?= e($b['MjeshtriEmri'] . ' ' . $b['MjeshtriMbiemri']) ?></div></td>
+                        <td><?= e($b['Sherbimi']) ?><div class="small text-secondary"><?= e($b['Qyteti']) ?></div></td>
+                        <td class="text-nowrap small"><?= e(formatDateSq($b['DataRezervimit'])) ?> · <?= e(substr((string) $b['OraRezervimit'], 0, 5)) ?></td>
+                        <td class="fw-bold text-nowrap"><?= e(money($b['Cmimi'])) ?></td>
+                        <td><?= statusBadge($b['Statusi']) ?></td>
+                        <td>
+                            <div class="d-flex gap-1 align-items-center">
+                                <form method="post" class="d-flex gap-1" action="<?= e(url($back)) ?>">
+                                    <?= Security::csrfField() ?>
+                                    <input type="hidden" name="action" value="statusi">
+                                    <input type="hidden" name="rezervimi" value="<?= (int) $b['ID_Rezervimi'] ?>">
+                                    <select class="form-select form-select-sm" name="statusi" style="min-width:125px">
+                                        <?php foreach (Bookings::STATUSES as $st): ?><option <?= $b['Statusi'] === $st ? 'selected' : '' ?>><?= e($st) ?></option><?php endforeach; ?>
+                                    </select>
+                                    <button class="btn btn-sm btn-hf-outline" title="Ruaj statusin"><i class="bi bi-check2"></i></button>
+                                </form>
+                                <form method="post" action="<?= e(url($back)) ?>">
+                                    <?= Security::csrfField() ?>
+                                    <input type="hidden" name="action" value="rez_fshi">
+                                    <input type="hidden" name="id" value="<?= (int) $b['ID_Rezervimi'] ?>">
+                                    <button class="btn btn-sm btn-hf-danger" data-confirm="Fshi këtë rezervim përgjithmonë?" title="Fshi"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                <?php if ($bookings === []): ?><tr><td colspan="7" class="text-center text-secondary py-4">Asnjë rezervim.</td></tr><?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+<?php else: ?>
+    <div class="hf-card overflow-hidden reveal">
+        <div class="hf-table-wrap">
+            <table class="table hf-table align-middle mb-0">
+                <thead><tr><th>Klienti</th><th>Mjeshtri</th><th>Yjet</th><th>Komenti</th><th>Rezervimi</th><th>Data</th><th class="text-end">Veprime</th></tr></thead>
+                <tbody>
+                <?php foreach ($reviews as $r): ?>
+                    <tr>
+                        <td class="fw-semibold"><?= e($r['Klienti']) ?></td>
+                        <td><?= e($r['Mjeshtri']) ?></td>
+                        <td><?= renderStars((float) $r['Yjet']) ?></td>
+                        <td class="small" style="max-width:320px"><?= e((string) ($r['Komenti'] ?? '—')) ?></td>
+                        <td class="small text-navy fw-bold"><?= e($r['Kodi']) ?></td>
+                        <td class="small text-nowrap"><?= e(formatDateSq((string) $r['KrijuarMe'])) ?></td>
+                        <td class="text-end">
+                            <form method="post" class="d-inline" action="<?= e(url($back)) ?>"><?= Security::csrfField() ?><input type="hidden" name="action" value="vleresim_fshi"><input type="hidden" name="id" value="<?= (int) $r['ID_Vleresimi'] ?>"><button class="btn btn-sm btn-hf-danger" data-confirm="Fshi këtë vlerësim?"><i class="bi bi-trash"></i></button></form>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                <?php if ($reviews === []): ?><tr><td colspan="7" class="text-center text-secondary py-4">Asnjë vlerësim.</td></tr><?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+<?php endif; ?>
+
+<?php include __DIR__ . '/../includes/footer.php';
