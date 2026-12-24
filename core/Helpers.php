@@ -52,63 +52,97 @@ function redirect(string $path): never
     exit;
 }
 
-/** Shton një mesazh të përkohshëm (flash) në sesion. */
+/** Shton një mesazh të përkohshëm (flash) në sesion. Teksti në shqip përkthehet kur shfaqet. */
 function flash(string $type, string $message): void
 {
     $_SESSION['_flash'][] = ['type' => $type, 'msg' => $message];
 }
 
-/** Lexon dhe pastron mesazhet flash. */
+/** Lexon dhe pastron mesazhet flash, të përkthyera në gjuhën aktive. */
 function getFlashes(): array
 {
     $messages = $_SESSION['_flash'] ?? [];
     unset($_SESSION['_flash']);
+    foreach ($messages as &$message) {
+        $message['msg'] = td((string) $message['msg']);
+    }
+    unset($message);
     return $messages;
 }
 
-/** Formaton çmimin: 25,00 € */
+/** Përkthen tekstin e ndërfaqes (shqip → gjuha aktive). Shih Language::translate(). */
+function t(string $text, array $vars = []): string
+{
+    return Language::translate($text, $vars);
+}
+
+/** Përkthim me shumës: tn(3, '{n} vlerësim', '{n} vlerësime'). */
+function tn(int $count, string $singular, string $plural, array $vars = []): string
+{
+    return Language::translate($count === 1 ? $singular : $plural, ['n' => $count] + $vars);
+}
+
+/** Përkthen tekst që vjen nga DB-ja (kategori, shërbime, statuse, njoftime). Shih Language::translateData(). */
+function td(?string $text): string
+{
+    return Language::translateData($text);
+}
+
+/** Numër dhjetor sipas gjuhës: 4,8 (shqip) / 4.8 (anglisht). */
+function decimal(float|int|string|null $value, int $decimals = 1): string
+{
+    return Language::isEnglish()
+        ? number_format((float) $value, $decimals, '.', ',')
+        : number_format((float) $value, $decimals, ',', '.');
+}
+
+/** Formaton çmimin: 25,00 € (shqip) / €25.00 (anglisht). */
 function money(float|int|string|null $amount): string
 {
-    return number_format((float) $amount, 2, ',', '.') . ' €';
+    return Language::isEnglish() ? '€' . decimal($amount, 2) : decimal($amount, 2) . ' €';
 }
 
-/** Emrat e muajve dhe ditëve në shqip. */
-function monthsSq(): array
+/** Emrat e muajve sipas gjuhës aktive. */
+function months(): array
 {
-    return ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'];
+    return Language::isEnglish()
+        ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+        : ['janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor', 'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor'];
 }
 
-function weekdaysSq(): array
+/** Ditët e javës (1 = e hënë) sipas gjuhës aktive. */
+function weekdays(): array
 {
-    return [1 => 'E hënë', 2 => 'E martë', 3 => 'E mërkurë', 4 => 'E enjte', 5 => 'E premte', 6 => 'E shtunë', 7 => 'E diel'];
+    return Language::isEnglish()
+        ? [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday']
+        : [1 => 'E hënë', 2 => 'E martë', 3 => 'E mërkurë', 4 => 'E enjte', 5 => 'E premte', 6 => 'E shtunë', 7 => 'E diel'];
 }
 
-/** Data në shqip, p.sh. 12 maj 2026 (me orë opsionale). */
-function formatDateSq(string $date, bool $withTime = false): string
+/** Data sipas gjuhës, p.sh. 12 maj 2026 / 12 May 2026 (me orë opsionale). */
+function formatDate(string $date, bool $withTime = false): string
 {
     $dt = new DateTimeImmutable($date);
-    $months = monthsSq();
-    $text = $dt->format('j') . ' ' . $months[(int) $dt->format('n') - 1] . ' ' . $dt->format('Y');
+    $text = $dt->format('j') . ' ' . months()[(int) $dt->format('n') - 1] . ' ' . $dt->format('Y');
     return $withTime ? $text . ', ' . $dt->format('H:i') : $text;
 }
 
-/** "para 5 minutash", "para 2 orësh", ... */
+/** "para 5 minutash" / "5 minutes ago", ... */
 function timeAgo(string $datetime): string
 {
     $seconds = time() - (int) strtotime($datetime);
     if ($seconds < 60) {
-        return 'tani';
+        return t('tani');
     }
     if ($seconds < 3600) {
-        return 'para ' . intdiv($seconds, 60) . ' minutash';
+        return tn(intdiv($seconds, 60), 'para {n} minute', 'para {n} minutash');
     }
     if ($seconds < 86400) {
-        return 'para ' . intdiv($seconds, 3600) . ' orësh';
+        return tn(intdiv($seconds, 3600), 'para {n} ore', 'para {n} orësh');
     }
     if ($seconds < 86400 * 30) {
-        return 'para ' . intdiv($seconds, 86400) . ' ditësh';
+        return tn(intdiv($seconds, 86400), 'para {n} dite', 'para {n} ditësh');
     }
-    return formatDateSq($datetime);
+    return formatDate($datetime);
 }
 
 /** Klasa CSS për statusin e rezervimit. */
@@ -128,7 +162,7 @@ function statusClass(string $status): string
 /** HTML për yjet e vlerësimit (1–5). */
 function renderStars(float $rating): string
 {
-    $html = '<span class="hf-stars" aria-label="Vlerësimi ' . e(number_format($rating, 1, ',', '')) . ' nga 5">';
+    $html = '<span class="hf-stars" aria-label="' . e(t('Vlerësimi {rating} nga 5', ['rating' => decimal($rating)])) . '">';
     for ($i = 1; $i <= 5; $i++) {
         if ($rating >= $i - 0.25) {
             $icon = 'bi-star-fill';
@@ -152,7 +186,7 @@ function allCities(): array
 function logo(bool $light = false): string
 {
     $wordColor = $light ? '#FFFFFF' : 'var(--hf-navy)';
-    return '<a class="hf-logo" href="' . e(url('index.php')) . '" aria-label="HOMEFIX - Ballina">'
+    return '<a class="hf-logo" href="' . e(url('index.php')) . '" aria-label="' . e(t('HOMEFIX - Ballina')) . '">'
         . '<span class="hf-logo-mark" aria-hidden="true">'
         . '<svg viewBox="0 0 40 40" width="40" height="40" fill="none">'
         . '<rect width="40" height="40" rx="11" fill="' . ($light ? '#1B998B' : '#153B50') . '"/>'
@@ -183,7 +217,7 @@ function getParam(string $key, int $filter = FILTER_DEFAULT, mixed $options = nu
 }
 
 /**
- * Validimi i formularëve me mesazha në shqip.
+ * Validimi i formularëve. Etiketat jepen në shqip dhe përkthehen bashkë me mesazhin.
  */
 final class Validator
 {
@@ -192,7 +226,7 @@ final class Validator
     public function required(string $field, mixed $value, string $label): self
     {
         if ($value === null || (is_string($value) && trim($value) === '')) {
-            $this->errors[$field] = "Fusha \"$label\" është e detyrueshme.";
+            $this->errors[$field] = t('Fusha "{label}" është e detyrueshme.', ['label' => t($label)]);
         }
         return $this;
     }
@@ -200,7 +234,7 @@ final class Validator
     public function email(string $field, ?string $value, string $label = 'Email'): self
     {
         if ($value !== null && $value !== '' && filter_var($value, FILTER_VALIDATE_EMAIL) === false) {
-            $this->errors[$field] = "$label nuk është në format të saktë.";
+            $this->errors[$field] = t('{label} nuk është në format të saktë.', ['label' => t($label)]);
         }
         return $this;
     }
@@ -209,7 +243,7 @@ final class Validator
     {
         $len = mb_strlen((string) $value);
         if ($value !== null && $value !== '' && ($len < $min || $len > $max)) {
-            $this->errors[$field] = "\"$label\" duhet të ketë midis $min dhe $max karaktereve.";
+            $this->errors[$field] = t('"{label}" duhet të ketë midis {min} dhe {max} karaktereve.', ['label' => t($label), 'min' => $min, 'max' => $max]);
         }
         return $this;
     }
@@ -217,7 +251,7 @@ final class Validator
     public function phone(string $field, ?string $value): self
     {
         if ($value !== null && $value !== '' && !preg_match('/^\+?[0-9 ()\-]{6,25}$/', $value)) {
-            $this->errors[$field] = 'Numri i telefonit nuk është i vlefshëm.';
+            $this->errors[$field] = t('Numri i telefonit nuk është i vlefshëm.');
         }
         return $this;
     }
@@ -225,9 +259,9 @@ final class Validator
     public function password(string $field, ?string $value): self
     {
         if ($value === null || strlen($value) < 8) {
-            $this->errors[$field] = 'Fjalëkalimi duhet të ketë të paktën 8 karaktere.';
+            $this->errors[$field] = t('Fjalëkalimi duhet të ketë të paktën 8 karaktere.');
         } elseif (!preg_match('/[A-Za-z]/', $value) || !preg_match('/[0-9]/', $value)) {
-            $this->errors[$field] = 'Fjalëkalimi duhet të përmbajë shkronja dhe numra.';
+            $this->errors[$field] = t('Fjalëkalimi duhet të përmbajë shkronja dhe numra.');
         }
         return $this;
     }
@@ -235,7 +269,7 @@ final class Validator
     public function number(string $field, mixed $value, string $label, float $min, float $max): self
     {
         if ($value === null || $value === '' || !is_numeric($value) || (float) $value < $min || (float) $value > $max) {
-            $this->errors[$field] = "\"$label\" duhet të jetë një numër midis $min dhe $max.";
+            $this->errors[$field] = t('"{label}" duhet të jetë një numër midis {min} dhe {max}.', ['label' => t($label), 'min' => $min, 'max' => $max]);
         }
         return $this;
     }
@@ -243,7 +277,7 @@ final class Validator
     public function inList(string $field, mixed $value, array $allowed, string $label): self
     {
         if (!in_array($value, $allowed, true)) {
-            $this->errors[$field] = "Zgjedhja për \"$label\" nuk është e vlefshme.";
+            $this->errors[$field] = t('Zgjedhja për "{label}" nuk është e vlefshme.', ['label' => t($label)]);
         }
         return $this;
     }
@@ -253,9 +287,9 @@ final class Validator
     {
         $date = $value ? DateTimeImmutable::createFromFormat('Y-m-d', $value) : false;
         if ($date === false || $date->format('Y-m-d') !== $value) {
-            $this->errors[$field] = "$label nuk është në formatin e duhur.";
+            $this->errors[$field] = t('{label} nuk është në formatin e duhur.', ['label' => t($label)]);
         } elseif ($date < new DateTimeImmutable('today')) {
-            $this->errors[$field] = "$label nuk mund të jetë në të kaluarën.";
+            $this->errors[$field] = t('{label} nuk mund të jetë në të kaluarën.', ['label' => t($label)]);
         }
         return $this;
     }
@@ -263,7 +297,7 @@ final class Validator
     public function time(string $field, ?string $value, string $label = 'Ora'): self
     {
         if ($value === null || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $value)) {
-            $this->errors[$field] = "$label nuk është e vlefshme (format HH:MM).";
+            $this->errors[$field] = t('{label} nuk është e vlefshme (format HH:MM).', ['label' => t($label)]);
         }
         return $this;
     }
@@ -271,7 +305,7 @@ final class Validator
     public function custom(string $field, bool $condition, string $message): self
     {
         if (!$condition) {
-            $this->errors[$field] = $message;
+            $this->errors[$field] = t($message);
         }
         return $this;
     }
@@ -292,20 +326,20 @@ final class Validator
     }
 }
 
-/** Faqja e gabimit (404 / 403 / 419 / 500) në shqip. */
+/** Faqja e gabimit (404 / 403 / 419 / 500). $message jepet i përkthyer nga thirrësi. */
 function abortWith(int $code, string $message): never
 {
     http_response_code($code);
-    $titles = [403 => 'Akses i ndaluar', 404 => 'Faqja nuk u gjet', 419 => 'Sesioni ka skaduar', 500 => 'Gabim i brendshëm'];
-    $title = $titles[$code] ?? 'Gabim';
-    echo '<!doctype html><html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    $titles = [403 => t('Akses i ndaluar'), 404 => t('Faqja nuk u gjet'), 419 => t('Sesioni ka skaduar'), 500 => t('Gabim i brendshëm')];
+    $title = $titles[$code] ?? t('Gabim');
+    echo '<!doctype html><html lang="' . e(Language::current()) . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<title>' . e($title) . ' - HOMEFIX</title>'
         . '<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">'
         . '<link href="' . e(url('assets/css/app.css')) . '" rel="stylesheet"></head>'
         . '<body class="hf-error-page"><main class="container py-5 text-center">'
         . '<div class="hf-error-card mx-auto">' . logo() . '<h1 class="mt-4">' . e($code) . ' · ' . e($title) . '</h1>'
         . '<p class="lead text-secondary">' . e($message) . '</p>'
-        . '<a class="btn btn-hf-primary btn-lg mt-3" href="' . e(url('index.php')) . '">Kthehu në ballinë</a>'
+        . '<a class="btn btn-hf-primary btn-lg mt-3" href="' . e(url('index.php')) . '">' . e(t('Kthehu në ballinë')) . '</a>'
         . '</div></main></body></html>';
     exit;
 }
@@ -320,8 +354,8 @@ final class Helpers
             'type' => $e::class,
         ]);
         $message = config('app.debug')
-            ? 'Gabim teknik: ' . $e->getMessage()
-            : 'Ndodhi një gabim i papritur. Ekipi teknik u njoftua. Ju lutemi provoni përsëri.';
+            ? t('Gabim teknik: {message}', ['message' => $e->getMessage()])
+            : t('Ndodhi një gabim i papritur. Ekipi teknik u njoftua. Ju lutemi provoni përsëri.');
         abortWith(500, $message);
     }
 }

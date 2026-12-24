@@ -5,7 +5,7 @@ require_once __DIR__ . '/../config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_CLIENT);
 $me = (int) Auth::id();
-$pageTitle = 'Të preferuarit';
+$pageTitle = t('Të preferuarit');
 $layout = 'panel';
 
 // Heqja nga të preferuarit (POST, me CSRF)
@@ -26,10 +26,10 @@ include __DIR__ . '/../includes/header.php';
 
 <div class="hf-page-head">
     <div>
-        <h2>Mjeshtrat e preferuar</h2>
-        <p>Mjeshtrat që keni ruajtur për t'i rirezervuar shpejt.</p>
+        <h2><?= e(t('Mjeshtrat e preferuar')) ?></h2>
+        <p><?= e(t('Mjeshtrat që keni ruajtur për t\'i rirezervuar shpejt.')) ?></p>
     </div>
-    <a class="btn btn-hf-outline" href="<?= e(url('kerko.php')) ?>"><i class="bi bi-search"></i> Gjej të tjerë</a>
+    <a class="btn btn-hf-outline" href="<?= e(url('kerko.php')) ?>"><i class="bi bi-search"></i> <?= e(t('Gjej të tjerë')) ?></a>
 </div>
 
 <?php if ($favorites === []): ?>
@@ -43,7 +43,7 @@ include __DIR__ . '/../includes/header.php';
                     <?= Security::csrfField() ?>
                     <input type="hidden" name="action" value="hiq">
                     <input type="hidden" name="mjeshtri" value="<?= (int) $f['ID_Mjeshtri'] ?>">
-                    <button class="btn btn-sm btn-hf-ghost text-danger" data-confirm="Hiqet nga të preferuarit?"><i class="bi bi-trash"></i> Hiqe</button>
+                    <button class="btn btn-sm btn-hf-ghost text-danger" data-confirm="<?= e(t('Hiqet nga të preferuarit?')) ?>"><i class="bi bi-trash"></i> <?= e(t('Hiqe')) ?></button>
                 </form>
             </div>
         <?php endforeach; ?>

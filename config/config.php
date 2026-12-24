@@ -70,7 +70,7 @@ return [
         'session_timeout' => max(300, (int) $env('SESSION_TIMEOUT', '1800')),
         'remember_days'   => 30,
         'cookie_samesite' => $env('COOKIE_SAMESITE', 'Lax'),
-        'slogan'          => 'Çdo riparim fillon me mjeshtrin e duhur.',
+        'slogan'          => 'Çdo riparim fillon me mjeshtrin e duhur.', // shfaqet me t()
     ],
     'db' => [
         'host'    => $env('DB_HOST', '127.0.0.1'),

@@ -34,7 +34,7 @@
       headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
       credentials: 'same-origin',
     });
-    const json = await response.json().catch(() => ({ ok: false, message: 'Përgjigje e pavlefshme nga serveri.' }));
+    const json = await response.json().catch(() => ({ ok: false, message: t('Përgjigje e pavlefshme nga serveri.') }));
     if (!response.ok && json.ok === undefined) json.ok = false;
     return json;
   };
@@ -103,7 +103,7 @@
     toggle.className = 'hf-city-toggle';
     toggle.setAttribute('aria-haspopup', 'listbox');
     toggle.setAttribute('aria-expanded', 'false');
-    const label = document.querySelector(`label[for="${select.id}"]`)?.textContent.trim() || 'Qyteti';
+    const label = document.querySelector(`label[for="${select.id}"]`)?.textContent.trim() || t('Qyteti');
     toggle.setAttribute('aria-label', label);
     toggle.innerHTML = '<span class="hf-city-current"></span><i class="bi bi-chevron-down" aria-hidden="true"></i>';
     wrapper.appendChild(toggle);
@@ -115,7 +115,7 @@
     const current = toggle.querySelector('.hf-city-current');
     const sync = () => {
       const selected = select.options[select.selectedIndex];
-      current.textContent = selected?.textContent.trim() || 'Zgjidhni qytetin';
+      current.textContent = selected?.textContent.trim() || t('Zgjidhni qytetin');
       menu.querySelectorAll('.hf-city-option').forEach((item) => {
         const active = item.dataset.cityValue === select.value;
         item.classList.toggle('is-selected', active);
@@ -161,9 +161,9 @@
 
   /* Category selectors outside the search filter use the same custom menu. */
   const categoryIcons = [
-    ['elektr', 'lightning-charge'], ['hidraul', 'droplet-half'], ['piktor', 'brush'],
-    ['murator', 'bricks'], ['mobil', 'box'], ['klimatiz', 'thermometer-sun'],
-    ['renov', 'house-gear'], ['pastrim', 'stars'], ['marangoz', 'tree'],
+    ['elektr', 'lightning-charge'], ['electric', 'lightning-charge'], ['hidraul', 'droplet-half'], ['plumb', 'droplet-half'], ['piktor', 'brush'], ['paint', 'brush'],
+    ['murator', 'bricks'], ['mason', 'bricks'], ['mobil', 'box'], ['furniture', 'box'], ['klimatiz', 'thermometer-sun'], ['air cond', 'thermometer-sun'], ['hvac', 'thermometer-sun'],
+    ['renov', 'house-gear'], ['pastrim', 'stars'], ['clean', 'stars'], ['marangoz', 'tree'], ['carpent', 'tree'],
   ];
   document.querySelectorAll('select[name="kategoria"]:not(.hf-category-select-source)').forEach((select) => {
     const wrapper = document.createElement('div');
@@ -178,7 +178,7 @@
     toggle.className = 'hf-category-toggle';
     toggle.setAttribute('aria-haspopup', 'listbox');
     toggle.setAttribute('aria-expanded', 'false');
-    const label = document.querySelector(`label[for="${select.id}"]`)?.textContent.trim() || 'Kategoria';
+    const label = document.querySelector(`label[for="${select.id}"]`)?.textContent.trim() || t('Kategoria');
     toggle.setAttribute('aria-label', label);
     toggle.innerHTML = '<span class="hf-category-current"></span><i class="bi bi-chevron-down" aria-hidden="true"></i>';
     wrapper.appendChild(toggle);
@@ -189,7 +189,7 @@
     wrapper.appendChild(menu);
     const current = toggle.querySelector('.hf-category-current');
     const sync = () => {
-      current.textContent = select.options[select.selectedIndex]?.textContent.trim() || 'Zgjidhni kategorinë';
+      current.textContent = select.options[select.selectedIndex]?.textContent.trim() || t('Zgjidhni kategorinë');
       menu.querySelectorAll('.hf-category-option').forEach((item) => {
         const active = item.dataset.categoryValue === select.value;
         item.classList.toggle('is-selected', active);
@@ -275,7 +275,7 @@
     event.preventDefault();
     const overlay = document.createElement('div');
     overlay.className = 'hf-confirm-overlay';
-    overlay.innerHTML = `<section class="hf-confirm-box" role="dialog" aria-modal="true"><h2>Konfirmo veprimin</h2><p>${escapeHtml(form.dataset.confirm || 'Jeni i sigurt?')}</p><div class="hf-confirm-actions"><button type="button" class="btn btn-hf-outline" data-cancel>Anulo</button><button type="button" class="btn btn-hf-danger" data-accept>Vazhdo</button></div></section>`;
+    overlay.innerHTML = `<section class="hf-confirm-box" role="dialog" aria-modal="true"><h2>${escapeHtml(t('Konfirmo veprimin'))}</h2><p>${escapeHtml(form.dataset.confirm || t('Jeni i sigurt?'))}</p><div class="hf-confirm-actions"><button type="button" class="btn btn-hf-outline" data-cancel>${escapeHtml(t('Anulo'))}</button><button type="button" class="btn btn-hf-danger" data-accept>${escapeHtml(t('Vazhdo'))}</button></div></section>`;
     document.body.appendChild(overlay);
     const close = () => overlay.remove();
     overlay.addEventListener('click', (e) => { if (e.target === overlay || e.target.closest('[data-cancel]')) close(); });
@@ -304,7 +304,7 @@
         icon.classList.toggle('bi-eye', !showing);
         icon.classList.toggle('bi-eye-slash', showing);
       } else {
-        btn.textContent = showing ? 'Fshih' : 'Shfaq';
+        btn.textContent = showing ? t('Fshih') : t('Shfaq');
       }
     });
   });
@@ -316,12 +316,12 @@
       const img = document.getElementById(input.dataset.preview);
       if (!file || !img) return;
       if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
-        toast('Zgjidhni një imazh JPG, PNG ose WEBP.', 'danger');
+        toast(t('Zgjidhni një imazh JPG, PNG ose WEBP.'), 'danger');
         input.value = '';
         return;
       }
       if (file.size > 2 * 1024 * 1024) {
-        toast('Imazhi duhet të jetë më i vogël se 2 MB.', 'danger');
+        toast(t('Imazhi duhet të jetë më i vogël se 2 MB.'), 'danger');
         input.value = '';
         return;
       }
@@ -343,7 +343,7 @@
     try {
       const data = await postJson(api('preferenca.php'), { action: 'favorite', mjeshtri_id: btn.dataset.favId });
       if (data.redirect) { window.location.href = (HF.base || '') + '/' + data.redirect; return; }
-      if (!data.ok) { toast(data.message || 'Ndodhi një gabim.', 'danger'); return; }
+      if (!data.ok) { toast(data.message || t('Ndodhi një gabim.'), 'danger'); return; }
       const active = !!data.active;
       btn.classList.toggle('is-active', active);
       if (btn.classList.contains('btn')) btn.classList.toggle('text-danger', active);
@@ -351,11 +351,11 @@
       const icon = btn.querySelector('i');
       if (icon) icon.className = active ? 'bi bi-heart-fill' : 'bi bi-heart';
       const label = btn.querySelector('[data-fav-label]');
-      if (label) label.textContent = active ? 'I preferuar' : 'Preferoj';
-      btn.title = active ? 'Hiqe nga të preferuarit' : 'Shto te të preferuarit';
+      if (label) label.textContent = active ? t('I preferuar') : t('Preferoj');
+      btn.title = active ? t('Hiqe nga të preferuarit') : t('Shto te të preferuarit');
       toast(data.message);
     } catch {
-      toast('Lidhja me serverin dështoi.', 'danger');
+      toast(t('Lidhja me serverin dështoi.'), 'danger');
     } finally {
       btn.disabled = false;
     }
@@ -368,7 +368,7 @@
   const renderNotifications = (items) => {
     if (!bellList) return;
     if (!items.length) {
-      bellList.innerHTML = '<div class="p-4 text-center text-secondary small">Nuk keni njoftime të reja.</div>';
+      bellList.innerHTML = `<div class="p-4 text-center text-secondary small">${t('Nuk keni njoftime të reja.')}</div>`;
       return;
     }
     bellList.innerHTML = items.map((n) => `
@@ -424,7 +424,7 @@
     const syncCategoryPicker = () => {
       if (!categorySelect || !categoryCurrent) return;
       const selected = categorySelect.options[categorySelect.selectedIndex];
-      categoryCurrent.textContent = categorySelect.value === '0' ? 'Të gjitha shërbimet' : (selected?.textContent.trim() || 'Të gjitha shërbimet');
+      categoryCurrent.textContent = categorySelect.value === '0' ? t('Të gjitha shërbimet') : (selected?.textContent.trim() || t('Të gjitha shërbimet'));
       searchForm.querySelectorAll('.hf-category-option').forEach((option) => {
         const active = option.dataset.categoryValue === categorySelect.value;
         option.classList.toggle('is-selected', active);
@@ -455,18 +455,18 @@
       results.classList.add('hf-loading');
       try {
         const data = await getJson(api('kerko.php?' + apiParams.toString()));
-        if (!data.ok) { toast(data.message || 'Kërkimi dështoi.', 'danger'); return; }
+        if (!data.ok) { toast(data.message || t('Kërkimi dështoi.'), 'danger'); return; }
         results.innerHTML = data.html;
         const countEl = document.getElementById('resultCount');
         const labelEl = document.getElementById('resultLabel');
         if (countEl) countEl.textContent = data.total;
-        if (labelEl) labelEl.textContent = data.total === 1 ? 'mjeshtër u gjet' : 'mjeshtra u gjetën';
+        if (labelEl) labelEl.textContent = data.total === 1 ? t('mjeshtër u gjet') : t('mjeshtra u gjetën');
         const qs = params.toString();
         history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
         results.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'));
         if (clearPrefs) document.getElementById('prefBanner')?.remove();
       } catch {
-        toast('Kërkimi AJAX dështoi. Provoni përsëri.', 'danger');
+        toast(t('Kërkimi AJAX dështoi. Provoni përsëri.'), 'danger');
       } finally {
         results.classList.remove('hf-loading');
       }
@@ -540,9 +540,9 @@
       try {
         const data = await postJson(api('mesazhet.php'), { action: 'send', to: withId, message: text });
         if (data.ok) { input.value = ''; appendMessages(data.items || []); input.focus(); }
-        else toast(data.message || 'Mesazhi nuk u dërgua.', 'danger');
+        else toast(data.message || t('Mesazhi nuk u dërgua.'), 'danger');
       } catch {
-        toast('Mesazhi nuk u dërgua. Kontrolloni lidhjen.', 'danger');
+        toast(t('Mesazhi nuk u dërgua. Kontrolloni lidhjen.'), 'danger');
       } finally {
         btn.disabled = false;
       }
@@ -559,7 +559,7 @@
     const modalEl = document.getElementById('hfLightbox');
     if (!modalEl) return;
     modalEl.querySelector('#hfLightboxImg').src = fig.dataset.lightboxSrc;
-    modalEl.querySelector('#hfLightboxImg').alt = fig.dataset.lightboxTitle || 'Foto e portofolit';
+    modalEl.querySelector('#hfLightboxImg').alt = fig.dataset.lightboxTitle || t('Foto e portofolit');
     modalEl.querySelector('#hfLightboxTitle').textContent = fig.dataset.lightboxTitle || '';
     modalEl.querySelector('#hfLightboxDesc').textContent = fig.dataset.lightboxDesc || '';
     window.bootstrap.Modal.getOrCreateInstance(modalEl).show();

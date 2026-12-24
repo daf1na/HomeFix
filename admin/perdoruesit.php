@@ -5,7 +5,7 @@ require_once __DIR__ . '/../config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_ADMIN);
 $adminId = (int) Auth::id();
-$pageTitle = 'Përdoruesit';
+$pageTitle = t('Përdoruesit');
 $layout = 'panel';
 $cities = allCities();
 
@@ -51,7 +51,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             flash('success', 'Të dhënat e përdoruesit u përditësuan.');
         } elseif ($action === 'statusi') {
             $newStatus = Admin::toggleUserStatus($id, $adminId);
-            flash('success', 'Llogaria u ' . ($newStatus === 'aktiv' ? 'aktivizua' : 'pezullua') . '.');
+            flash('success', $newStatus === 'aktiv' ? t('Llogaria u aktivizua.') : t('Llogaria u pezullua.'));
         } elseif ($action === 'fshi') {
             Admin::deleteUser($id, $adminId);
             flash('success', 'Përdoruesi u fshi së bashku me të dhënat e lidhura.');
@@ -60,7 +60,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             Admin::setCraftsmanStatus((int) ($_POST['mjeshtri'] ?? 0), $status);
             flash('success', 'Statusi i aprovimit u ruajt.');
         } else {
-            throw new AppException('Veprimi nuk njihet.');
+            throw new AppException(t('Veprimi nuk njihet.'));
         }
     } catch (AppException $e) {
         flash('danger', $e->getMessage());
@@ -82,61 +82,61 @@ include __DIR__ . '/../includes/header.php';
 
 <div class="hf-page-head">
     <div>
-        <h2><?= $tab === 'mjeshtra' ? 'Mjeshtrit' : ($tab === 'klientet' ? 'Klientët' : 'Të gjithë përdoruesit') ?></h2>
-        <p>Shikoni, ndryshoni, pezulloni ose fshini llogaritë. Mjeshtrat mund të aprovohen ose refuzohen.</p>
+        <h2><?= e($tab === 'mjeshtra' ? t('Mjeshtrit') : ($tab === 'klientet' ? t('Klientët') : t('Të gjithë përdoruesit'))) ?></h2>
+        <p><?= e(t('Shikoni, ndryshoni, pezulloni ose fshini llogaritë. Mjeshtrat mund të aprovohen ose refuzohen.')) ?></p>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <form class="d-flex gap-2" method="get" action="<?= e(url('admin/perdoruesit.php')) ?>">
             <input type="hidden" name="tab" value="<?= e($tab) ?>">
-            <input class="form-control" name="q" value="<?= e($q) ?>" placeholder="Kërko emër ose email…" maxlength="100" style="min-width:220px">
-            <button class="btn btn-hf-navy" aria-label="Kërko"><i class="bi bi-search"></i></button>
+            <input class="form-control" name="q" value="<?= e($q) ?>" placeholder="<?= e(t('Kërko emër ose email…')) ?>" maxlength="100" style="min-width:220px">
+            <button class="btn btn-hf-navy" aria-label="<?= e(t('Kërko')) ?>"><i class="bi bi-search"></i></button>
         </form>
-        <button class="btn btn-hf-primary" type="button" data-bs-toggle="collapse" data-bs-target="#newUserBox"><i class="bi bi-person-plus"></i> Shto përdorues</button>
+        <button class="btn btn-hf-primary" type="button" data-bs-toggle="collapse" data-bs-target="#newUserBox"><i class="bi bi-person-plus"></i> <?= e(t('Shto përdorues')) ?></button>
     </div>
 </div>
 
 <ul class="nav hf-tabs mb-4">
     <?php foreach (['perdoruesit' => 'Të gjithë', 'mjeshtra' => 'Mjeshtrit', 'klientet' => 'Klientët'] as $key => $label): ?>
         <?php $tabHref = $key === 'mjeshtra' ? 'admin/mjeshtrit.php' : ($key === 'klientet' ? 'admin/klientet.php' : 'admin/perdoruesit.php?tab=' . $key); ?>
-        <li class="nav-item"><a class="nav-link <?= $tab === $key ? 'active' : '' ?>" href="<?= e(url($tabHref)) ?>"><?= e($label) ?></a></li>
+        <li class="nav-item"><a class="nav-link <?= $tab === $key ? 'active' : '' ?>" href="<?= e(url($tabHref)) ?>"><?= e(t($label)) ?></a></li>
     <?php endforeach; ?>
 </ul>
 
 <div class="collapse mb-4" id="newUserBox">
     <div class="hf-card hf-card-pad">
-        <h3 class="h5 mb-3"><i class="bi bi-person-plus text-teal"></i> Krijo përdorues të ri</h3>
+        <h3 class="h5 mb-3"><i class="bi bi-person-plus text-teal"></i> <?= e(t('Krijo përdorues të ri')) ?></h3>
         <form method="post" action="<?= e(url($back)) ?>" class="row g-3">
             <?= Security::csrfField() ?>
             <input type="hidden" name="action" value="krijo">
-            <div class="col-md-3"><label class="form-label">Emri *</label><input class="form-control" name="emri" required maxlength="60"></div>
-            <div class="col-md-3"><label class="form-label">Mbiemri *</label><input class="form-control" name="mbiemri" required maxlength="60"></div>
-            <div class="col-md-3"><label class="form-label">Email *</label><input class="form-control" type="email" name="email" required></div>
-            <div class="col-md-3"><label class="form-label">Telefoni</label><input class="form-control" name="telefoni" placeholder="+383 44 ..."></div>
-            <div class="col-md-3"><label class="form-label">Qyteti</label><select class="form-select" name="qyteti"><?php foreach ($cities as $c): ?><option><?= e($c) ?></option><?php endforeach; ?></select></div>
-            <div class="col-md-3"><label class="form-label">Roli *</label><select class="form-select" name="roli"><option value="klient">Klient</option><option value="admin">Administrator</option></select></div>
-            <div class="col-md-3"><label class="form-label">Fjalëkalimi *</label><input class="form-control" type="password" name="fjalekalimi" required minlength="8" placeholder="Min. 8 karaktere"></div>
-            <div class="col-md-3 d-flex align-items-end"><button class="btn btn-hf-primary w-100" type="submit"><i class="bi bi-check2"></i> Krijo</button></div>
+            <div class="col-md-3"><label class="form-label"><?= e(t('Emri *')) ?></label><input class="form-control" name="emri" required maxlength="60"></div>
+            <div class="col-md-3"><label class="form-label"><?= e(t('Mbiemri *')) ?></label><input class="form-control" name="mbiemri" required maxlength="60"></div>
+            <div class="col-md-3"><label class="form-label"><?= e(t('Email *')) ?></label><input class="form-control" type="email" name="email" required></div>
+            <div class="col-md-3"><label class="form-label"><?= e(t('Telefoni')) ?></label><input class="form-control" name="telefoni" placeholder="+383 44 ..."></div>
+            <div class="col-md-3"><label class="form-label"><?= e(t('Qyteti')) ?></label><select class="form-select" name="qyteti"><?php foreach ($cities as $c): ?><option><?= e($c) ?></option><?php endforeach; ?></select></div>
+            <div class="col-md-3"><label class="form-label"><?= e(t('Roli *')) ?></label><select class="form-select" name="roli"><option value="klient"><?= e(t('Klient')) ?></option><option value="admin"><?= e(t('Administrator')) ?></option></select></div>
+            <div class="col-md-3"><label class="form-label"><?= e(t('Fjalëkalimi *')) ?></label><input class="form-control" type="password" name="fjalekalimi" required minlength="8" placeholder="<?= e(t('Min. 8 karaktere')) ?>"></div>
+            <div class="col-md-3 d-flex align-items-end"><button class="btn btn-hf-primary w-100" type="submit"><i class="bi bi-check2"></i> <?= e(t('Krijo')) ?></button></div>
         </form>
     </div>
 </div>
 
 <?php if ($editing): ?>
     <div class="hf-card hf-card-pad mb-4" id="ndrysho">
-        <h3 class="h5 mb-3"><i class="bi bi-pencil-square text-teal"></i> Ndrysho përdoruesin #<?= (int) $editing['ID_Perdoruesi'] ?></h3>
+        <h3 class="h5 mb-3"><i class="bi bi-pencil-square text-teal"></i> <?= e(t('Ndrysho përdoruesin #{id}', ['id' => (int) $editing['ID_Perdoruesi']])) ?></h3>
         <form method="post" action="<?= e(url($back)) ?>" class="row g-3">
             <?= Security::csrfField() ?>
             <input type="hidden" name="action" value="ruaj">
             <input type="hidden" name="id" value="<?= (int) $editing['ID_Perdoruesi'] ?>">
-            <div class="col-md-3"><label class="form-label">Emri</label><input class="form-control" name="emri" required maxlength="60" value="<?= e($editing['Emri']) ?>"></div>
-            <div class="col-md-3"><label class="form-label">Mbiemri</label><input class="form-control" name="mbiemri" required maxlength="60" value="<?= e($editing['Mbiemri']) ?>"></div>
+            <div class="col-md-3"><label class="form-label"><?= e(t('Emri')) ?></label><input class="form-control" name="emri" required maxlength="60" value="<?= e($editing['Emri']) ?>"></div>
+            <div class="col-md-3"><label class="form-label"><?= e(t('Mbiemri')) ?></label><input class="form-control" name="mbiemri" required maxlength="60" value="<?= e($editing['Mbiemri']) ?>"></div>
             <div class="col-md-3"><label class="form-label">Email</label><input class="form-control" type="email" name="email" required value="<?= e($editing['Email']) ?>"></div>
-            <div class="col-md-3"><label class="form-label">Telefoni</label><input class="form-control" name="telefoni" value="<?= e((string) $editing['Telefoni']) ?>"></div>
+            <div class="col-md-3"><label class="form-label"><?= e(t('Telefoni')) ?></label><input class="form-control" name="telefoni" value="<?= e((string) $editing['Telefoni']) ?>"></div>
             <div class="col-md-3">
-                <label class="form-label">Statusi i llogarisë</label>
-                <select class="form-select" name="statusi"><option value="aktiv" <?= $editing['Statusi'] === 'aktiv' ? 'selected' : '' ?>>Aktiv</option><option value="pezulluar" <?= $editing['Statusi'] === 'pezulluar' ? 'selected' : '' ?>>Pezulluar</option></select>
+                <label class="form-label"><?= e(t('Statusi i llogarisë')) ?></label>
+                <select class="form-select" name="statusi"><option value="aktiv" <?= $editing['Statusi'] === 'aktiv' ? 'selected' : '' ?>><?= e(t('Aktiv')) ?></option><option value="pezulluar" <?= $editing['Statusi'] === 'pezulluar' ? 'selected' : '' ?>><?= e(t('Pezulluar')) ?></option></select>
             </div>
-            <div class="col-md-3"><label class="form-label">Qyteti</label><select class="form-select" name="qyteti"><?php foreach ($cities as $c): ?><option <?= $editing['Qyteti'] === $c ? 'selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?></select></div>
-            <div class="col-12 d-flex gap-2"><button class="btn btn-hf-primary"><i class="bi bi-save"></i> Ruaj</button><a class="btn btn-hf-outline" href="<?= e(url($back)) ?>">Anulo</a></div>
+            <div class="col-md-3"><label class="form-label"><?= e(t('Qyteti')) ?></label><select class="form-select" name="qyteti"><?php foreach ($cities as $c): ?><option value="<?= e($c) ?>" <?= $editing['Qyteti'] === $c ? 'selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?></select></div>
+            <div class="col-12 d-flex gap-2"><button class="btn btn-hf-primary"><i class="bi bi-save"></i> <?= e(t('Ruaj')) ?></button><a class="btn btn-hf-outline" href="<?= e(url($back)) ?>"><?= e(t('Anulo')) ?></a></div>
         </form>
     </div>
 <?php endif; ?>
@@ -145,7 +145,7 @@ include __DIR__ . '/../includes/header.php';
     <div class="hf-table-wrap">
         <table class="table hf-table align-middle mb-0">
             <thead>
-            <tr><th>Përdoruesi</th><th>Roli</th><th>Qyteti</th><th>Regjistruar</th><th>Statusi</th><th class="text-end">Veprime</th></tr>
+            <tr><th><?= e(t('Përdoruesi')) ?></th><th><?= e(t('Roli')) ?></th><th><?= e(t('Qyteti')) ?></th><th><?= e(t('Regjistruar')) ?></th><th><?= e(t('Statusi')) ?></th><th class="text-end"><?= e(t('Veprime')) ?></th></tr>
             </thead>
             <tbody>
             <?php foreach ($users as $u): ?>
@@ -156,31 +156,31 @@ include __DIR__ . '/../includes/header.php';
                             <div><div class="fw-semibold text-navy"><?= e($u['Emri'] . ' ' . $u['Mbiemri']) ?></div><div class="small text-secondary"><?= e($u['Email']) ?></div></div>
                         </div>
                     </td>
-                    <td><span class="hf-tag"><?= e($u['RoliEmri']) ?></span></td>
+                    <td><span class="hf-tag"><?= e(td($u['RoliEmri'])) ?></span></td>
                     <td><?= e((string) $u['Qyteti']) ?></td>
-                    <td class="small text-nowrap"><?= e(formatDateSq((string) $u['KrijuarMe'])) ?></td>
+                    <td class="small text-nowrap"><?= e(formatDate((string) $u['KrijuarMe'])) ?></td>
                     <td>
                         <?php if ($u['Roli'] === 'mjeshter'): ?>
-                            <span class="hf-badge <?= $u['StatusiAprovimit'] === 'aprovuar' ? 'hf-badge-done' : ($u['StatusiAprovimit'] === 'refuzuar' ? 'hf-badge-rejected' : 'hf-badge-pending') ?>"><?= e(ucfirst((string) $u['StatusiAprovimit'])) ?></span>
+                            <span class="hf-badge <?= $u['StatusiAprovimit'] === 'aprovuar' ? 'hf-badge-done' : ($u['StatusiAprovimit'] === 'refuzuar' ? 'hf-badge-rejected' : 'hf-badge-pending') ?>"><?= e(approvalLabel((string) $u['StatusiAprovimit'])) ?></span>
                         <?php endif; ?>
-                        <span class="hf-badge <?= $u['Statusi'] === 'aktiv' ? 'hf-badge-done' : 'hf-badge-cancelled' ?> ms-1"><?= $u['Statusi'] === 'aktiv' ? 'Aktiv' : 'Pezulluar' ?></span>
+                        <span class="hf-badge <?= $u['Statusi'] === 'aktiv' ? 'hf-badge-done' : 'hf-badge-cancelled' ?> ms-1"><?= e($u['Statusi'] === 'aktiv' ? t('Aktiv') : t('Pezulluar')) ?></span>
                     </td>
                     <td class="text-end text-nowrap">
                         <?php if ($u['Roli'] === 'mjeshter' && $u['ID_Mjeshtri']): ?>
-                            <form method="post" class="d-inline" action="<?= e(url($back)) ?>"><?= Security::csrfField() ?><input type="hidden" name="action" value="aprovo"><input type="hidden" name="mjeshtri" value="<?= (int) $u['ID_Mjeshtri'] ?>"><input type="hidden" name="statusi_aprovimit" value="aprovuar"><button class="btn btn-sm btn-hf-primary" title="Aprovo"><i class="bi bi-check2"></i></button></form>
-                            <form method="post" class="d-inline" action="<?= e(url($back)) ?>"><?= Security::csrfField() ?><input type="hidden" name="action" value="aprovo"><input type="hidden" name="mjeshtri" value="<?= (int) $u['ID_Mjeshtri'] ?>"><input type="hidden" name="statusi_aprovimit" value="refuzuar"><button class="btn btn-sm btn-hf-outline" title="Refuzo"><i class="bi bi-x"></i></button></form>
+                            <form method="post" class="d-inline" action="<?= e(url($back)) ?>"><?= Security::csrfField() ?><input type="hidden" name="action" value="aprovo"><input type="hidden" name="mjeshtri" value="<?= (int) $u['ID_Mjeshtri'] ?>"><input type="hidden" name="statusi_aprovimit" value="aprovuar"><button class="btn btn-sm btn-hf-primary" title="<?= e(t('Aprovo')) ?>"><i class="bi bi-check2"></i></button></form>
+                            <form method="post" class="d-inline" action="<?= e(url($back)) ?>"><?= Security::csrfField() ?><input type="hidden" name="action" value="aprovo"><input type="hidden" name="mjeshtri" value="<?= (int) $u['ID_Mjeshtri'] ?>"><input type="hidden" name="statusi_aprovimit" value="refuzuar"><button class="btn btn-sm btn-hf-outline" title="<?= e(t('Refuzo')) ?>"><i class="bi bi-x"></i></button></form>
                         <?php endif; ?>
-                        <a class="btn btn-sm btn-hf-outline" href="<?= e(url($back . '&edit=' . (int) $u['ID_Perdoruesi'] . '#ndrysho')) ?>" title="Ndrysho"><i class="bi bi-pencil"></i></a>
+                        <a class="btn btn-sm btn-hf-outline" href="<?= e(url($back . '&edit=' . (int) $u['ID_Perdoruesi'] . '#ndrysho')) ?>" title="<?= e(t('Ndrysho')) ?>"><i class="bi bi-pencil"></i></a>
                         <?php if ((int) $u['ID_Perdoruesi'] !== $adminId): ?>
-                            <form method="post" class="d-inline" action="<?= e(url($back)) ?>"><?= Security::csrfField() ?><input type="hidden" name="action" value="statusi"><input type="hidden" name="id" value="<?= (int) $u['ID_Perdoruesi'] ?>"><button class="btn btn-sm btn-hf-outline" title="Aktivizo/Pezullo"><i class="bi bi-power"></i></button></form>
+                            <form method="post" class="d-inline" action="<?= e(url($back)) ?>"><?= Security::csrfField() ?><input type="hidden" name="action" value="statusi"><input type="hidden" name="id" value="<?= (int) $u['ID_Perdoruesi'] ?>"><button class="btn btn-sm btn-hf-outline" title="<?= e(t('Aktivizo/Pezullo')) ?>"><i class="bi bi-power"></i></button></form>
                             <?php if ((int) $u['ID_Roli'] !== 3): ?>
-                            <form method="post" class="d-inline" action="<?= e(url($back)) ?>"><?= Security::csrfField() ?><input type="hidden" name="action" value="fshi"><input type="hidden" name="id" value="<?= (int) $u['ID_Perdoruesi'] ?>"><button class="btn btn-sm btn-hf-danger" data-confirm="Fshi përdoruesin dhe të gjitha të dhënat e lidhura?" title="Fshi"><i class="bi bi-trash"></i></button></form>
+                            <form method="post" class="d-inline" action="<?= e(url($back)) ?>"><?= Security::csrfField() ?><input type="hidden" name="action" value="fshi"><input type="hidden" name="id" value="<?= (int) $u['ID_Perdoruesi'] ?>"><button class="btn btn-sm btn-hf-danger" data-confirm="<?= e(t('Fshi përdoruesin dhe të gjitha të dhënat e lidhura?')) ?>" title="<?= e(t('Fshi')) ?>"><i class="bi bi-trash"></i></button></form>
                             <?php endif; ?>
                         <?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
-            <?php if ($users === []): ?><tr><td colspan="6" class="text-center text-secondary py-4">Asnjë përdorues nuk u gjet.</td></tr><?php endif; ?>
+            <?php if ($users === []): ?><tr><td colspan="6" class="text-center text-secondary py-4"><?= e(t('Asnjë përdorues nuk u gjet.')) ?></td></tr><?php endif; ?>
             </tbody>
         </table>
     </div>

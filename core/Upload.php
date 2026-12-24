@@ -22,16 +22,16 @@ final class Upload
 
             $size = (int) $file['size'];
             if ($size <= 0 || $size > (int) config('upload.max_bytes')) {
-                throw new AppException('Skedari është shumë i madh ose bosh. Madhësia maksimale është 2 MB.');
+                throw new AppException(t('Skedari është shumë i madh ose bosh. Madhësia maksimale është 2 MB.'));
             }
 
             $ext = strtolower((string) pathinfo($originalName, PATHINFO_EXTENSION));
             if (!in_array($ext, config('upload.extensions'), true)) {
-                throw new AppException('Shtesa e skedarit nuk lejohet. Përdorni JPG, PNG ose WEBP.');
+                throw new AppException(t('Shtesa e skedarit nuk lejohet. Përdorni JPG, PNG ose WEBP.'));
             }
 
             if (!is_uploaded_file($file['tmp_name'])) {
-                throw new AppException('Skedari i ngarkuar nuk është valid.');
+                throw new AppException(t('Skedari i ngarkuar nuk është valid.'));
             }
             $finfo = finfo_open(FILEINFO_MIME_TYPE);
             $mime = $finfo ? (string) finfo_file($finfo, $file['tmp_name']) : '';
@@ -39,19 +39,19 @@ final class Upload
                 finfo_close($finfo);
             }
             if (!in_array($mime, config('upload.mimes'), true)) {
-                throw new AppException('Lloji i skedarit nuk lejohet. Ngarkoni vetëm imazhe JPG, PNG ose WEBP.');
+                throw new AppException(t('Lloji i skedarit nuk lejohet. Ngarkoni vetëm imazhe JPG, PNG ose WEBP.'));
             }
             if (@getimagesize($file['tmp_name']) === false) {
-                throw new AppException('Skedari nuk është një imazh i vlefshëm.');
+                throw new AppException(t('Skedari nuk është një imazh i vlefshëm.'));
             }
 
             $dir = (string) config('paths.uploads') . '/' . $folder;
             if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
-                throw new AppException('Dosja e ngarkimit nuk mund të krijohet.');
+                throw new AppException(t('Dosja e ngarkimit nuk mund të krijohet.'));
             }
             $name = $prefix . '_' . bin2hex(random_bytes(8)) . '.' . ($ext === 'jpeg' ? 'jpg' : $ext);
             if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $name)) {
-                throw new AppException('Ruajtja e skedarit dështoi. Provoni përsëri.');
+                throw new AppException(t('Ruajtja e skedarit dështoi. Provoni përsëri.'));
             }
             Logger::info('Imazh i ngarkuar', ['skedari' => $name, 'madhesia_bajt' => $size, 'mime' => $mime]);
             return 'uploads/' . $folder . '/' . $name;
@@ -71,7 +71,7 @@ final class Upload
             default => 'Ngarkimi i skedarit dështoi.',
         };
         if ($message !== null) {
-            throw new AppException($message);
+            throw new AppException(t($message));
         }
     }
 
@@ -79,7 +79,7 @@ final class Upload
     public static function assertFilename(string $name): void
     {
         if ($name === '' || mb_strlen($name) > 150 || str_contains($name, '..') || !preg_match('/^[\pL\pN _\-.()]+$/u', $name)) {
-            throw new AppException('Emri i skedarit përmban karaktere të palejuara.');
+            throw new AppException(t('Emri i skedarit përmban karaktere të palejuara.'));
         }
     }
 
@@ -93,7 +93,7 @@ final class Upload
         }
         $handle = fopen($full, 'w');
         if ($handle === false) {
-            throw new AppException('Skedari i konfirmimit nuk mund të krijohet.');
+            throw new AppException(t('Skedari i konfirmimit nuk mund të krijohet.'));
         }
         try {
             fwrite($handle, $content);
@@ -113,12 +113,12 @@ final class Upload
         $base = realpath(ROOT_PATH . '/storage');
         $real = realpath($full);
         if ($real === false || $base === false || !str_starts_with($real, $base) || !is_file($real)) {
-            abortWith(404, 'Skedari nuk u gjet.');
+            abortWith(404, t('Skedari nuk u gjet.'));
         }
         $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', $downloadName) ?: 'skedari.txt';
         $handle = fopen($real, 'rb');
         if ($handle === false) {
-            throw new AppException('Skedari nuk mund të lexohet.');
+            throw new AppException(t('Skedari nuk mund të lexohet.'));
         }
         $mime = str_ends_with(strtolower($safeName), '.csv') ? 'text/csv; charset=utf-8' : 'text/plain; charset=utf-8';
         header('Content-Type: ' . $mime);

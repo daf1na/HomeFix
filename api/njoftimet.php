@@ -13,7 +13,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 if (!Auth::check()) {
     http_response_code(401);
-    echo json_encode(['ok' => false, 'message' => 'Ju lutemi kyçuni.'], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => false, 'message' => t('Ju lutemi kyçuni.')], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -35,12 +35,15 @@ try {
     }
     if ($action === 'mark_all' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         Social::markNotificationsRead($me);
-        echo json_encode(['ok' => true, 'unread' => 0, 'message' => 'Njoftimet u shënuan si të lexuara.'], JSON_UNESCAPED_UNICODE);
+        echo json_encode(['ok' => true, 'unread' => 0, 'message' => t('Njoftimet u shënuan si të lexuara.')], JSON_UNESCAPED_UNICODE);
         exit;
     }
     // list
     $items = array_map(static function (array $n): array {
         $n['Koha'] = timeAgo((string) $n['KrijuarMe']);
+        // Njoftimet ruhen në shqip në DB; përkthehen sipas gjuhës së përdoruesit
+        $n['Titulli'] = td((string) $n['Titulli']);
+        $n['Permbajtja'] = td((string) $n['Permbajtja']);
         return $n;
     }, Social::notifications($me, 10));
     echo json_encode([
@@ -51,5 +54,5 @@ try {
 } catch (Throwable $e) {
     Logger::error('API njoftimesh dështoi', ['gabimi' => $e->getMessage()]);
     http_response_code(500);
-    echo json_encode(['ok' => false, 'message' => 'Njoftimet nuk u ngarkuan.'], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => false, 'message' => t('Njoftimet nuk u ngarkuan.')], JSON_UNESCAPED_UNICODE);
 }

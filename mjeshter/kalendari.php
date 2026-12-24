@@ -7,12 +7,12 @@ Auth::requireRole(Auth::ROLE_CRAFTSMAN);
 $userId = (int) Auth::id();
 $profile = Craftsmen::profileByUserId($userId);
 if ($profile === null) {
-    abortWith(404, 'Profili juaj profesional nuk u gjet.');
+    abortWith(404, t('Profili juaj profesional nuk u gjet.'));
 }
 $cid = (int) $profile['ID_Mjeshtri'];
-$pageTitle = 'Kalendari';
+$pageTitle = t('Kalendari');
 $layout = 'panel';
-$weekdays = weekdaysSq();
+$weekdays = weekdays();
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     try {
@@ -27,8 +27,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 (new Validator())
                     ->time('nga', $nga, 'Ora e fillimit')
                     ->time('deri', $deri, 'Ora e mbarimit')
-                    ->custom('deri', $deri > $nga, 'Ora e mbarimit duhet të jetë pas orës së fillimit (' . $weekdays[$d] . ').')
-                    ->passes() or throw new AppException('Orari nuk është i saktë për ' . $weekdays[$d] . '.');
+                    ->custom('deri', $deri > $nga, t('Ora e mbarimit duhet të jetë pas orës së fillimit ({day}).', ['day' => $weekdays[$d]]))
+                    ->passes() or throw new AppException(t('Orari nuk është i saktë për {day}.', ['day' => $weekdays[$d]]));
             }
             $days[$d] = ['aktive' => $aktive, 'nga' => $nga, 'deri' => $deri];
         }
@@ -58,15 +58,15 @@ include __DIR__ . '/../includes/header.php';
 
 <div class="hf-page-head">
     <div>
-        <h2>Kalendari i disponueshmërisë</h2>
-        <p>Caktoni orarin tuaj javor dhe shikoni rezervimet e 14 ditëve të ardhshme.</p>
+        <h2><?= e(t('Kalendari i disponueshmërisë')) ?></h2>
+        <p><?= e(t('Caktoni orarin tuaj javor dhe shikoni rezervimet e 14 ditëve të ardhshme.')) ?></p>
     </div>
 </div>
 
 <div class="row g-4">
     <div class="col-xl-5">
         <div class="hf-card hf-card-pad hf-side-box">
-            <h2 class="h5 mb-3"><i class="bi bi-clock-history text-teal"></i> Orari javor</h2>
+            <h2 class="h5 mb-3"><i class="bi bi-clock-history text-teal"></i> <?= e(t('Orari javor')) ?></h2>
             <form method="post" action="<?= e(url('mjeshter/kalendari.php')) ?>">
                 <?= Security::csrfField() ?>
                 <?php for ($d = 1; $d <= 7; $d++):
@@ -80,19 +80,19 @@ include __DIR__ . '/../includes/header.php';
                             <input class="form-check-input" type="checkbox" id="d<?= $d ?>" name="dita[<?= $d ?>][aktive]" value="1" <?= $on ? 'checked' : '' ?>>
                             <label class="form-check-label fw-semibold" for="d<?= $d ?>"><?= e($weekdays[$d]) ?></label>
                         </div>
-                        <input class="form-control form-control-sm" style="width:110px" type="time" name="dita[<?= $d ?>][nga]" value="<?= e($nga) ?>" aria-label="Fillimi">
+                        <input class="form-control form-control-sm" style="width:110px" type="time" name="dita[<?= $d ?>][nga]" value="<?= e($nga) ?>" aria-label="<?= e(t('Fillimi')) ?>">
                         <span class="text-secondary">–</span>
-                        <input class="form-control form-control-sm" style="width:110px" type="time" name="dita[<?= $d ?>][deri]" value="<?= e($deri) ?>" aria-label="Mbarimi">
+                        <input class="form-control form-control-sm" style="width:110px" type="time" name="dita[<?= $d ?>][deri]" value="<?= e($deri) ?>" aria-label="<?= e(t('Mbarimi')) ?>">
                     </div>
                 <?php endfor; ?>
-                <button class="btn btn-hf-primary w-100 mt-3" type="submit"><i class="bi bi-save"></i> Ruaj orarin</button>
+                <button class="btn btn-hf-primary w-100 mt-3" type="submit"><i class="bi bi-save"></i> <?= e(t('Ruaj orarin')) ?></button>
             </form>
         </div>
     </div>
 
     <div class="col-xl-7">
         <div class="hf-card hf-card-pad">
-            <h2 class="h5 mb-3">14 ditët e ardhshme</h2>
+            <h2 class="h5 mb-3"><?= e(t('14 ditët e ardhshme')) ?></h2>
             <div class="hf-calendar-grid">
                 <?php
                 $cursor = $start;
@@ -105,15 +105,15 @@ include __DIR__ . '/../includes/header.php';
                     <div class="hf-day <?= $working ? '' : 'is-off' ?>">
                         <div class="hf-day-head"><?= e($weekdays[$wd]) ?> · <?= e($cursor->format('d.m')) ?></div>
                         <?php if (!$working): ?>
-                            <small class="text-secondary">Pushim</small>
+                            <small class="text-secondary"><?= e(t('Pushim')) ?></small>
                         <?php elseif ($items === []): ?>
-                            <small class="text-success fw-semibold">I lirë</small>
+                            <small class="text-success fw-semibold"><?= e(t('I lirë')) ?></small>
                         <?php endif; ?>
                         <?php foreach ($items as $b):
                             $cls = $b['Statusi'] === 'Përfunduar' ? 'done' : ($b['Statusi'] === 'Në pritje' ? 'pending' : '');
                         ?>
                             <a class="hf-day-item <?= e($cls) ?>" href="<?= e(url('mjeshter/rezervimet.php')) ?>" title="<?= e($b['Kodi']) ?>">
-                                <?= e(substr((string) $b['OraRezervimit'], 0, 5)) ?> · <?= e($b['Sherbimi']) ?>
+                                <?= e(substr((string) $b['OraRezervimit'], 0, 5)) ?> · <?= e(td($b['Sherbimi'])) ?>
                             </a>
                         <?php endforeach; ?>
                     </div>
@@ -123,9 +123,9 @@ include __DIR__ . '/../includes/header.php';
                 ?>
             </div>
             <div class="small text-secondary mt-3 d-flex gap-3 flex-wrap">
-                <span><span class="hf-day-item d-inline-block m-0 px-2">I pranuar</span></span>
-                <span><span class="hf-day-item pending d-inline-block m-0 px-2">Në pritje</span></span>
-                <span><span class="hf-day-item done d-inline-block m-0 px-2">Përfunduar</span></span>
+                <span><span class="hf-day-item d-inline-block m-0 px-2"><?= e(t('I pranuar')) ?></span></span>
+                <span><span class="hf-day-item pending d-inline-block m-0 px-2"><?= e(t('Në pritje')) ?></span></span>
+                <span><span class="hf-day-item done d-inline-block m-0 px-2"><?= e(t('Përfunduar')) ?></span></span>
             </div>
         </div>
     </div>

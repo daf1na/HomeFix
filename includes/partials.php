@@ -97,7 +97,7 @@ function initials(string $name): string
 function avatar(string $name, ?string $photo = null, string $size = ''): string
 {
     if ($photo && is_file(ROOT_PATH . '/' . $photo)) {
-        return '<img class="hf-avatar ' . e($size) . '" src="' . e(url($photo)) . '" alt="Foto e ' . e($name) . '">';
+        return '<img class="hf-avatar ' . e($size) . '" src="' . e(url($photo)) . '" alt="' . e(t('Foto e {name}', ['name' => $name])) . '">';
     }
     return '<span class="hf-avatar ' . e($size) . '" aria-label="' . e($name) . '">' . e(initials($name)) . '</span>';
 }
@@ -111,32 +111,33 @@ function craftsmanCard(array $m, array $favoriteIds = [], ?string $userRole = nu
     $verified = !empty($m['Verifikuar']);
     $isFav = in_array($id, $favoriteIds, true);
     $isClient = $userRole === Auth::ROLE_CLIENT;
+    $profession = td((string) $m['Profesioni']);
 
     $html = '<article class="hf-craft-card reveal h-100 w-100">';
     $html .= '<div class="hf-craft-photo"><img loading="lazy" src="' . e(craftsmanImageSrc($m))
-        . '" alt="Portreti i ' . e($name) . ', ' . e((string) $m['Profesioni']) . '" onerror="this.onerror=null;this.src=\'' . e(url(HF_FALLBACK_CRAFTSMAN)) . '\'">';
+        . '" alt="' . e(t('Portreti i {name}, {profession}', ['name' => $name, 'profession' => $profession])) . '" onerror="this.onerror=null;this.src=\'' . e(url(HF_FALLBACK_CRAFTSMAN)) . '\'">';
     $html .= $verified
-        ? '<span class="hf-verified"><i class="bi bi-patch-check-fill"></i> I verifikuar</span>'
-        : '<span class="hf-unverified"><i class="bi bi-hourglass-split"></i> Në verifikim</span>';
+        ? '<span class="hf-verified"><i class="bi bi-patch-check-fill"></i> ' . e(t('I verifikuar')) . '</span>'
+        : '<span class="hf-unverified"><i class="bi bi-hourglass-split"></i> ' . e(t('Në verifikim')) . '</span>';
     if ($isClient) {
-        $html .= '<button type="button" class="hf-fav' . ($isFav ? ' is-active' : '') . '" data-fav-id="' . $id . '" aria-pressed="' . ($isFav ? 'true' : 'false') . '" title="' . ($isFav ? 'Hiqe nga të preferuarit' : 'Shto te të preferuarit') . '" aria-label="Të preferuarit">'
+        $html .= '<button type="button" class="hf-fav' . ($isFav ? ' is-active' : '') . '" data-fav-id="' . $id . '" aria-pressed="' . ($isFav ? 'true' : 'false') . '" title="' . e($isFav ? t('Hiqe nga të preferuarit') : t('Shto te të preferuarit')) . '" aria-label="' . e(t('Të preferuarit')) . '">'
             . '<i class="bi ' . ($isFav ? 'bi-heart-fill' : 'bi-heart') . '"></i></button>';
     }
     $html .= '</div>';
 
     $html .= '<div class="hf-craft-body">';
     $html .= '<div class="d-flex justify-content-between align-items-start gap-2"><h3 class="hf-craft-name">' . e($name) . '</h3>';
-    $html .= '<span class="hf-price text-nowrap">' . (!empty($m['CmimiNisjes']) ? '<small>nga</small> ' . e(money($m['CmimiNisjes'])) : '<small>Çmim me kërkesë</small>') . '</span></div>';
-    $html .= '<p class="hf-profession">' . e((string) $m['Profesioni']) . '</p>';
+    $html .= '<span class="hf-price text-nowrap">' . (!empty($m['CmimiNisjes']) ? '<small>' . e(t('nga')) . '</small> ' . e(money($m['CmimiNisjes'])) : '<small>' . e(t('Çmim me kërkesë')) . '</small>') . '</span></div>';
+    $html .= '<p class="hf-profession">' . e($profession) . '</p>';
     $html .= '<ul class="hf-meta">'
         . '<li><i class="bi bi-geo-alt-fill"></i>' . e((string) ($m['Qyteti'] ?? '')) . '</li>'
-        . '<li><i class="bi bi-award-fill"></i>' . e((string) $m['PervojaVite']) . ' vite përvojë</li></ul>';
+        . '<li><i class="bi bi-award-fill"></i>' . e(tn((int) $m['PervojaVite'], '{n} vit përvojë', '{n} vite përvojë')) . '</li></ul>';
     $html .= '<div class="hf-rating-row">' . renderStars($rating)
-        . '<span><span class="hf-rating-num">' . e(number_format($rating, 1, ',', '')) . '</span> <span class="hf-rating-count">(' . e((string) ($m['NumriVleresimeve'] ?? 0)) . ' vlerësime)</span></span></div>';
+        . '<span><span class="hf-rating-num">' . e(decimal($rating)) . '</span> <span class="hf-rating-count">(' . e(tn((int) ($m['NumriVleresimeve'] ?? 0), '{n} vlerësim', '{n} vlerësime')) . ')</span></span></div>';
     if ($reason) {
         $html .= '<p class="small text-secondary mb-0"><i class="bi bi-lightbulb text-warning"></i> ' . e($reason) . '</p>';
     }
-    $html .= '<div class="hf-craft-footer"><a class="btn btn-hf-outline btn-sm w-100" href="' . e(url('mjeshtri.php?id=' . $id)) . '">Shiko profilin</a></div>';
+    $html .= '<div class="hf-craft-footer"><a class="btn btn-hf-outline btn-sm w-100" href="' . e(url('mjeshtri.php?id=' . $id)) . '">' . e(t('Shiko profilin')) . '</a></div>';
     $html .= '</div></article>';
     return $html;
 }
@@ -145,15 +146,35 @@ function craftsmanCard(array $m, array $favoriteIds = [], ?string $userRole = nu
 function categoryCard(array $cat): string
 {
     return '<a class="hf-cat-card reveal" href="' . e(url('kerko.php?kategoria=' . rawurlencode((string) $cat['Slug']))) . '">'
-        . '<img loading="lazy" src="' . e(imageSrc($cat['Imazhi'] ?? null)) . '" alt="Shërbimi: ' . e((string) $cat['Emri']) . '" onerror="this.onerror=null;this.src=\'' . e(url(HF_FALLBACK_SERVICE)) . '\'">'
+        . '<img loading="lazy" src="' . e(imageSrc($cat['Imazhi'] ?? null)) . '" alt="' . e(t('Shërbimi: {name}', ['name' => td((string) $cat['Emri'])])) . '" onerror="this.onerror=null;this.src=\'' . e(url(HF_FALLBACK_SERVICE)) . '\'">'
         . '<div class="hf-cat-body"><span class="hf-cat-icon"><i class="bi ' . e((string) $cat['Ikona']) . '"></i></span>'
-        . '<h3>' . e((string) $cat['Emri']) . '</h3><p>' . e((string) ($cat['Pershkrimi'] ?? '')) . '</p></div></a>';
+        . '<h3>' . e(td((string) $cat['Emri'])) . '</h3><p>' . e(td((string) ($cat['Pershkrimi'] ?? ''))) . '</p></div></a>';
 }
 
-/** Badge për statusin e rezervimit. */
+/** Badge për statusin e rezervimit (vlera ruhet në shqip në DB, shfaqet e përkthyer). */
 function statusBadge(string $status): string
 {
-    return '<span class="' . e(statusClass($status)) . '">' . e($status) . '</span>';
+    return '<span class="' . e(statusClass($status)) . '">' . e(td($status)) . '</span>';
+}
+
+/** Etiketa e statusit të aprovimit të mjeshtrit (pritje / aprovuar / refuzuar). */
+function approvalLabel(string $status): string
+{
+    return match ($status) {
+        'aprovuar' => t('Aprovuar'),
+        'refuzuar' => t('Refuzuar'),
+        default    => t('Në pritje'),
+    };
+}
+
+/** Emri i rolit sipas kodit (klient / mjeshter / admin). */
+function roleLabel(string $role): string
+{
+    return match ($role) {
+        'mjeshter' => t('Mjeshtër'),
+        'admin'    => t('Administrator'),
+        default    => t('Klient'),
+    };
 }
 
 /** Paginimi me të njëjtat filtra (query string). */
@@ -162,15 +183,15 @@ function pagination(int $page, int $pages, array $query = []): string
     if ($pages <= 1) {
         return '';
     }
-    $html = '<nav aria-label="Faqet e rezultateve"><ul class="pagination hf-pagination justify-content-center flex-wrap mt-4">';
+    $html = '<nav aria-label="' . e(t('Faqet e rezultateve')) . '"><ul class="pagination hf-pagination justify-content-center flex-wrap mt-4">';
     $link = static function (int $p) use ($query): string {
         return '?' . http_build_query(array_merge($query, ['page' => $p]));
     };
-    $html .= '<li class="page-item' . ($page <= 1 ? ' disabled' : '') . '"><a class="page-link" data-page="' . max(1, $page - 1) . '" href="' . e($link(max(1, $page - 1))) . '">‹ Para</a></li>';
+    $html .= '<li class="page-item' . ($page <= 1 ? ' disabled' : '') . '"><a class="page-link" data-page="' . max(1, $page - 1) . '" href="' . e($link(max(1, $page - 1))) . '">‹ ' . e(t('Para')) . '</a></li>';
     for ($p = 1; $p <= $pages; $p++) {
         $html .= '<li class="page-item' . ($p === $page ? ' active' : '') . '"><a class="page-link" data-page="' . $p . '" href="' . e($link($p)) . '">' . $p . '</a></li>';
     }
-    $html .= '<li class="page-item' . ($page >= $pages ? ' disabled' : '') . '"><a class="page-link" data-page="' . min($pages, $page + 1) . '" href="' . e($link(min($pages, $page + 1))) . '">Pas ›</a></li>';
+    $html .= '<li class="page-item' . ($page >= $pages ? ' disabled' : '') . '"><a class="page-link" data-page="' . min($pages, $page + 1) . '" href="' . e($link(min($pages, $page + 1))) . '">' . e(t('Pas')) . ' ›</a></li>';
     return $html . '</ul></nav>';
 }
 
@@ -203,6 +224,17 @@ function searchFiltersFromRequest(): array
             $catId = $found ? (int) $found['ID_Kategoria'] : 0;
         }
     }
+    // Kërkimi nga ballina dërgon emrin e kategorisë si tekst (në shqip ose anglisht): ktheje në filtër kategorie
+    if ($catId === 0 && $clean['q'] !== '') {
+        foreach (Craftsmen::categories() as $cat) {
+            $names = [mb_strtolower((string) $cat['Emri']), mb_strtolower(td((string) $cat['Emri']))];
+            if (in_array(mb_strtolower($clean['q']), $names, true)) {
+                $catId = (int) $cat['ID_Kategoria'];
+                $clean['q'] = '';
+                break;
+            }
+        }
+    }
     $clean['kategoria'] = $catId;
     $qyteti = isset($raw['qyteti']) && is_string($raw['qyteti']) ? trim($raw['qyteti']) : '';
     $allowedCities = array_unique(array_merge(allCities(), Craftsmen::cities()));
@@ -223,7 +255,7 @@ function searchFiltersFromRequest(): array
 function searchResultsHtml(array $result, array $query, array $favIds, ?string $role): string
 {
     if ($result['rows'] === []) {
-        return emptyState('bi-search', 'Asnjë mjeshtër nuk u gjet', 'Provoni të ndryshoni filtrat ose kërkoni në një qytet tjetër.', 'kerko.php', 'Pastro filtrat');
+        return emptyState('bi-search', t('Asnjë mjeshtër nuk u gjet'), t('Provoni të ndryshoni filtrat ose kërkoni në një qytet tjetër.'), 'kerko.php', t('Pastro filtrat'));
     }
     $html = '<div class="row g-4">';
     foreach ($result['rows'] as $row) {
@@ -240,24 +272,24 @@ function searchResultsHtml(array $result, array $query, array $favIds, ?string $
     return $html . pagination((int) $result['page'], (int) $result['pages'], $clean);
 }
 
-/** Gjendje bosh (empty state) me ikonë. */
+/** Gjendje bosh (empty state) me ikonë. Tekstet jepen në shqip dhe përkthehen këtu. */
 function emptyState(string $icon, string $title, string $text = '', ?string $ctaHref = null, ?string $ctaLabel = null): string
 {
-    $html = '<div class="hf-empty"><i class="bi ' . e($icon) . '"></i><h3 class="mt-3 mb-1">' . e($title) . '</h3>';
+    $html = '<div class="hf-empty"><i class="bi ' . e($icon) . '"></i><h3 class="mt-3 mb-1">' . e(t($title)) . '</h3>';
     if ($text !== '') {
-        $html .= '<p class="text-secondary mb-3">' . e($text) . '</p>';
+        $html .= '<p class="text-secondary mb-3">' . e(t($text)) . '</p>';
     }
     if ($ctaHref && $ctaLabel) {
-        $html .= '<a class="btn btn-hf-primary" href="' . e(url($ctaHref)) . '">' . e($ctaLabel) . '</a>';
+        $html .= '<a class="btn btn-hf-primary" href="' . e(url($ctaHref)) . '">' . e(t($ctaLabel)) . '</a>';
     }
     return $html . '</div>';
 }
 
-/** Zile e thjeshtë për dashboard-et: kartë statistike. */
+/** Kartë statistike për dashboard-et (etiketa jepet në shqip dhe përkthehet këtu). */
 function statCard(string $icon, string $value, string $label, string $tone = ''): string
 {
     return '<div class="hf-stat"><div class="hf-stat-icon ' . e($tone) . '"><i class="bi ' . e($icon) . '"></i></div>'
-        . '<div><div class="hf-stat-value">' . e($value) . '</div><div class="hf-stat-label">' . e($label) . '</div></div></div>';
+        . '<div><div class="hf-stat-value">' . e($value) . '</div><div class="hf-stat-label">' . e(t($label)) . '</div></div></div>';
 }
 
 /** Dropdown i njoftimeve (zilja) – përmbajtja ngarkohet me AJAX. */
@@ -265,11 +297,11 @@ function notificationBell(int $userId): string
 {
     $unread = Social::unreadNotifications($userId);
     return '<div class="dropdown">'
-        . '<button class="hf-icon-btn" id="hfBell" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Njoftimet">'
+        . '<button class="hf-icon-btn" id="hfBell" data-bs-toggle="dropdown" aria-expanded="false" aria-label="' . e(t('Njoftimet')) . '">'
         . '<i class="bi bi-bell"></i><span class="hf-dot' . ($unread === 0 ? ' d-none' : '') . '" id="hfBellDot">' . $unread . '</span></button>'
         . '<div class="dropdown-menu dropdown-menu-end hf-notif-menu p-0">'
         . '<div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">'
-        . '<strong class="text-navy">Njoftimet</strong><a href="#" id="hfMarkRead" class="small fw-bold">Shëno të lexuara</a></div>'
-        . '<div id="hfBellList" style="max-height:340px;overflow:auto"><div class="p-4 text-center text-secondary small">Duke ngarkuar…</div></div>'
+        . '<strong class="text-navy">' . e(t('Njoftimet')) . '</strong><a href="#" id="hfMarkRead" class="small fw-bold">' . e(t('Shëno të lexuara')) . '</a></div>'
+        . '<div id="hfBellList" style="max-height:340px;overflow:auto"><div class="p-4 text-center text-secondary small">' . e(t('Duke ngarkuar…')) . '</div></div>'
         . '</div></div>';
 }

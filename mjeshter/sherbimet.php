@@ -7,11 +7,11 @@ Auth::requireRole(Auth::ROLE_CRAFTSMAN);
 $userId = (int) Auth::id();
 $profile = Craftsmen::profileByUserId($userId);
 if ($profile === null) {
-    abortWith(404, 'Profili juaj profesional nuk u gjet.');
+    abortWith(404, t('Profili juaj profesional nuk u gjet.'));
 }
 $cid = (int) $profile['ID_Mjeshtri'];
 $categories = Craftsmen::categories(false);
-$pageTitle = 'Shërbimet e mia';
+$pageTitle = t('Shërbimet e mia');
 $layout = 'panel';
 $editId = (int) (filter_input(INPUT_GET, 'edit', FILTER_VALIDATE_INT) ?: 0);
 
@@ -36,12 +36,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 throw new AppException($v->first());
             }
             Craftsmen::saveService($cid, $d, $id);
-            flash('success', $id ? 'Shërbimi u përditësua.' : 'Shërbimi i ri u shtua.');
+            flash('success', $id ? t('Shërbimi u përditësua.') : t('Shërbimi i ri u shtua.'));
         } elseif ($action === 'delete') {
             $result = Craftsmen::deleteService($cid, (int) ($_POST['id'] ?? 0));
-            flash('success', 'Shërbimi u ' . $result . '.');
+            flash('success', $result === 'fshirë' ? t('Shërbimi u fshi.') : t('Shërbimi u çaktivizua sepse ka rezervime.'));
         } else {
-            throw new AppException('Veprimi nuk njihet.');
+            throw new AppException(t('Veprimi nuk njihet.'));
         }
     } catch (AppException $e) {
         flash('danger', $e->getMessage());
@@ -62,40 +62,40 @@ include __DIR__ . '/../includes/header.php';
 
 <div class="hf-page-head">
     <div>
-        <h2>Shërbimet dhe çmimet</h2>
-        <p>Shtoni, ndryshoni ose çaktivizoni shërbimet që ofroni. Çmimet shfaqen menjëherë te profili juaj.</p>
+        <h2><?= e(t('Shërbimet dhe çmimet')) ?></h2>
+        <p><?= e(t('Shtoni, ndryshoni ose çaktivizoni shërbimet që ofroni. Çmimet shfaqen menjëherë te profili juaj.')) ?></p>
     </div>
 </div>
 
 <div class="row g-4">
     <div class="col-xl-5">
         <div class="hf-card hf-card-pad hf-side-box" id="forma">
-            <h2 class="h5 mb-3"><?= $editing ? '<i class="bi bi-pencil-square text-teal"></i> Ndrysho shërbimin' : '<i class="bi bi-plus-circle text-teal"></i> Shërbim i ri' ?></h2>
+            <h2 class="h5 mb-3"><?= $editing ? '<i class="bi bi-pencil-square text-teal"></i> ' . e(t('Ndrysho shërbimin')) : '<i class="bi bi-plus-circle text-teal"></i> ' . e(t('Shërbim i ri')) ?></h2>
             <form method="post" action="<?= e(url('mjeshter/sherbimet.php')) ?>" class="row g-3" novalidate>
                 <?= Security::csrfField() ?>
                 <input type="hidden" name="action" value="save">
                 <input type="hidden" name="id" value="<?= (int) ($editing['ID_Sherbimi'] ?? 0) ?>">
-                <div class="col-12"><label class="form-label" for="sTitulli">Titulli i shërbimit *</label><input class="form-control" id="sTitulli" name="titulli" maxlength="150" required value="<?= e($editing['Titulli'] ?? '') ?>"></div>
+                <div class="col-12"><label class="form-label" for="sTitulli"><?= e(t('Titulli i shërbimit *')) ?></label><input class="form-control" id="sTitulli" name="titulli" maxlength="150" required value="<?= e($editing['Titulli'] ?? '') ?>"></div>
                 <div class="col-12">
-                    <label class="form-label" for="sKat">Kategoria *</label>
+                    <label class="form-label" for="sKat"><?= e(t('Kategoria *')) ?></label>
                     <select class="form-select" id="sKat" name="kategoria" required>
                         <?php foreach ($categories as $c): ?>
-                            <option value="<?= (int) $c['ID_Kategoria'] ?>" <?= (int) ($editing['ID_Kategoria'] ?? $profile['ID_Kategoria']) === (int) $c['ID_Kategoria'] ? 'selected' : '' ?>><?= e($c['Emri']) ?></option>
+                            <option value="<?= (int) $c['ID_Kategoria'] ?>" <?= (int) ($editing['ID_Kategoria'] ?? $profile['ID_Kategoria']) === (int) $c['ID_Kategoria'] ? 'selected' : '' ?>><?= e(td($c['Emri'])) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-md-6"><label class="form-label" for="sCmim">Çmimi (€) *</label><input class="form-control" type="number" step="0.5" min="0" max="10000" id="sCmim" name="cmimi" required value="<?= e((string) ($editing['Cmimi'] ?? '')) ?>"></div>
-                <div class="col-md-6"><label class="form-label" for="sKoh">Kohëzgjatja (orë) *</label><input class="form-control" type="number" step="0.5" min="0.5" max="24" id="sKoh" name="kohezgjatja" required value="<?= e((string) ($editing['KohezgjatjaOre'] ?? '1')) ?>"></div>
-                <div class="col-12"><label class="form-label" for="sPer">Përshkrimi</label><textarea class="form-control" id="sPer" name="pershkrimi" rows="3" maxlength="1000"><?= e((string) ($editing['Pershkrimi'] ?? '')) ?></textarea></div>
+                <div class="col-md-6"><label class="form-label" for="sCmim"><?= e(t('Çmimi (€) *')) ?></label><input class="form-control" type="number" step="0.5" min="0" max="10000" id="sCmim" name="cmimi" required value="<?= e((string) ($editing['Cmimi'] ?? '')) ?>"></div>
+                <div class="col-md-6"><label class="form-label" for="sKoh"><?= e(t('Kohëzgjatja (orë) *')) ?></label><input class="form-control" type="number" step="0.5" min="0.5" max="24" id="sKoh" name="kohezgjatja" required value="<?= e((string) ($editing['KohezgjatjaOre'] ?? '1')) ?>"></div>
+                <div class="col-12"><label class="form-label" for="sPer"><?= e(t('Përshkrimi')) ?></label><textarea class="form-control" id="sPer" name="pershkrimi" rows="3" maxlength="1000"><?= e((string) ($editing['Pershkrimi'] ?? '')) ?></textarea></div>
                 <div class="col-12">
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" id="sAktiv" name="aktiv" value="1" <?= !$editing || (int) $editing['Aktiv'] === 1 ? 'checked' : '' ?>>
-                        <label class="form-check-label fw-semibold" for="sAktiv">Shërbimi është aktiv (i dukshëm për klientët)</label>
+                        <label class="form-check-label fw-semibold" for="sAktiv"><?= e(t('Shërbimi është aktiv (i dukshëm për klientët)')) ?></label>
                     </div>
                 </div>
                 <div class="col-12 d-flex gap-2">
-                    <button class="btn btn-hf-primary flex-fill" type="submit"><i class="bi bi-check2"></i> <?= $editing ? 'Ruaj ndryshimet' : 'Shto shërbimin' ?></button>
-                    <?php if ($editing): ?><a class="btn btn-hf-outline" href="<?= e(url('mjeshter/sherbimet.php')) ?>">Anulo</a><?php endif; ?>
+                    <button class="btn btn-hf-primary flex-fill" type="submit"><i class="bi bi-check2"></i> <?= e($editing ? t('Ruaj ndryshimet') : t('Shto shërbimin')) ?></button>
+                    <?php if ($editing): ?><a class="btn btn-hf-outline" href="<?= e(url('mjeshter/sherbimet.php')) ?>"><?= e(t('Anulo')) ?></a><?php endif; ?>
                 </div>
             </form>
         </div>
@@ -108,21 +108,21 @@ include __DIR__ . '/../includes/header.php';
             <?php else: ?>
             <div class="hf-table-wrap">
                 <table class="table hf-table align-middle mb-0">
-                    <thead><tr><th>Shërbimi</th><th>Kategoria</th><th>Çmimi</th><th>Statusi</th><th class="text-end">Veprime</th></tr></thead>
+                    <thead><tr><th><?= e(t('Shërbimi')) ?></th><th><?= e(t('Kategoria')) ?></th><th><?= e(t('Çmimi')) ?></th><th><?= e(t('Statusi')) ?></th><th class="text-end"><?= e(t('Veprime')) ?></th></tr></thead>
                     <tbody>
                     <?php foreach ($services as $s): ?>
                         <tr>
-                            <td><div class="fw-semibold text-navy"><?= e($s['Titulli']) ?></div><div class="small text-secondary">~<?= e(number_format((float) $s['KohezgjatjaOre'], 1, ',', '')) ?> orë</div></td>
-                            <td><?= e($s['Kategoria']) ?></td>
+                            <td><div class="fw-semibold text-navy"><?= e(td($s['Titulli'])) ?></div><div class="small text-secondary">~<?= e(decimal((float) $s['KohezgjatjaOre'])) ?> <?= e(t('orë')) ?></div></td>
+                            <td><?= e(td($s['Kategoria'])) ?></td>
                             <td class="fw-bold text-nowrap"><?= e(money($s['Cmimi'])) ?></td>
-                            <td><?= (int) $s['Aktiv'] ? '<span class="hf-badge hf-badge-done">Aktiv</span>' : '<span class="hf-badge">Joaktiv</span>' ?></td>
+                            <td><?= (int) $s['Aktiv'] ? '<span class="hf-badge hf-badge-done">' . e(t('Aktiv')) . '</span>' : '<span class="hf-badge">' . e(t('Joaktiv')) . '</span>' ?></td>
                             <td class="text-end text-nowrap">
                                 <a class="btn btn-sm btn-hf-outline" href="<?= e(url('mjeshter/sherbimet.php?edit=' . (int) $s['ID_Sherbimi'] . '#forma')) ?>"><i class="bi bi-pencil"></i></a>
                                 <form method="post" class="d-inline" action="<?= e(url('mjeshter/sherbimet.php')) ?>">
                                     <?= Security::csrfField() ?>
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="id" value="<?= (int) $s['ID_Sherbimi'] ?>">
-                                    <button class="btn btn-sm btn-hf-danger" data-confirm="Fshi ose çaktivizo këtë shërbim? Nëse ka rezervime, do të çaktivizohet."><i class="bi bi-trash"></i></button>
+                                    <button class="btn btn-sm btn-hf-danger" data-confirm="<?= e(t('Fshi ose çaktivizo këtë shërbim? Nëse ka rezervime, do të çaktivizohet.')) ?>"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>
                         </tr>

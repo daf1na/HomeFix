@@ -7,7 +7,7 @@ if (Auth::check()) {
     redirect(Auth::homePath());
 }
 
-$pageTitle = 'Regjistrohu';
+$pageTitle = t('Regjistrohu');
 $cities = allCities();
 $categories = Craftsmen::categories();
 $errors = [];
@@ -90,117 +90,117 @@ include __DIR__ . '/includes/header.php';
         <div class="row g-4 justify-content-center">
             <div class="col-lg-10">
                 <div class="text-center mb-4">
-                    <span class="eyebrow"><i class="bi bi-person-plus"></i> Krijo llogari</span>
-                    <h1 class="h2">Zgjidhni llojin e llogarisë</h1>
+                    <span class="eyebrow"><i class="bi bi-person-plus"></i> <?= e(t('Krijo llogari')) ?></span>
+                    <h1 class="h2"><?= e(t('Zgjidhni llojin e llogarisë')) ?></h1>
                 </div>
 
                 <div class="hf-seg mx-auto mb-4" style="max-width:480px" role="tablist">
-                    <a class="hf-seg-item <?= $lloji === 'klient' ? 'is-active' : '' ?>" href="<?= e(url('regjistrohu.php?lloji=klient')) ?>"><i class="bi bi-person"></i> Klient</a>
-                    <a class="hf-seg-item <?= $lloji === 'mjeshter' ? 'is-active' : '' ?>" href="<?= e(url('regjistrohu.php?lloji=mjeshter')) ?>"><i class="bi bi-person-workspace"></i> Mjeshtër</a>
+                    <a class="hf-seg-item <?= $lloji === 'klient' ? 'is-active' : '' ?>" href="<?= e(url('regjistrohu.php?lloji=klient')) ?>"><i class="bi bi-person"></i> <?= e(t('Klient')) ?></a>
+                    <a class="hf-seg-item <?= $lloji === 'mjeshter' ? 'is-active' : '' ?>" href="<?= e(url('regjistrohu.php?lloji=mjeshter')) ?>"><i class="bi bi-person-workspace"></i> <?= e(t('Mjeshtër')) ?></a>
                 </div>
 
                 <div class="hf-card hf-card-pad p-md-5">
                     <?php foreach ($errors as $err): ?>
-                        <div class="alert hf-alert hf-alert-danger" role="alert"><i class="bi bi-exclamation-octagon me-1"></i><?= e($err) ?></div>
+                        <div class="alert hf-alert hf-alert-danger" role="alert"><i class="bi bi-exclamation-octagon me-1"></i><?= e(td($err)) ?></div>
                     <?php endforeach; ?>
 
                     <form method="post" action="<?= e(url('regjistrohu.php?lloji=' . $lloji)) ?>" enctype="multipart/form-data" novalidate>
                         <?= Security::csrfField() ?>
                         <input type="hidden" name="lloji" value="<?= e($lloji) ?>">
 
-                        <h2 class="h5 mb-3"><i class="bi bi-person-vcard text-teal"></i> Të dhënat personale</h2>
+                        <h2 class="h5 mb-3"><i class="bi bi-person-vcard text-teal"></i> <?= e(t('Të dhënat personale')) ?></h2>
                         <div class="row g-3 mb-4">
                             <div class="col-md-6">
-                                <label class="form-label" for="emri">Emri *</label>
+                                <label class="form-label" for="emri"><?= e(t('Emri *')) ?></label>
                                 <input class="form-control" id="emri" name="emri" maxlength="60" required value="<?= e($old['emri'] ?? '') ?>">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label" for="mbiemri">Mbiemri *</label>
+                                <label class="form-label" for="mbiemri"><?= e(t('Mbiemri *')) ?></label>
                                 <input class="form-control" id="mbiemri" name="mbiemri" maxlength="60" required value="<?= e($old['mbiemri'] ?? '') ?>">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label" for="email">Email *</label>
+                                <label class="form-label" for="email"><?= e(t('Email *')) ?></label>
                                 <input class="form-control" type="email" id="email" name="email" required value="<?= e($old['email'] ?? '') ?>" autocomplete="email">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label" for="telefoni">Telefoni</label>
+                                <label class="form-label" for="telefoni"><?= e(t('Telefoni')) ?></label>
                                 <input class="form-control" id="telefoni" name="telefoni" placeholder="+383 44 000 000" value="<?= e($old['telefoni'] ?? '') ?>">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label" for="qyteti">Qyteti *</label>
+                                <label class="form-label" for="qyteti"><?= e(t('Qyteti *')) ?></label>
                                 <select class="form-select" id="qyteti" name="qyteti" required>
-                                    <option value="">Zgjidhni qytetin</option>
+                                    <option value=""><?= e(t('Zgjidhni qytetin')) ?></option>
                                     <?php foreach ($cities as $city): ?>
                                         <option value="<?= e($city) ?>" <?= ($old['qyteti'] ?? '') === $city ? 'selected' : '' ?>><?= e($city) ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label" for="fjalekalimi">Fjalëkalimi *</label>
+                                <label class="form-label" for="fjalekalimi"><?= e(t('Fjalëkalimi *')) ?></label>
                                 <input class="form-control" type="password" id="fjalekalimi" name="fjalekalimi" required autocomplete="new-password">
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label" for="konfirmo">Konfirmo *</label>
+                                <label class="form-label" for="konfirmo"><?= e(t('Konfirmo *')) ?></label>
                                 <input class="form-control" type="password" id="konfirmo" name="konfirmo" required autocomplete="new-password">
                             </div>
-                            <div class="col-12"><p class="form-text mb-0">Fjalëkalimi duhet të ketë të paktën 8 karaktere, me shkronja dhe numra.</p></div>
+                            <div class="col-12"><p class="form-text mb-0"><?= e(t('Fjalëkalimi duhet të ketë të paktën 8 karaktere, me shkronja dhe numra.')) ?></p></div>
                         </div>
 
                         <?php if ($lloji === 'mjeshter'): ?>
-                            <h2 class="h5 mb-3"><i class="bi bi-tools text-teal"></i> Të dhënat profesionale</h2>
+                            <h2 class="h5 mb-3"><i class="bi bi-tools text-teal"></i> <?= e(t('Të dhënat profesionale')) ?></h2>
                             <div class="row g-3 mb-4">
                                 <div class="col-md-6">
-                                    <label class="form-label" for="kategoria">Kategoria kryesore *</label>
+                                    <label class="form-label" for="kategoria"><?= e(t('Kategoria kryesore *')) ?></label>
                                     <select class="form-select" id="kategoria" name="kategoria" required>
-                                        <option value="">Zgjidhni kategorinë</option>
+                                        <option value=""><?= e(t('Zgjidhni kategorinë')) ?></option>
                                         <?php foreach ($categories as $cat): ?>
-                                            <option value="<?= (int) $cat['ID_Kategoria'] ?>" <?= (int) ($old['kategoria'] ?? 0) === (int) $cat['ID_Kategoria'] ? 'selected' : '' ?>><?= e($cat['Emri']) ?></option>
+                                            <option value="<?= (int) $cat['ID_Kategoria'] ?>" <?= (int) ($old['kategoria'] ?? 0) === (int) $cat['ID_Kategoria'] ? 'selected' : '' ?>><?= e(td($cat['Emri'])) ?></option>
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label" for="profesioni">Profesioni *</label>
-                                    <input class="form-control" id="profesioni" name="profesioni" maxlength="120" placeholder="P.sh. Elektricist i licencuar" required value="<?= e($old['profesioni'] ?? '') ?>">
+                                    <label class="form-label" for="profesioni"><?= e(t('Profesioni *')) ?></label>
+                                    <input class="form-control" id="profesioni" name="profesioni" maxlength="120" placeholder="<?= e(t('P.sh. Elektricist i licencuar')) ?>" required value="<?= e($old['profesioni'] ?? '') ?>">
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label" for="pervoja">Vite përvojë *</label>
+                                    <label class="form-label" for="pervoja"><?= e(t('Vite përvojë *')) ?></label>
                                     <input class="form-control" type="number" min="0" max="60" id="pervoja" name="pervoja" required value="<?= e((string) ($old['pervoja'] ?? '')) ?>">
                                 </div>
                                 <div class="col-md-8">
-                                    <label class="form-label" for="adresa">Adresa e punës *</label>
+                                    <label class="form-label" for="adresa"><?= e(t('Adresa e punës *')) ?></label>
                                     <input class="form-control" id="adresa" name="adresa" maxlength="255" required value="<?= e($old['adresa'] ?? '') ?>">
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label" for="biografia">Biografia profesionale *</label>
-                                    <textarea class="form-control" id="biografia" name="biografia" rows="4" maxlength="1000" required placeholder="Përshkruani përvojën, certifikimet dhe llojet e punëve që kryeni."><?= e($old['biografia'] ?? '') ?></textarea>
+                                    <label class="form-label" for="biografia"><?= e(t('Biografia profesionale *')) ?></label>
+                                    <textarea class="form-control" id="biografia" name="biografia" rows="4" maxlength="1000" required placeholder="<?= e(t('Përshkruani përvojën, certifikimet dhe llojet e punëve që kryeni.')) ?>"><?= e($old['biografia'] ?? '') ?></textarea>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label" for="sherbimi_titulli">Shërbimi kryesor *</label>
-                                    <input class="form-control" id="sherbimi_titulli" name="sherbimi_titulli" maxlength="150" required placeholder="P.sh. Riparim i rrjedhjes" value="<?= e($old['sherbimi_titulli'] ?? '') ?>">
+                                    <label class="form-label" for="sherbimi_titulli"><?= e(t('Shërbimi kryesor *')) ?></label>
+                                    <input class="form-control" id="sherbimi_titulli" name="sherbimi_titulli" maxlength="150" required placeholder="<?= e(t('P.sh. Riparim i rrjedhjes')) ?>" value="<?= e($old['sherbimi_titulli'] ?? '') ?>">
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label" for="cmimi">Çmimi bazë (€) *</label>
+                                    <label class="form-label" for="cmimi"><?= e(t('Çmimi bazë (€) *')) ?></label>
                                     <input class="form-control" type="number" min="1" max="5000" step="0.5" id="cmimi" name="cmimi" required value="<?= e((string) ($old['cmimi'] ?? '')) ?>">
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label" for="foto">Foto profili (JPG/PNG/WEBP, max 2 MB)</label>
+                                    <label class="form-label" for="foto"><?= e(t('Foto profili (JPG/PNG/WEBP, max 2 MB)')) ?></label>
                                     <input class="form-control" type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp" data-preview="fotoPreview">
-                                    <img id="fotoPreview" class="hf-upload-preview mt-2" style="max-width:140px" src="<?= e(url('assets/images/fallback-craftsman.svg')) ?>" alt="Parapamja e fotos së profilit">
+                                    <img id="fotoPreview" class="hf-upload-preview mt-2" style="max-width:140px" src="<?= e(url('assets/images/fallback-craftsman.svg')) ?>" alt="<?= e(t('Parapamja e fotos së profilit')) ?>">
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label" for="portofoli">Foto e punës (portofol)</label>
+                                    <label class="form-label" for="portofoli"><?= e(t('Foto e punës (portofol)')) ?></label>
                                     <input class="form-control" type="file" id="portofoli" name="portofoli" accept="image/jpeg,image/png,image/webp" data-preview="portPreview">
-                                    <img id="portPreview" class="hf-upload-preview mt-2" style="max-width:140px" src="<?= e(url('assets/images/fallback-service.svg')) ?>" alt="Parapamja e fotos së portofolit">
+                                    <img id="portPreview" class="hf-upload-preview mt-2" style="max-width:140px" src="<?= e(url('assets/images/fallback-service.svg')) ?>" alt="<?= e(t('Parapamja e fotos së portofolit')) ?>">
                                 </div>
                             </div>
                         <?php endif; ?>
 
                         <div class="form-check mb-4">
                             <input class="form-check-input" type="checkbox" id="kushtet" name="kushtet" value="1" required>
-                            <label class="form-check-label" for="kushtet">Pranoj kushtet e përdorimit dhe politikën e privatësisë së HOMEFIX.</label>
+                            <label class="form-check-label" for="kushtet"><?= e(t('Pranoj kushtet e përdorimit dhe politikën e privatësisë së HOMEFIX.')) ?></label>
                         </div>
-                        <button class="btn btn-hf-primary btn-lg w-100" type="submit"><i class="bi bi-check2-circle"></i> Krijo llogarinë <?= $lloji === 'mjeshter' ? 'e mjeshtrit' : 'time' ?></button>
-                        <p class="text-center mt-3 mb-0 text-secondary">Keni llogari? <a class="fw-bold" href="<?= e(url('kycu.php')) ?>">Kyçuni</a></p>
+                        <button class="btn btn-hf-primary btn-lg w-100" type="submit"><i class="bi bi-check2-circle"></i> <?= e($lloji === 'mjeshter' ? t('Krijo llogarinë e mjeshtrit') : t('Krijo llogarinë time')) ?></button>
+                        <p class="text-center mt-3 mb-0 text-secondary"><?= e(t('Keni llogari?')) ?> <a class="fw-bold" href="<?= e(url('kycu.php')) ?>"><?= e(t('Kyçuni')) ?></a></p>
                     </form>
                 </div>
             </div>

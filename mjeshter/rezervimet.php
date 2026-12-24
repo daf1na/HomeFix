@@ -7,10 +7,10 @@ Auth::requireRole(Auth::ROLE_CRAFTSMAN);
 $userId = (int) Auth::id();
 $profile = Craftsmen::profileByUserId($userId);
 if ($profile === null) {
-    abortWith(404, 'Profili juaj profesional nuk u gjet.');
+    abortWith(404, t('Profili juaj profesional nuk u gjet.'));
 }
 $cid = (int) $profile['ID_Mjeshtri'];
-$pageTitle = 'Rezervimet';
+$pageTitle = t('Rezervimet');
 $layout = 'panel';
 
 // Shkarkimi i konfirmimit (fopen/fread) – vetëm për rezervimet e mjeshtrit
@@ -18,7 +18,7 @@ $downloadId = filter_input(INPUT_GET, 'download', FILTER_VALIDATE_INT);
 if ($downloadId) {
     $row = Bookings::find((int) $downloadId);
     if ($row === null || (int) $row['MjeshtriUserId'] !== $userId) {
-        abortWith(404, 'Konfirmimi nuk u gjet.');
+        abortWith(404, t('Konfirmimi nuk u gjet.'));
     }
     $file = Bookings::ensureConfirmation($row);
     Upload::streamDownload($file, 'konfirmim-' . $row['Kodi'] . '.txt');
@@ -35,7 +35,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             Bookings::updateNote($cid, $id, mb_substr(trim((string) ($_POST['shenim'] ?? '')), 0, 500));
             flash('success', 'Shënimi u ruajt.');
         } else {
-            throw new AppException('Veprimi nuk njihet.');
+            throw new AppException(t('Veprimi nuk njihet.'));
         }
     } catch (AppException $e) {
         flash('danger', $e->getMessage());
@@ -62,15 +62,15 @@ include __DIR__ . '/../includes/header.php';
 
 <div class="hf-page-head">
     <div>
-        <h2>Menaxhimi i rezervimeve</h2>
-        <p>Pranoni, refuzoni ose ndryshoni statusin e çdo pune. Ndryshimet regjistrohen në historik.</p>
+        <h2><?= e(t('Menaxhimi i rezervimeve')) ?></h2>
+        <p><?= e(t('Pranoni, refuzoni ose ndryshoni statusin e çdo pune. Ndryshimet regjistrohen në historik.')) ?></p>
     </div>
 </div>
 
 <div class="d-flex flex-wrap gap-2 mb-4">
-    <a class="btn btn-sm <?= $statusFilter === '' ? 'btn-hf-navy' : 'btn-hf-outline' ?>" href="<?= e(url('mjeshter/rezervimet.php')) ?>">Të gjitha (<?= array_sum($allCounts) ?>)</a>
+    <a class="btn btn-sm <?= $statusFilter === '' ? 'btn-hf-navy' : 'btn-hf-outline' ?>" href="<?= e(url('mjeshter/rezervimet.php')) ?>"><?= e(t('Të gjitha ({n})', ['n' => array_sum($allCounts)])) ?></a>
     <?php foreach (Bookings::STATUSES as $st): ?>
-        <a class="btn btn-sm <?= $statusFilter === $st ? 'btn-hf-navy' : 'btn-hf-outline' ?>" href="<?= e(url('mjeshter/rezervimet.php?statusi=' . rawurlencode($st))) ?>"><?= e($st) ?> (<?= (int) $allCounts[$st] ?>)</a>
+        <a class="btn btn-sm <?= $statusFilter === $st ? 'btn-hf-navy' : 'btn-hf-outline' ?>" href="<?= e(url('mjeshter/rezervimet.php?statusi=' . rawurlencode($st))) ?>"><?= e(td($st)) ?> (<?= (int) $allCounts[$st] ?>)</a>
     <?php endforeach; ?>
 </div>
 
@@ -83,16 +83,16 @@ include __DIR__ . '/../includes/header.php';
         <div class="col-xl-6">
             <div class="hf-booking-card h-100 d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="code"><?= e($b['Kodi']) ?> · <?= e(formatDateSq((string) $b['KrijuarMe'])) ?></span>
+                    <span class="code"><?= e($b['Kodi']) ?> · <?= e(formatDate((string) $b['KrijuarMe'])) ?></span>
                     <?= statusBadge($b['Statusi']) ?>
                 </div>
-                <h3 class="h6 mb-1"><?= e($b['Sherbimi']) ?></h3>
+                <h3 class="h6 mb-1"><?= e(td($b['Sherbimi'])) ?></h3>
                 <div class="small text-secondary mb-2">
                     <i class="bi bi-person"></i> <?= e($b['KlientEmri'] . ' ' . $b['KlientMbiemri']) ?>
                     · <i class="bi bi-telephone"></i> <?= e((string) $b['KlientTelefoni']) ?>
                 </div>
                 <div class="d-flex flex-wrap gap-3 small mb-2">
-                    <span><i class="bi bi-calendar3 text-teal"></i> <?= e(formatDateSq($b['DataRezervimit'])) ?></span>
+                    <span><i class="bi bi-calendar3 text-teal"></i> <?= e(formatDate($b['DataRezervimit'])) ?></span>
                     <span><i class="bi bi-clock text-teal"></i> <?= e(substr((string) $b['OraRezervimit'], 0, 5)) ?></span>
                     <span><i class="bi bi-geo-alt text-teal"></i> <?= e($b['Adresa']) ?>, <?= e($b['Qyteti']) ?></span>
                     <span class="fw-bold text-navy"><?= e(money($b['Cmimi'])) ?></span>
@@ -104,7 +104,7 @@ include __DIR__ . '/../includes/header.php';
                     <input type="hidden" name="action" value="shenim">
                     <input type="hidden" name="rezervimi" value="<?= (int) $b['ID_Rezervimi'] ?>">
                     <div class="input-group input-group-sm">
-                        <input class="form-control" name="shenim" maxlength="500" placeholder="Shënim i brendshëm…" value="<?= e((string) ($b['ShenimMjeshtri'] ?? '')) ?>">
+                        <input class="form-control" name="shenim" maxlength="500" placeholder="<?= e(t('Shënim i brendshëm…')) ?>" value="<?= e((string) ($b['ShenimMjeshtri'] ?? '')) ?>">
                         <button class="btn btn-hf-outline" type="submit"><i class="bi bi-save"></i></button>
                     </div>
                 </form>
@@ -116,11 +116,11 @@ include __DIR__ . '/../includes/header.php';
                             <input type="hidden" name="action" value="status">
                             <input type="hidden" name="rezervimi" value="<?= (int) $b['ID_Rezervimi'] ?>">
                             <input type="hidden" name="statusi" value="<?= e($st) ?>">
-                            <button class="btn btn-sm <?= e($cls) ?>" <?= $st === 'Anuluar' || $st === 'Refuzuar' ? 'data-confirm="Jeni i sigurt?"' : '' ?>><i class="bi <?= e($icon) ?>"></i> <?= e($label) ?></button>
+                            <button class="btn btn-sm <?= e($cls) ?>" <?= $st === 'Anuluar' || $st === 'Refuzuar' ? 'data-confirm="' . e(t('Jeni i sigurt?')) . '"' : '' ?>><i class="bi <?= e($icon) ?>"></i> <?= e(t($label)) ?></button>
                         </form>
                     <?php endforeach; ?>
-                    <a class="btn btn-sm btn-hf-outline ms-auto" href="<?= e(url('mesazhet.php?with=' . (int) $b['KlientId'])) ?>" title="Mesazh klientit"><i class="bi bi-chat-dots"></i></a>
-                    <a class="btn btn-sm btn-hf-ghost" href="<?= e(url('mjeshter/rezervimet.php?download=' . (int) $b['ID_Rezervimi'])) ?>"><i class="bi bi-file-earmark-arrow-down"></i> Konfirmimi</a>
+                    <a class="btn btn-sm btn-hf-outline ms-auto" href="<?= e(url('mesazhet.php?with=' . (int) $b['KlientId'])) ?>" title="<?= e(t('Mesazh klientit')) ?>"><i class="bi bi-chat-dots"></i></a>
+                    <a class="btn btn-sm btn-hf-ghost" href="<?= e(url('mjeshter/rezervimet.php?download=' . (int) $b['ID_Rezervimi'])) ?>"><i class="bi bi-file-earmark-arrow-down"></i> <?= e(t('Konfirmimi')) ?></a>
                 </div>
             </div>
         </div>

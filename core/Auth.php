@@ -78,11 +78,11 @@ final class Auth
 
         if ($row === null || !password_verify($password, (string) $row['Fjalekalimi'])) {
             Logger::warning('Përpjekje e dështuar kyçjeje', ['email' => mb_substr($email, 0, 120)]);
-            return ['ok' => false, 'message' => 'Email ose fjalëkalimi është i pasaktë.'];
+            return ['ok' => false, 'message' => t('Email ose fjalëkalimi është i pasaktë.')];
         }
         if ($row['Statusi'] !== 'aktiv') {
             Logger::warning('Kyçje e bllokuar (llogari e pezulluar)', ['user_id' => $row['ID_Perdoruesi']]);
-            return ['ok' => false, 'message' => 'Llogaria juaj është pezulluar. Kontaktoni administratorin.'];
+            return ['ok' => false, 'message' => t('Llogaria juaj është pezulluar. Kontaktoni administratorin.')];
         }
         if (password_needs_rehash((string) $row['Fjalekalimi'], PASSWORD_DEFAULT)) {
             Database::execute('UPDATE Perdoruesit SET Fjalekalimi = ? WHERE ID_Perdoruesi = ?', [
@@ -93,7 +93,7 @@ final class Auth
         self::login($row);
         self::bindDatabaseUser();
         Database::execute('UPDATE Perdoruesit SET UltimaHyrje = NOW() WHERE ID_Perdoruesi = ?', [$row['ID_Perdoruesi']]);
-        return ['ok' => true, 'message' => 'Mirë se u kthyet!'];
+        return ['ok' => true, 'message' => t('Mirë se u kthyet!')];
     }
 
     /** Vendos përdoruesin në sesion pas verifikimit (session_regenerate_id). */
@@ -142,7 +142,7 @@ final class Auth
         self::requireLogin();
         if (!self::isRole(...$roles)) {
             Logger::warning('Përpjekje për akses të paautorizuar', ['kërkuar' => implode(',', $roles)]);
-            abortWith(403, 'Nuk keni leje për të hyrë në këtë faqe.');
+            abortWith(403, t('Nuk keni leje për të hyrë në këtë faqe.'));
         }
     }
 

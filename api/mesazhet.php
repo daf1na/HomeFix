@@ -12,7 +12,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 if (!Auth::check()) {
     http_response_code(401);
-    echo json_encode(['ok' => false, 'message' => 'Ju lutemi kyçuni.'], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => false, 'message' => t('Ju lutemi kyçuni.')], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -25,10 +25,10 @@ try {
         $after = (int) ($_GET['after'] ?? 0);
         $partner = Social::user($with);
         if (!$partner || !Social::canMessage((string) Auth::role(), (string) $partner['Roli'])) {
-            throw new AppException('Biseda nuk është e disponueshme.');
+            throw new AppException(t('Biseda nuk është e disponueshme.'));
         }
         $items = array_map(static function (array $m): array {
-            $m['KohaFormatuar'] = formatDateSq((string) $m['KrijuarMe'], true);
+            $m['KohaFormatuar'] = formatDate((string) $m['KrijuarMe'], true);
             return $m;
         }, Social::conversation($me, $with, $after));
         echo json_encode(['ok' => true, 'items' => $items], JSON_UNESCAPED_UNICODE);
@@ -39,11 +39,11 @@ try {
         $to = (int) ($_POST['to'] ?? 0);
         $partner = Social::user($to);
         if (!$partner || !Social::canMessage((string) Auth::role(), (string) $partner['Roli'])) {
-            throw new AppException('Nuk keni leje t\'i dërgoni mesazh këtij përdoruesi.');
+            throw new AppException(t('Nuk keni leje t\'i dërgoni mesazh këtij përdoruesi.'));
         }
         $newId = Social::sendMessage($me, $to, (string) ($_POST['message'] ?? ''));
         $items = array_map(static function (array $m): array {
-            $m['KohaFormatuar'] = formatDateSq((string) $m['KrijuarMe'], true);
+            $m['KohaFormatuar'] = formatDate((string) $m['KrijuarMe'], true);
             return $m;
         }, Social::conversation($me, $to, $newId - 1));
         echo json_encode(['ok' => true, 'items' => $items], JSON_UNESCAPED_UNICODE);
@@ -51,12 +51,12 @@ try {
     }
 
     http_response_code(400);
-    echo json_encode(['ok' => false, 'message' => 'Veprim i panjohur.'], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => false, 'message' => t('Veprim i panjohur.')], JSON_UNESCAPED_UNICODE);
 } catch (AppException $e) {
     http_response_code(422);
-    echo json_encode(['ok' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => false, 'message' => td($e->getMessage())], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {
     Logger::error('API mesazhe dështoi', ['gabimi' => $e->getMessage()]);
     http_response_code(500);
-    echo json_encode(['ok' => false, 'message' => 'Ndodhi një gabim. Provoni përsëri.'], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => false, 'message' => t('Ndodhi një gabim. Provoni përsëri.')], JSON_UNESCAPED_UNICODE);
 }

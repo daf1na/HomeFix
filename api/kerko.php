@@ -38,9 +38,9 @@ try {
     ], JSON_UNESCAPED_UNICODE);
 } catch (AppException $e) {
     http_response_code(422);
-    echo json_encode(['ok' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => false, 'message' => td($e->getMessage())], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {
     Logger::error('Kërkimi AJAX dështoi', ['gabimi' => $e->getMessage()]);
     http_response_code(500);
-    echo json_encode(['ok' => false, 'message' => 'Kërkimi nuk u krye. Provoni përsëri.'], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => false, 'message' => t('Kërkimi nuk u krye. Provoni përsëri.')], JSON_UNESCAPED_UNICODE);
 }

@@ -5,7 +5,7 @@ require_once __DIR__ . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_CLIENT);
 
-$pageTitle = 'Rezervo shërbimin';
+$pageTitle = t('Rezervo shërbimin');
 $cities = array_values(array_unique(array_merge(allCities(), Craftsmen::cities())));
 $clientRow = Social::user((int) Auth::id());
 $errors = [];
@@ -72,7 +72,7 @@ if ($isPost) {
                 'mjeshtri' => $mId, 'sherbimi' => $sId, 'data' => $date, 'ora' => $old['ora'],
                 'adresa' => $old['adresa'], 'qyteti' => $old['qyteti'], 'pershkrimi' => $old['pershkrimi'],
             ]);
-            flash('success', 'Rezervimi u dërgua me kodin ' . $booking['Kodi'] . '. Mjeshtri do t\'ju konfirmojë së shpejti.');
+            flash('success', t('Rezervimi u dërgua me kodin {code}. Mjeshtri do t\'ju konfirmojë së shpejti.', ['code' => $booking['Kodi']]));
             redirect('klient/rezervimet.php');
         } catch (AppException $e) {
             $errors[] = $e->getMessage();
@@ -84,57 +84,57 @@ include __DIR__ . '/includes/header.php';
 ?>
 
 <div class="container-xxl pt-4 pb-5">
-    <nav aria-label="Shtegu" class="mb-3 small"><a href="<?= e(url('kerko.php')) ?>">Kërko mjeshtër</a> <span class="text-secondary">/</span> <span>Rezervo</span></nav>
+    <nav aria-label="<?= e(t('Shtegu')) ?>" class="mb-3 small"><a href="<?= e(url('kerko.php')) ?>"><?= e(t('Kërko mjeshtër')) ?></a> <span class="text-secondary">/</span> <span><?= e(t('Rezervo')) ?></span></nav>
 
     <div class="row g-4">
         <div class="col-lg-8">
             <!-- Hapi 1: zgjedhja e mjeshtrit dhe datës -->
             <div class="hf-card hf-card-pad mb-4">
-                <h2 class="h5 mb-1"><span class="badge bg-hf-teal me-1" style="background:var(--hf-teal)">1</span> Zgjidhni mjeshtrin, shërbimin dhe datën</h2>
-                <p class="text-secondary small mb-3">Pasi zgjidhni datën, shfaqen orët e lira të mjeshtrit.</p>
+                <h2 class="h5 mb-1"><span class="badge bg-hf-teal me-1" style="background:var(--hf-teal)">1</span> <?= e(t('Zgjidhni mjeshtrin, shërbimin dhe datën')) ?></h2>
+                <p class="text-secondary small mb-3"><?= e(t('Pasi zgjidhni datën, shfaqen orët e lira të mjeshtrit.')) ?></p>
                 <form method="get" action="<?= e(url('rezervo.php')) ?>" class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label" for="rMjeshtri">Mjeshtri *</label>
+                        <label class="form-label" for="rMjeshtri"><?= e(t('Mjeshtri *')) ?></label>
                         <select class="form-select" id="rMjeshtri" name="mjeshtri" required>
-                            <option value="">Zgjidhni mjeshtrin</option>
+                            <option value=""><?= e(t('Zgjidhni mjeshtrin')) ?></option>
                             <?php foreach ($craftsmen as $c): ?>
-                                <option value="<?= (int) $c['ID_Mjeshtri'] ?>" <?= $mId === (int) $c['ID_Mjeshtri'] ? 'selected' : '' ?>><?= e($c['Emri']) ?> · <?= e($c['Profesioni']) ?> (<?= e((string) $c['Qyteti']) ?>)</option>
+                                <option value="<?= (int) $c['ID_Mjeshtri'] ?>" <?= $mId === (int) $c['ID_Mjeshtri'] ? 'selected' : '' ?>><?= e($c['Emri']) ?> · <?= e(td($c['Profesioni'])) ?> (<?= e((string) $c['Qyteti']) ?>)</option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label" for="rSherbimi">Shërbimi *</label>
+                        <label class="form-label" for="rSherbimi"><?= e(t('Shërbimi *')) ?></label>
                         <select class="form-select" id="rSherbimi" name="sherbimi" <?= $services === [] ? 'disabled' : '' ?>>
                             <?php foreach ($services as $s): ?>
-                                <option value="<?= (int) $s['ID_Sherbimi'] ?>" <?= $sId === (int) $s['ID_Sherbimi'] ? 'selected' : '' ?>><?= e($s['Titulli']) ?> — <?= e(money($s['Cmimi'])) ?></option>
+                                <option value="<?= (int) $s['ID_Sherbimi'] ?>" <?= $sId === (int) $s['ID_Sherbimi'] ? 'selected' : '' ?>><?= e(td($s['Titulli'])) ?> — <?= e(money($s['Cmimi'])) ?></option>
                             <?php endforeach; ?>
-                            <?php if ($services === []): ?><option>Zgjidhni fillimisht mjeshtrin</option><?php endif; ?>
+                            <?php if ($services === []): ?><option value=""><?= e(t('Zgjidhni fillimisht mjeshtrin')) ?></option><?php endif; ?>
                         </select>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label" for="rData">Data *</label>
+                        <label class="form-label" for="rData"><?= e(t('Data *')) ?></label>
                         <input class="form-control" type="date" id="rData" name="data" value="<?= e($date) ?>" data-min-today required>
                     </div>
                     <div class="col-md-6 d-flex align-items-end">
-                        <button class="btn btn-hf-outline w-100" type="submit"><i class="bi bi-clock"></i> Shfaq orët e lira</button>
+                        <button class="btn btn-hf-outline w-100" type="submit"><i class="bi bi-clock"></i> <?= e(t('Shfaq orët e lira')) ?></button>
                     </div>
                 </form>
             </div>
 
             <!-- Hapi 2: orari dhe detajet -->
             <div class="hf-card hf-card-pad">
-                <h2 class="h5 mb-3"><span class="badge me-1" style="background:var(--hf-teal)">2</span> Orari dhe detajet e punës</h2>
+                <h2 class="h5 mb-3"><span class="badge me-1" style="background:var(--hf-teal)">2</span> <?= e(t('Orari dhe detajet e punës')) ?></h2>
 
                 <?php foreach ($errors as $err): ?>
-                    <div class="alert hf-alert hf-alert-danger"><i class="bi bi-exclamation-triangle me-1"></i><?= e($err) ?></div>
+                    <div class="alert hf-alert hf-alert-danger"><i class="bi bi-exclamation-triangle me-1"></i><?= e(td($err)) ?></div>
                 <?php endforeach; ?>
 
                 <?php if (!$profile): ?>
                     <?= emptyState('bi-person-x', 'Zgjidhni një mjeshtër', 'Përdorni listën më lart për të zgjedhur mjeshtrin që dëshironi.') ?>
                 <?php elseif ($date === ''): ?>
-                    <p class="text-secondary mb-0">Zgjidhni një datë për të parë orët e lira.</p>
+                    <p class="text-secondary mb-0"><?= e(t('Zgjidhni një datë për të parë orët e lira.')) ?></p>
                 <?php elseif ($slots === []): ?>
-                    <div class="alert hf-alert hf-alert-warning mb-0"><i class="bi bi-calendar-x me-1"></i>Mjeshtri nuk punon në datën e zgjedhur. Provoni një datë tjetër.</div>
+                    <div class="alert hf-alert hf-alert-warning mb-0"><i class="bi bi-calendar-x me-1"></i><?= e(t('Mjeshtri nuk punon në datën e zgjedhur. Provoni një datë tjetër.')) ?></div>
                 <?php else: ?>
                     <form method="post" action="<?= e(url('rezervo.php')) ?>" novalidate>
                         <?= Security::csrfField() ?>
@@ -142,8 +142,8 @@ include __DIR__ . '/includes/header.php';
                         <input type="hidden" name="sherbimi" value="<?= $sId ?>">
                         <input type="hidden" name="data" value="<?= e($date) ?>">
 
-                        <label class="form-label d-block">Orët e lira për <?= e(formatDateSq($date)) ?></label>
-                        <div class="d-flex flex-wrap gap-2 mb-4" role="radiogroup" aria-label="Orët e lira">
+                        <label class="form-label d-block"><?= e(t('Orët e lira për {date}', ['date' => formatDate($date)])) ?></label>
+                        <div class="d-flex flex-wrap gap-2 mb-4" role="radiogroup" aria-label="<?= e(t('Orët e lira')) ?>">
                             <?php foreach ($slots as $slot): ?>
                                 <?php $id = 'slot-' . str_replace(':', '', $slot['ora']); ?>
                                 <input class="btn-check" type="radio" name="ora" id="<?= e($id) ?>" value="<?= e($slot['ora']) ?>" <?= !$slot['lire'] ? 'disabled' : '' ?> <?= $old['ora'] === $slot['ora'] ? 'checked' : '' ?>>
@@ -156,24 +156,24 @@ include __DIR__ . '/includes/header.php';
 
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label" for="rAdresa">Adresa e punës *</label>
-                                <input class="form-control" id="rAdresa" name="adresa" maxlength="255" required value="<?= e($old['adresa']) ?>" placeholder="Rruga, numri, kati">
+                                <label class="form-label" for="rAdresa"><?= e(t('Adresa e punës *')) ?></label>
+                                <input class="form-control" id="rAdresa" name="adresa" maxlength="255" required value="<?= e($old['adresa']) ?>" placeholder="<?= e(t('Rruga, numri, kati')) ?>">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label" for="rQyteti">Qyteti *</label>
+                                <label class="form-label" for="rQyteti"><?= e(t('Qyteti *')) ?></label>
                                 <select class="form-select" id="rQyteti" name="qyteti" required>
-                                    <option value="">Zgjidhni qytetin</option>
+                                    <option value=""><?= e(t('Zgjidhni qytetin')) ?></option>
                                     <?php foreach ($cities as $city): ?>
                                         <option value="<?= e($city) ?>" <?= $old['qyteti'] === $city ? 'selected' : '' ?>><?= e($city) ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
                             <div class="col-12">
-                                <label class="form-label" for="rPershkrimi">Përshkruani problemin *</label>
-                                <textarea class="form-control" id="rPershkrimi" name="pershkrimi" rows="4" minlength="10" maxlength="1000" required placeholder="P.sh. Rrjedhje uji nën lavamanin e kuzhinës, që nga dje."><?= e($old['pershkrimi']) ?></textarea>
+                                <label class="form-label" for="rPershkrimi"><?= e(t('Përshkruani problemin *')) ?></label>
+                                <textarea class="form-control" id="rPershkrimi" name="pershkrimi" rows="4" minlength="10" maxlength="1000" required placeholder="<?= e(t('P.sh. Rrjedhje uji nën lavamanin e kuzhinës, që nga dje.')) ?>"><?= e($old['pershkrimi']) ?></textarea>
                             </div>
                             <div class="col-12">
-                                <button class="btn btn-hf-primary btn-lg w-100" type="submit"><i class="bi bi-send-check"></i> Dërgo kërkesën për rezervim</button>
+                                <button class="btn btn-hf-primary btn-lg w-100" type="submit"><i class="bi bi-send-check"></i> <?= e(t('Dërgo kërkesën për rezervim')) ?></button>
                             </div>
                         </div>
                     </form>
@@ -183,28 +183,28 @@ include __DIR__ . '/includes/header.php';
 
         <aside class="col-lg-4">
             <div class="hf-card hf-card-pad hf-side-box">
-                <h2 class="h5 mb-3">Përmbledhja</h2>
+                <h2 class="h5 mb-3"><?= e(t('Përmbledhja')) ?></h2>
                 <?php if ($profile): ?>
                     <div class="d-flex gap-3 align-items-center mb-3">
-                        <img src="<?= e(imageSrc($profile['Foto'], HF_FALLBACK_CRAFTSMAN)) ?>" alt="Foto e <?= e($profile['EmriPlote']) ?>" style="width:64px;height:64px;border-radius:16px;object-fit:cover">
+                        <img src="<?= e(imageSrc($profile['Foto'], HF_FALLBACK_CRAFTSMAN)) ?>" alt="<?= e(t('Foto e {name}', ['name' => $profile['EmriPlote']])) ?>" style="width:64px;height:64px;border-radius:16px;object-fit:cover">
                         <div>
                             <strong class="text-navy d-block"><?= e($profile['EmriPlote']) ?></strong>
-                            <span class="small text-secondary"><?= e($profile['Profesioni']) ?></span>
+                            <span class="small text-secondary"><?= e(td($profile['Profesioni'])) ?></span>
                         </div>
                     </div>
                     <?php if ($service): ?>
-                        <div class="d-flex justify-content-between py-2 border-top"><span class="text-secondary">Shërbimi</span><strong class="text-end"><?= e($service['Titulli']) ?></strong></div>
-                        <div class="d-flex justify-content-between py-2 border-top"><span class="text-secondary">Kohëzgjatja</span><strong>~<?= e(number_format((float) $service['KohezgjatjaOre'], 1, ',', '')) ?> orë</strong></div>
-                        <div class="d-flex justify-content-between py-2 border-top"><span class="text-secondary">Çmimi</span><strong class="text-navy fs-5"><?= e(money($service['Cmimi'])) ?></strong></div>
+                        <div class="d-flex justify-content-between py-2 border-top"><span class="text-secondary"><?= e(t('Shërbimi')) ?></span><strong class="text-end"><?= e(td($service['Titulli'])) ?></strong></div>
+                        <div class="d-flex justify-content-between py-2 border-top"><span class="text-secondary"><?= e(t('Kohëzgjatja')) ?></span><strong>~<?= e(decimal((float) $service['KohezgjatjaOre'])) ?> <?= e(t('orë')) ?></strong></div>
+                        <div class="d-flex justify-content-between py-2 border-top"><span class="text-secondary"><?= e(t('Çmimi')) ?></span><strong class="text-navy fs-5"><?= e(money($service['Cmimi'])) ?></strong></div>
                     <?php endif; ?>
                 <?php else: ?>
-                    <p class="text-secondary mb-0">Zgjidhni një mjeshtër për të parë përmbledhjen.</p>
+                    <p class="text-secondary mb-0"><?= e(t('Zgjidhni një mjeshtër për të parë përmbledhjen.')) ?></p>
                 <?php endif; ?>
                 <hr>
                 <ul class="small text-secondary ps-3 mb-0">
-                    <li class="mb-1">Rezervimi konfirmohet nga mjeshtri.</li>
-                    <li class="mb-1">Konfirmimi me kodin HF-… ruhet si skedar.</li>
-                    <li>Mund ta anuloni deri në pranimin e kërkesës.</li>
+                    <li class="mb-1"><?= e(t('Rezervimi konfirmohet nga mjeshtri.')) ?></li>
+                    <li class="mb-1"><?= e(t('Konfirmimi me kodin HF-… ruhet si skedar.')) ?></li>
+                    <li><?= e(t('Mund ta anuloni deri në pranimin e kërkesës.')) ?></li>
                 </ul>
             </div>
         </aside>

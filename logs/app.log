@@ -59,3 +59,19 @@
 [2026-12-23 21:28:20] INFO: Raporti PDF u eksportua {"skedari":"storage/reports/rezervimet-20261223-212820.pdf","rreshta":18,"ip":"::1","uri":"/HomeFix/admin/raportet.php","user_id":18}
 [2026-12-23 21:28:23] INFO: Skedar u shkarkua {"skedari":"rezervimet-20261223-212820.pdf","ip":"::1","uri":"/HomeFix/admin/raportet.php?shkarko=rezervimet-20261223-212820.pdf","user_id":18}
 [2026-12-23 21:28:43] INFO: Dalje nga llogaria {"ip":"::1","uri":"/HomeFix/dil.php","user_id":18}
+[2026-12-24 20:35:26] ERROR: Lidhja me bazën e të dhënave dështoi {"gabimi":"SQLSTATE[HY000] [1049] Unknown database 'homefix_db'","ip":"::1","uri":"/homefix/"}
+[2026-12-24 20:35:26] ERROR: Gabim i paparashikuar: Lidhja me bazën e të dhënave dështoi. Ju lutemi provoni më vonë. {"file":"C:\\xampp\\htdocs\\HomeFix\\core\\Database.php:29","type":"AppException","ip":"::1","uri":"/homefix/"}
+[2026-12-24 20:35:28] ERROR: Lidhja me bazën e të dhënave dështoi {"gabimi":"SQLSTATE[HY000] [1049] Unknown database 'homefix_db'","ip":"::1","uri":"/HomeFix/index.php"}
+[2026-12-24 20:35:28] ERROR: Gabim i paparashikuar: Lidhja me bazën e të dhënave dështoi. Ju lutemi provoni më vonë. {"file":"C:\\xampp\\htdocs\\HomeFix\\core\\Database.php:29","type":"AppException","ip":"::1","uri":"/HomeFix/index.php"}
+[2026-12-24 20:40:17] ERROR: Lidhja me bazën e të dhënave dështoi {"gabimi":"SQLSTATE[HY000] [1049] Unknown database 'homefix_db'","ip":"::1","uri":"/HomeFix/index.php"}
+[2026-12-24 20:40:17] ERROR: Gabim i paparashikuar: Lidhja me bazën e të dhënave dështoi. Ju lutemi provoni më vonë. {"file":"C:\\xampp\\htdocs\\HomeFix\\core\\Database.php:29","type":"AppException","ip":"::1","uri":"/HomeFix/index.php"}
+[2026-12-24 21:16:56] INFO: Kyçje e suksesshme {"roli":"klient","ip":"::1","uri":"/HomeFix/kycu.php","user_id":2}
+[2026-12-24 21:17:40] INFO: Kyçje e suksesshme {"roli":"mjeshter","ip":"::1","uri":"/HomeFix/kycu.php","user_id":5}
+[2026-12-24 21:17:51] INFO: Kyçje e suksesshme {"roli":"admin","ip":"::1","uri":"/HomeFix/kycu.php","user_id":1}
+[2026-12-24 21:18:19] INFO: Kyçje e suksesshme {"roli":"admin","ip":"::1","uri":"/HomeFix/kycu.php","user_id":1}
+[2026-12-24 21:18:44] INFO: Kyçje e suksesshme {"roli":"klient","ip":"::1","uri":"/HomeFix/kycu.php","user_id":2}
+[2026-12-24 21:18:47] INFO: Kyçje e suksesshme {"roli":"mjeshter","ip":"::1","uri":"/HomeFix/kycu.php","user_id":5}
+[2026-12-24 21:18:51] INFO: Kyçje e suksesshme {"roli":"admin","ip":"::1","uri":"/HomeFix/kycu.php","user_id":1}
+[2026-12-24 21:19:10] INFO: Kyçje e suksesshme {"roli":"klient","ip":"::1","uri":"/HomeFix/kycu.php","user_id":2}
+[2026-12-24 21:19:14] INFO: Dalje nga llogaria {"ip":"::1","uri":"/HomeFix/dil.php","user_id":2}
+[2026-12-24 21:19:27] INFO: SmartMatch u ekzekutua {"kategoria":"hidraulik","rezultate":1,"ip":"::1","uri":"/HomeFix/smartmatch.php"}

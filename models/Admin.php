@@ -72,10 +72,10 @@ final class Admin
     {
         $row = Database::one('SELECT ID_Perdoruesi, StatusiAprovimit FROM Mjeshtrit WHERE ID_Mjeshtri = ?', [$craftsmanId]);
         if ($row === null) {
-            throw new AppException('Mjeshtri nuk u gjet.');
+            throw new AppException(t('Mjeshtri nuk u gjet.'));
         }
         if ($verified && $row['StatusiAprovimit'] !== 'aprovuar') {
-            throw new AppException('Vetëm mjeshtrat e aprovuar mund të marrin shenjën e verifikimit.');
+            throw new AppException(t('Vetëm mjeshtrat e aprovuar mund të marrin shenjën e verifikimit.'));
         }
         Database::execute('UPDATE Mjeshtrit SET Verifikuar = ? WHERE ID_Mjeshtri = ?', [$verified ? 1 : 0, $craftsmanId]);
         Social::notify(
@@ -156,11 +156,11 @@ final class Admin
     public static function setCraftsmanStatus(int $craftsmanId, string $status): void
     {
         if (!in_array($status, ['aprovuar', 'refuzuar', 'pritje'], true)) {
-            throw new AppException('Statusi i aprovimit nuk është i vlefshëm.');
+            throw new AppException(t('Statusi i aprovimit nuk është i vlefshëm.'));
         }
         $owner = Database::one('SELECT ID_Perdoruesi FROM Mjeshtrit WHERE ID_Mjeshtri = ?', [$craftsmanId]);
         if (!$owner) {
-            throw new AppException('Mjeshtri nuk u gjet.');
+            throw new AppException(t('Mjeshtri nuk u gjet.'));
         }
         Database::execute(
             'UPDATE Mjeshtrit SET StatusiAprovimit = ?, Verifikuar = ? WHERE ID_Mjeshtri = ?',
@@ -197,7 +197,7 @@ final class Admin
     public static function createUser(array $d): int
     {
         if (Social::emailExists($d['email'])) {
-            throw new AppException('Ky email është i regjistruar tashmë.');
+            throw new AppException(t('Ky email është i regjistruar tashmë.'));
         }
         $roleId = match ($d['roli']) {
             'admin' => 3,
@@ -248,7 +248,7 @@ final class Admin
     public static function updateUser(int $id, array $d): void
     {
         if (self::emailTaken($d['email'], $id)) {
-            throw new AppException('Ky email është i përdorur nga një llogari tjetër.');
+            throw new AppException(t('Ky email është i përdorur nga një llogari tjetër.'));
         }
         Database::execute(
             'UPDATE Perdoruesit SET Emri = ?, Mbiemri = ?, Email = ?, Telefoni = ?, Qyteti = ?, Statusi = ? WHERE ID_Perdoruesi = ?',
@@ -264,7 +264,7 @@ final class Admin
     public static function toggleUserStatus(int $id, int $adminId): string
     {
         if ($id === $adminId) {
-            throw new AppException('Nuk mund ta pezulloni llogarinë tuaj.');
+            throw new AppException(t('Nuk mund ta pezulloni llogarinë tuaj.'));
         }
         Database::execute(
             "UPDATE Perdoruesit SET Statusi = IF(Statusi = 'aktiv', 'pezulluar', 'aktiv') WHERE ID_Perdoruesi = ?",
@@ -276,11 +276,11 @@ final class Admin
     public static function deleteUser(int $id, int $adminId): void
     {
         if ($id === $adminId) {
-            throw new AppException('Nuk mund ta fshini llogarinë tuaj.');
+            throw new AppException(t('Nuk mund ta fshini llogarinë tuaj.'));
         }
         $role = Database::value('SELECT ID_Roli FROM Perdoruesit WHERE ID_Perdoruesi = ?', [$id]);
         if ((int) $role === 3) {
-            throw new AppException('Llogaritë e administratorëve nuk mund të fshihen nga ky panel.');
+            throw new AppException(t('Llogaritë e administratorëve nuk mund të fshihen nga ky panel.'));
         }
         Database::execute('DELETE FROM Perdoruesit WHERE ID_Perdoruesi = ?', [$id]);
     }
@@ -441,16 +441,16 @@ final class Admin
         }
         $handle = fopen($full, 'w');
         if ($handle === false) {
-            throw new AppException('Raporti nuk mund të krijohet.');
+            throw new AppException(t('Raporti nuk mund të krijohet.'));
         }
         try {
             fwrite($handle, "\xEF\xBB\xBF"); // BOM për Excel me UTF-8
-            fputcsv($handle, ['Kodi', 'Klienti', 'Mjeshtri', 'Shërbimi', 'Data', 'Ora', 'Qyteti', 'Çmimi', 'Statusi']);
+            fputcsv($handle, array_map('t', ['Kodi', 'Klienti', 'Mjeshtri', 'Shërbimi', 'Data', 'Ora', 'Qyteti', 'Çmimi', 'Statusi']));
             foreach ($rows as $r) {
                 fputcsv($handle, [
                     $r['Kodi'], $r['KlientEmri'] . ' ' . $r['KlientMbiemri'], $r['MjeshtriEmri'] . ' ' . $r['MjeshtriMbiemri'],
-                    $r['Sherbimi'], $r['DataRezervimit'], substr((string) $r['OraRezervimit'], 0, 5), $r['Qyteti'],
-                    number_format((float) $r['Cmimi'], 2, '.', ''), $r['Statusi'],
+                    td($r['Sherbimi']), $r['DataRezervimit'], substr((string) $r['OraRezervimit'], 0, 5), $r['Qyteti'],
+                    number_format((float) $r['Cmimi'], 2, '.', ''), td($r['Statusi']),
                 ]);
             }
         } finally {
@@ -464,20 +464,20 @@ final class Admin
     public static function exportBookingsPdf(): string
     {
         $rows = Bookings::all([]);
-        $lines = ['HOMEFIX - RAPORTI I REZERVIMEVE', 'Gjeneruar: ' . date('d.m.Y H:i'), 'Rezervime gjithsej: ' . count($rows), str_repeat('-', 78), ''];
+        $lines = [t('HOMEFIX - RAPORTI I REZERVIMEVE'), t('Gjeneruar:') . ' ' . date('d.m.Y H:i'), t('Rezervime gjithsej:') . ' ' . count($rows), str_repeat('-', 78), ''];
         foreach ($rows as $r) {
-            $lines[] = 'Kodi: ' . ($r['Kodi'] ?? '');
-            $lines[] = 'Klienti: ' . ($r['KlientEmri'] ?? '') . ' ' . ($r['KlientMbiemri'] ?? '');
-            $lines[] = 'Mjeshtri: ' . ($r['MjeshtriEmri'] ?? '') . ' ' . ($r['MjeshtriMbiemri'] ?? '');
-            $lines[] = 'Sherbimi: ' . ($r['Sherbimi'] ?? '');
-            $lines[] = 'Data/Ora: ' . ($r['DataRezervimit'] ?? '') . ' ' . substr((string) ($r['OraRezervimit'] ?? ''), 0, 5);
-            $lines[] = 'Qyteti: ' . ($r['Qyteti'] ?? '') . ' | Cmimi: ' . number_format((float) ($r['Cmimi'] ?? 0), 2, ',', '') . ' EUR | Statusi: ' . ($r['Statusi'] ?? '');
+            $lines[] = t('Kodi:') . ' ' . ($r['Kodi'] ?? '');
+            $lines[] = t('Klienti:') . ' ' . ($r['KlientEmri'] ?? '') . ' ' . ($r['KlientMbiemri'] ?? '');
+            $lines[] = t('Mjeshtri:') . ' ' . ($r['MjeshtriEmri'] ?? '') . ' ' . ($r['MjeshtriMbiemri'] ?? '');
+            $lines[] = t('Shërbimi:') . ' ' . td($r['Sherbimi'] ?? '');
+            $lines[] = t('Data/Ora:') . ' ' . ($r['DataRezervimit'] ?? '') . ' ' . substr((string) ($r['OraRezervimit'] ?? ''), 0, 5);
+            $lines[] = t('Qyteti:') . ' ' . ($r['Qyteti'] ?? '') . ' | ' . t('Çmimi:') . ' ' . decimal((float) ($r['Cmimi'] ?? 0), 2) . ' EUR | ' . t('Statusi:') . ' ' . td($r['Statusi'] ?? '');
             $lines[] = '';
             $lines[] = str_repeat('-', 78);
             $lines[] = '';
         }
         $pages = array_chunk($lines, 42);
-        if ($pages === []) $pages = [['HOMEFIX - RAPORTI I REZERVIMEVE', 'Nuk ka rezervime.']];
+        if ($pages === []) $pages = [[t('HOMEFIX - RAPORTI I REZERVIMEVE'), t('Nuk ka rezervime.')]];
         $objects = [1 => '<< /Type /Catalog /Pages 2 0 R >>', 3 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', 4 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'];
         $kids = [];
         foreach ($pages as $i => $pageLines) {
@@ -485,7 +485,7 @@ final class Admin
             $stream = "BT\n/F1 10 Tf\n50 790 Td\n18 TL\n";
             foreach ($pageLines as $line) {
                 $isTitle = str_starts_with((string) $line, 'HOMEFIX -');
-                $isCode = str_starts_with((string) $line, 'Kodi:');
+                $isCode = str_starts_with((string) $line, t('Kodi:'));
                 $line = iconv('UTF-8', 'Windows-1252//TRANSLIT//IGNORE', (string) $line) ?: '';
                 $line = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $line);
                 if ($isTitle) $stream .= "/F2 18 Tf\n";
@@ -505,7 +505,7 @@ final class Admin
         $pdf .= 'trailer << /Size ' . ($max + 1) . " /Root 1 0 R >>\nstartxref\n" . $xref . "\n%%EOF";
         $relative = 'storage/reports/rezervimet-' . date('Ymd-His') . '.pdf'; $full = ROOT_PATH . '/' . $relative;
         if (!is_dir(dirname($full))) mkdir(dirname($full), 0775, true);
-        if (file_put_contents($full, $pdf) === false) throw new AppException('Raporti PDF nuk mund të krijohet.');
+        if (file_put_contents($full, $pdf) === false) throw new AppException(t('Raporti PDF nuk mund të krijohet.'));
         Logger::info('Raporti PDF u eksportua', ['skedari' => $relative, 'rreshta' => count($rows)]);
         return $relative;
     }
