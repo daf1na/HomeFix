@@ -7,22 +7,22 @@ HOMEFIX is a PHP and MySQL application. Create it as a **website**, not as a Nod
 1. In Silly Development, create a blank PHP website and choose PHP 8.4.
 2. Deploy the repository's **top-level folder** (the folder containing this file) by Git or SFTP. Keep the website setting **Folder visitors see** set to `public`.
 3. Create a MariaDB database and database user in the Silly Development panel. Import `database/homefix_db.sql` into that database using its database tools or a database client.
-4. Set the application configuration at the repository top level. Either add a private `.env.local` file there (it is outside the served folder and ignored by Git), or set the listed values as PHP environment variables in the hosting panel. `.env.local` overrides the development values in the tracked `.env` file:
+4. Keep one private `.env` file at the repository top level. It contains both the local and Silly database profiles. Leave `APP_ENV=auto`: requests from `localhost`, `127.0.0.1` and local `.test` / `.local` / `.localhost` domains select `DB_LOCAL_*`; other website hostnames select `DB_SILLY_*`. You can override `APP_ENV` with a PHP environment variable if you use a different local hostname. Silly values can also be supplied as `DB_SILLY_*` environment variables, which take precedence over the file:
 
    ```ini
-   APP_ENV=production
+   APP_ENV=auto
    APP_DEBUG=false
    APP_TIMEZONE=Europe/Belgrade
    APP_KEY=<64-character-hex-secret>
    COOKIE_SAMESITE=Lax
-   DB_HOST=<database-host-from-panel>
-   DB_PORT=<database-port-from-panel>
-   DB_NAME=<database-name-from-panel>
-   DB_USER=<database-user-from-panel>
-   DB_PASSWORD=<database-password-from-panel>
+   DB_SILLY_HOST=<database-host-from-panel>
+   DB_SILLY_PORT=3306
+   DB_SILLY_NAME=<database-name-from-panel>
+   DB_SILLY_USER=<database-user-from-panel>
+   DB_SILLY_PASSWORD=<database-password-from-panel>
    ```
 
-   Generate a fresh key with `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`. Do not commit `.env.local` or reuse a development database password. `.env.example` documents the options without production credentials.
+   Generate a fresh key with `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`. `.env` is Git-ignored so credentials stay out of the repository. Upload that same file separately to the website's top folder using its Files tab or SFTP; Git deploys do not include it. `.env.example` documents the options without production credentials.
 
 5. In website settings, add `uploads/` under **Folders without PHP**. Uploads are intentionally visitor-readable images, but PHP must not run there. The `.htaccess` in `public/` helps on Apache hosts; Silly Development uses Caddy and does not read `.htaccess`, so set this in the panel.
 6. Enable **Always use HTTPS** in the website settings.
@@ -33,7 +33,7 @@ HOMEFIX is a PHP and MySQL application. Create it as a **website**, not as a Nod
 - `public/`: document root; this is the only folder visitors can request.
 - `config/`, `core/`, `models/`, `includes/`, `lang/`: PHP internals outside the document root, still readable by the application.
 - `database/`: schema and seed data; never publicly served.
-- `.env`: production settings, if used; keep at the top level and out of Git.
+- `.env`: the single local and production settings file; keep at the top level and out of Git.
 - `storage/` and `logs/`: private runtime files outside the document root.
 - `public/uploads/`: user-uploaded images. The application validates images and stores them here; prevent PHP execution with the hosting setting above.
 

@@ -56,17 +56,22 @@ mysql -u root -p --default-character-set=utf8mb4 < database/homefix_db.sql
 Kopjoni `.env.example` në `.env` (lexohet nga `config/config.php` me `fopen()`/`fgets()`/`fclose()`). Variablat e mjedisit (`getenv`) kanë përparësi ndaj `.env`.
 
 ```ini
-APP_ENV=local
+APP_ENV=auto
 APP_DEBUG=false
 APP_TIMEZONE=Europe/Belgrade
 APP_KEY=
 SESSION_TIMEOUT=1800
 COOKIE_SAMESITE=Lax
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_NAME=homefix_db
-DB_USER=root
-DB_PASSWORD=
+DB_LOCAL_HOST=127.0.0.1
+DB_LOCAL_PORT=3306
+DB_LOCAL_NAME=homefix_db
+DB_LOCAL_USER=root
+DB_LOCAL_PASSWORD=
+DB_SILLY_HOST=
+DB_SILLY_PORT=3306
+DB_SILLY_NAME=
+DB_SILLY_USER=
+DB_SILLY_PASSWORD=
 ```
 
 Gjeneroni një `APP_KEY` të sigurt (64 karaktere hex):

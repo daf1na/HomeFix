@@ -1,4 +1,5 @@
 # Local and production secrets
+/.env
 .env.local
 .env.*.local
 
