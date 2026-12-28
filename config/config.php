@@ -87,7 +87,7 @@ return [
     ],
     'paths' => [
         'logs'    => ROOT_PATH . '/logs',
-        'uploads' => ROOT_PATH . '/uploads',
+        'uploads' => PUBLIC_PATH . '/uploads',
         'storage' => ROOT_PATH . '/storage',
     ],
     'pagination' => ['per_page' => 6],

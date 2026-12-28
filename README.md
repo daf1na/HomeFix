@@ -24,12 +24,12 @@ Ndërtuar me **PHP 8+ (i pastër, pa framework)**, **MySQL / MariaDB**, **PDO**,
 2. Nisni **Apache** dhe **MySQL** nga XAMPP Control Panel.
 3. Importoni `database/homefix_db.sql` (seksioni 3).
 4. Kopjoni `.env.example` në `.env` dhe plotësoni vlerat (seksioni 4).
-5. Hapni në shfletues: **http://localhost/homefix/**
+5. Hapni në shfletues: **http://localhost/homefix/public/** (ose caktoni Apache DocumentRoot direkt te `htdocs/homefix/public`).
 
 ### Nisja e shpejtë me serverin e integruar të PHP-së (pa Apache)
 
 ```bash
-php -S 127.0.0.1:8080 router.php
+php -S 127.0.0.1:8080 -t public router.php
 ```
 ose me skriptin automatik (Linux):
 ```bash
@@ -77,18 +77,20 @@ php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
 
 ## 5. Adresat lokale (XAMPP)
 
+Kur DocumentRoot mbetet `htdocs`, URL-të nisin me `http://localhost/homefix/public/`. Nëse DocumentRoot caktohet te `htdocs/homefix/public`, hiqni segmentin `/homefix/public` nga adresat.
+
 | Faqja | URL |
 |---|---|
-| Ballina | `http://localhost/homefix/` |
-| Shërbimet | `http://localhost/homefix/sherbimet.php` |
-| Gjej mjeshtër (kërkimi AJAX) | `http://localhost/homefix/kerko.php` |
-| SmartMatch | `http://localhost/homefix/smartmatch.php` |
-| Rreth nesh | `http://localhost/homefix/rreth-nesh.php` |
-| Kontakti | `http://localhost/homefix/kontakti.php` |
-| Kyçu / Regjistrohu | `http://localhost/homefix/kycu.php` · `regjistrohu.php` |
-| Paneli i klientit | `http://localhost/homefix/klient/index.php` |
-| Paneli i mjeshtrit | `http://localhost/homefix/mjeshter/index.php` |
-| Paneli i administratorit (Dashboard) | `http://localhost/homefix/admin/index.php` (pas kyçjes si administrator shfaqet lidhja “Paneli” në menunë kryesore) |
+| Ballina | `http://localhost/homefix/public/` |
+| Shërbimet | `http://localhost/homefix/public/sherbimet.php` |
+| Gjej mjeshtër (kërkimi AJAX) | `http://localhost/homefix/public/kerko.php` |
+| SmartMatch | `http://localhost/homefix/public/smartmatch.php` |
+| Rreth nesh | `http://localhost/homefix/public/rreth-nesh.php` |
+| Kontakti | `http://localhost/homefix/public/kontakti.php` |
+| Kyçu / Regjistrohu | `http://localhost/homefix/public/kycu.php` · `regjistrohu.php` |
+| Paneli i klientit | `http://localhost/homefix/public/klient/index.php` |
+| Paneli i mjeshtrit | `http://localhost/homefix/public/mjeshter/index.php` |
+| Paneli i administratorit (Dashboard) | `http://localhost/homefix/public/admin/index.php` (pas kyçjes si administrator shfaqet lidhja “Paneli” në menunë kryesore) |
 | Admin · Mjeshtrit, Klientët, Përdoruesit | `admin/mjeshtrit.php` · `admin/klientet.php` · `admin/perdoruesit.php` |
 | Admin · Kategoritë & Shërbimet, Rezervimet & Vlerësimet | `admin/katalogu.php` · `admin/rezervimet.php` |
 | Admin · Historiku, Raportet, Logjet | `admin/historiku.php` · `admin/raportet.php` · `admin/logjet.php` |
@@ -111,13 +113,15 @@ Mjeshtri `Ilir Dervishi` (`ilir@homefix.al`) është në statusin **në pritje**
 
 ```text
 /
-├── index.php, sherbimet.php, kerko.php, mjeshtri.php, rezervo.php, smartmatch.php
-├── rreth-nesh.php, kontakti.php
-├── kycu.php, regjistrohu.php, dil.php
-├── mesazhet.php, cilesimet.php
+├── public/                    # Document root (faqe, API, assets, uploads)
+│   ├── index.php, sherbimet.php, kerko.php, mjeshtri.php, rezervo.php, smartmatch.php
+│   ├── rreth-nesh.php, kontakti.php, kycu.php, regjistrohu.php, dil.php
+│   ├── admin/, api/, klient/, mjeshter/
+│   ├── assets/                 # css/app.css, js/app.js, images/
+│   └── uploads/                # profiles/, portfolio/ (PHP execution disabled)
 ├── router.php                 # Router i sigurt për php -S
-├── .htaccess                  # Rregullat Apache / XAMPP (siguri + URL të pastra)
 ├── .env.example               # Shembull konfigurimi pa sekrete
+├── DEPLOY-SILLY-DEVELOPMENT.md # Udhëzuesi i hostimit
 ├── composer.json              # Kërkesat e PHP 8.1+ dhe ekstensioneve
 ├── config/
 │   ├── config.php             # Konfigurimi qendror (.env + getenv)
@@ -125,13 +129,7 @@ Mjeshtri `Ilir Dervishi` (`ilir@homefix.al`) është në statusin **në pritje**
 ├── core/                      # Database (PDO), Security, Auth, Helpers, Logger, Upload, Menu
 ├── models/                    # Craftsmen, Bookings, Social, Admin, SmartMatch
 ├── includes/                  # header.php, footer.php, partials.php
-├── api/                       # kerko.php, mesazhet.php, njoftimet.php, preferenca.php
-├── klient/                    # index.php, rezervimet.php, te-preferuarit.php
-├── mjeshter/                  # index.php, profili.php, sherbimet.php, rezervimet.php, kalendari.php, statistikat.php
-├── admin/                     # index.php, mjeshtrit.php, klientet.php, perdoruesit.php, katalogu.php, rezervimet.php, historiku.php, raportet.php, logjet.php, konfigurimi.php
-├── assets/                    # css/app.css, js/app.js, images/{hero,services,craftsmen,portfolio}/
 ├── database/homefix_db.sql    # Skema MySQL, procedurat, triggerët, të dhënat demo
-├── uploads/                   # profiles/, portfolio/ (me .htaccess që ndalon ekzekutimin e PHP)
 ├── storage/                   # bookings/ (konfirmime .txt/.json), reports/ (CSV)
 ├── logs/                      # app.log (regjistri i sigurt i ngjarjeve)
 └── scripts/start-php.sh       # Skript nisjeje për PHP 8 + MariaDB

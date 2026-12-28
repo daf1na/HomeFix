@@ -26,13 +26,13 @@ function config(string $key, mixed $default = null): mixed
     return $value;
 }
 
-/** Ndërton URL relative me rrënjën e projektit (funksionon në XAMPP dhe në nën-direktori). */
+/** Ndërton URL relative me document root-in publik (funksionon në XAMPP dhe nën-direktori). */
 function url(string $path = ''): string
 {
     static $base = null;
     if ($base === null) {
         $docRoot = str_replace('\\', '/', rtrim((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''), '/'));
-        $root = str_replace('\\', '/', ROOT_PATH);
+        $root = str_replace('\\', '/', PUBLIC_PATH);
         $base = ($docRoot !== '' && str_starts_with($root, $docRoot)) ? substr($root, strlen($docRoot)) : '';
     }
     return $base . '/' . ltrim($path, '/');

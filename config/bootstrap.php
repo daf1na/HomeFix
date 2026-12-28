@@ -10,6 +10,9 @@ declare(strict_types=1);
 if (!defined('ROOT_PATH')) {
     define('ROOT_PATH', dirname(__DIR__));
 }
+if (!defined('PUBLIC_PATH')) {
+    define('PUBLIC_PATH', ROOT_PATH . '/public');
+}
 
 // --- Modulet bazë (require_once: të domosdoshme, ngarkohen vetëm një herë) ---
 require_once ROOT_PATH . '/core/Helpers.php';

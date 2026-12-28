@@ -12,12 +12,12 @@ const HF_FALLBACK_SERVICE = 'assets/images/fallback-service.svg';
 /** Imazh lokal me fallback nëse skedari mungon. */
 function imageSrc(?string $path, string $fallback = HF_FALLBACK_SERVICE): string
 {
-    if ($path && is_file(ROOT_PATH . '/' . $path)) {
+    if ($path && is_file(PUBLIC_PATH . '/' . $path)) {
         return url($path);
     }
     if ($path) {
         $rootImage = 'assets/images/' . basename(str_replace('\\', '/', $path));
-        if (is_file(ROOT_PATH . '/' . $rootImage)) {
+        if (is_file(PUBLIC_PATH . '/' . $rootImage)) {
             return url($rootImage);
         }
     }
@@ -27,12 +27,12 @@ function imageSrc(?string $path, string $fallback = HF_FALLBACK_SERVICE): string
 /** Use an existing trade photo when a seeded portfolio image is missing. */
 function portfolioImageSrc(?string $path, array $craftsman): string
 {
-    if ($path !== null && $path !== '' && is_file(ROOT_PATH . '/' . $path)) {
+    if ($path !== null && $path !== '' && is_file(PUBLIC_PATH . '/' . $path)) {
         return url($path);
     }
     if ($path !== null && $path !== '') {
         $rootImage = 'assets/images/' . basename(str_replace('\\', '/', $path));
-        if (is_file(ROOT_PATH . '/' . $rootImage)) {
+        if (is_file(PUBLIC_PATH . '/' . $rootImage)) {
             return url($rootImage);
         }
     }
@@ -49,14 +49,14 @@ function portfolioImageSrc(?string $path, array $craftsman): string
         'Marangoz' => 'assets/images/marangoz.webp',
     ];
     $fallback = $fallbacks[(string) ($craftsman['Kategoria'] ?? '')] ?? 'assets/images/hero-team.jpg';
-    return is_file(ROOT_PATH . '/' . $fallback) ? url($fallback) : url(HF_FALLBACK_SERVICE);
+    return is_file(PUBLIC_PATH . '/' . $fallback) ? url($fallback) : url(HF_FALLBACK_SERVICE);
 }
 
 /** Foto demonstrative e mjeshtrit sipas emrit, kur fotoja e DB-së mungon. */
 function craftsmanImageSrc(array $craftsman): string
 {
     $photo = (string) ($craftsman['Foto'] ?? '');
-    if ($photo !== '' && is_file(ROOT_PATH . '/' . $photo)) {
+    if ($photo !== '' && is_file(PUBLIC_PATH . '/' . $photo)) {
         return url($photo);
     }
 
@@ -75,7 +75,7 @@ function craftsmanImageSrc(array $craftsman): string
     ];
     $filename = $photosByName[$name] ?? '';
     $candidate = 'assets/images/' . $filename;
-    if ($filename !== '' && is_file(ROOT_PATH . '/' . $candidate)) {
+    if ($filename !== '' && is_file(PUBLIC_PATH . '/' . $candidate)) {
         return url($candidate);
     }
 
@@ -96,7 +96,7 @@ function initials(string $name): string
 /** Avatari i përdoruesit (foto ose inicialet). */
 function avatar(string $name, ?string $photo = null, string $size = ''): string
 {
-    if ($photo && is_file(ROOT_PATH . '/' . $photo)) {
+    if ($photo && is_file(PUBLIC_PATH . '/' . $photo)) {
         return '<img class="hf-avatar ' . e($size) . '" src="' . e(url($photo)) . '" alt="' . e(t('Foto e {name}', ['name' => $name])) . '">';
     }
     return '<span class="hf-avatar ' . e($size) . '" aria-label="' . e($name) . '">' . e(initials($name)) . '</span>';

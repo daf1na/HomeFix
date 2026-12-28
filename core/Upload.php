@@ -139,7 +139,7 @@ final class Upload
         if (!$relativePath || !str_starts_with($relativePath, 'uploads/')) {
             return;
         }
-        $full = realpath(ROOT_PATH . '/' . $relativePath);
+        $full = realpath(PUBLIC_PATH . '/' . $relativePath);
         $base = realpath((string) config('paths.uploads'));
         if ($full !== false && $base !== false && str_starts_with($full, $base) && is_file($full)) {
             unlink($full);
