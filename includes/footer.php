@@ -78,7 +78,7 @@ try {
 <?php if ($layout === 'public' && !in_array($_COOKIE['hf_cookie_consent'] ?? '', ['all', 'necessary'], true)): ?>
 <section class="hf-cookie-banner" id="hfCookieBanner" role="region" aria-label="<?= e(t('Njoftimi për cookies')) ?>">
     <div class="hf-cookie-copy">
-        <h2><i class="bi bi-cookie me-2" aria-hidden="true"></i><?= e(t('Cookies dhe privatësia')) ?></h2>
+        <h2><i class="bi bi-hammer me-2" aria-hidden="true"></i><?= e(t('Cookies dhe privatësia')) ?></h2>
         <p><?= e(t('HOMEFIX përdor cookies të domosdoshme për sesionin dhe sigurinë. Me pranimin e cookies opsionale, ruajmë në mënyrë të enkriptuar preferencat tuaja të kërkimit për t’i përdorur përsëri.')) ?></p>
     </div>
     <div class="hf-cookie-actions">
