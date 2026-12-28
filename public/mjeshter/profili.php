@@ -85,7 +85,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 $gallery = Craftsmen::gallery($cid);
 
-include __DIR__ . '/../includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <div class="hf-profile-cover rounded-4 mb-4" style="height:200px">
@@ -177,4 +177,4 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
-<?php include __DIR__ . '/../includes/footer.php';
+<?php include ROOT_PATH . '/includes/footer.php';

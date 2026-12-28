@@ -50,7 +50,7 @@ $sortOptions = [
 ];
 $queryNoPage = array_filter($filters, static fn($v, $k): bool => $k !== 'page' && $v !== '' && $v !== null && $v !== false && $v !== 0, ARRAY_FILTER_USE_BOTH);
 
-include __DIR__ . '/includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <section class="hf-hero py-4" style="background:#fff;padding-bottom:20px!important">
@@ -167,4 +167,4 @@ include __DIR__ . '/includes/header.php';
         </section>
     </div>
 </div>
-<?php include __DIR__ . '/includes/footer.php';
+<?php include ROOT_PATH . '/includes/footer.php';

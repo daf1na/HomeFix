@@ -40,7 +40,7 @@ $totalActive = count(array_filter($clients, static fn(array $c): bool => $c['Sta
 $withBookings = count(array_filter($clients, static fn(array $c): bool => (int) $c['Rezervime'] > 0));
 $totalSpent = array_sum(array_map(static fn(array $c): float => (float) $c['Shpenzuar'], $clients));
 
-include __DIR__ . '/../includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <div class="hf-page-head">
@@ -115,4 +115,4 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
-<?php include __DIR__ . '/../includes/footer.php';
+<?php include ROOT_PATH . '/includes/footer.php';

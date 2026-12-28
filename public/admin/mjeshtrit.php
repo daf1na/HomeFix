@@ -60,7 +60,7 @@ $postForm = static function (string $action, array $fields, string $icon, string
         . ($confirm !== '' ? ' data-confirm="' . e(t($confirm)) . '"' : '') . '><i class="bi ' . e($icon) . '"></i></button></form>';
 };
 
-include __DIR__ . '/../includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <div class="hf-page-head">
@@ -177,4 +177,4 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
-<?php include __DIR__ . '/../includes/footer.php';
+<?php include ROOT_PATH . '/includes/footer.php';

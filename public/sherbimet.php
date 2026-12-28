@@ -10,7 +10,7 @@ $selectedCat = $selectedSlug !== '' ? Craftsmen::categoryBySlug($selectedSlug) :
 $services = Craftsmen::publicServices($selectedCat ? (int) $selectedCat['ID_Kategoria'] : null);
 $role = Auth::role();
 
-include __DIR__ . '/includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <section class="hf-hero py-5" style="padding-bottom:36px!important">
@@ -89,4 +89,4 @@ include __DIR__ . '/includes/header.php';
     <?php endif; ?>
 </div>
 
-<?php include __DIR__ . '/includes/footer.php';
+<?php include ROOT_PATH . '/includes/footer.php';

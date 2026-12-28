@@ -58,7 +58,7 @@ $bookings = Bookings::forClient($me, $statusFilter ?: null);
 $awaiting = Bookings::awaitingReview($me);
 $reviews = Bookings::clientReviews($me);
 
-include __DIR__ . '/../includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <div class="hf-page-head">
@@ -171,4 +171,4 @@ include __DIR__ . '/../includes/header.php';
     </div>
 <?php endif; ?>
 
-<?php include __DIR__ . '/../includes/footer.php';
+<?php include ROOT_PATH . '/includes/footer.php';

@@ -21,7 +21,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
 $favorites = Social::favorites($me);
 $favIds = Social::favoriteIds($me);
 
-include __DIR__ . '/../includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <div class="hf-page-head">
@@ -50,4 +50,4 @@ include __DIR__ . '/../includes/header.php';
     </div>
 <?php endif; ?>
 
-<?php include __DIR__ . '/../includes/footer.php';
+<?php include ROOT_PATH . '/includes/footer.php';

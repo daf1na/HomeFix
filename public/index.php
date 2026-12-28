@@ -12,7 +12,7 @@ $cities = array_values(array_unique(array_merge(allCities(), Craftsmen::cities()
 $favIds = Auth::can('favorite.manage') ? Social::favoriteIds((int) Auth::id()) : [];
 $role = Auth::role();
 
-include __DIR__ . '/includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <!-- ============ HERO ============ -->
@@ -254,4 +254,4 @@ document.querySelectorAll("[data-count]").forEach(function (el) {
   io.observe(el);
 });
 </script>';
-include __DIR__ . '/includes/footer.php';
+include ROOT_PATH . '/includes/footer.php';

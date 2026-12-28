@@ -27,7 +27,7 @@ $favIds = Social::favoriteIds($me);
 $hour = (int) date('G');
 $greeting = $hour < 12 ? t('Mirëmëngjes') : ($hour < 18 ? t('Mirëdita') : t('Mirëmbrëma'));
 
-include __DIR__ . '/../includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <div class="hf-greet mb-4 reveal">
@@ -152,4 +152,4 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
-<?php include __DIR__ . '/../includes/footer.php';
+<?php include ROOT_PATH . '/includes/footer.php';

@@ -22,7 +22,7 @@ $commitments = [
     'Të dhënat tuaja mbrohen me fjalëkalime të enkriptuara dhe sesione të sigurta.',
 ];
 
-include __DIR__ . '/includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <!-- ============ HERO ============ -->
@@ -183,4 +183,4 @@ include __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<?php include __DIR__ . '/includes/footer.php';
+<?php include ROOT_PATH . '/includes/footer.php';

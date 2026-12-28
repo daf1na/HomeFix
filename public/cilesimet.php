@@ -70,7 +70,7 @@ $rememberCount = (int) Database::value('SELECT COUNT(*) FROM RememberTokens WHER
 $craftProfile = Auth::isRole(Auth::ROLE_CRAFTSMAN) ? Craftsmen::profileByUserId($me) : null;
 
 $accountData = $user; // header.php rishkruan $user me të dhënat e sesionit
-include __DIR__ . '/includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 $user = $accountData;
 ?>
 
@@ -185,4 +185,4 @@ $user = $accountData;
     </div>
 </div>
 
-<?php include __DIR__ . '/includes/footer.php';
+<?php include ROOT_PATH . '/includes/footer.php';

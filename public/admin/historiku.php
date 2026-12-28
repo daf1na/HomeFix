@@ -37,7 +37,7 @@ $page = max(1, (int) (filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT) ?: 1)
 $history = Admin::history($tabela, $veprimi, $page, 15);
 $query = array_filter(['tabela' => $tabela, 'veprimi' => $veprimi], static fn($v): bool => $v !== '');
 
-include __DIR__ . '/../includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <div class="hf-page-head">
@@ -92,4 +92,4 @@ include __DIR__ . '/../includes/header.php';
 
 <?= pagination((int) $history['page'], (int) $history['pages'], $query) ?>
 
-<?php include __DIR__ . '/../includes/footer.php';
+<?php include ROOT_PATH . '/includes/footer.php';

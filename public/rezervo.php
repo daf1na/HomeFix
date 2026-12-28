@@ -80,7 +80,7 @@ if ($isPost) {
     }
 }
 
-include __DIR__ . '/includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <div class="container-xxl pt-4 pb-5">
@@ -222,4 +222,4 @@ $extraScripts = '<script>
   if (d) d.addEventListener("change", function () { if (m && m.value && d.value) d.form.submit(); });
 })();
 </script>';
-include __DIR__ . '/includes/footer.php';
+include ROOT_PATH . '/includes/footer.php';

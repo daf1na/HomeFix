@@ -40,7 +40,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 $favIds = Auth::can('favorite.manage') ? Social::favoriteIds((int) Auth::id()) : [];
 $role = Auth::role();
 
-include __DIR__ . '/includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <section class="hf-hero py-5" style="padding-bottom:30px!important">
@@ -150,4 +150,4 @@ document.querySelectorAll("[data-example]").forEach(function (btn) {
   });
 });
 </script>';
-include __DIR__ . '/includes/footer.php';
+include ROOT_PATH . '/includes/footer.php';

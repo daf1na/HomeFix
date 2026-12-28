@@ -34,7 +34,7 @@ $infoCards = [
     ['bi-clock', 'Orari i punës', td(Settings::get('orari')), null],
 ];
 
-include __DIR__ . '/includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <!-- ============ HEADER ============ -->
@@ -153,4 +153,4 @@ include __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<?php include __DIR__ . '/includes/footer.php';
+<?php include ROOT_PATH . '/includes/footer.php';

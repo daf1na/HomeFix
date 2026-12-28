@@ -87,7 +87,7 @@ if ($tab === 'sherbimet' && $editId > 0) {
     }
 }
 
-include __DIR__ . '/../includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <div class="hf-page-head">
@@ -190,4 +190,4 @@ include __DIR__ . '/../includes/header.php';
 </div>
 <?php endif; ?>
 
-<?php include __DIR__ . '/../includes/footer.php';
+<?php include ROOT_PATH . '/includes/footer.php';

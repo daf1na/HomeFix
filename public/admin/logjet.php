@@ -30,7 +30,7 @@ $search = mb_substr(trim((string) (filter_input(INPUT_GET, 'kerko', FILTER_UNSAF
 $log = Logger::read(250, $level ?: null, $search ?: null);
 $logFile = config('paths.logs') . '/app.log';
 
-include __DIR__ . '/../includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <div class="hf-page-head">
@@ -79,4 +79,4 @@ include __DIR__ . '/../includes/header.php';
     <?php endforeach; ?>
 </div>
 
-<?php include __DIR__ . '/../includes/footer.php';
+<?php include ROOT_PATH . '/includes/footer.php';

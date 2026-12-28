@@ -34,7 +34,7 @@ $name = (string) $m['EmriPlote'];
 $pageTitle = $name . ' · ' . td($m['Profesioni']);
 $extraHead = '<meta property="og:title" content="' . e($name . ' – ' . $m['Profesioni']) . '">';
 
-include __DIR__ . '/includes/header.php';
+include ROOT_PATH . '/includes/header.php';
 ?>
 
 <!-- Kopertina e profilit -->
@@ -211,5 +211,5 @@ include __DIR__ . '/includes/header.php';
     </div>
 </div>
 
-<?php include __DIR__ . '/includes/footer.php';
+<?php include ROOT_PATH . '/includes/footer.php';
 
