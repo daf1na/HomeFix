@@ -19,7 +19,7 @@ HOMEFIX is a PHP and MySQL application. Create it as a **website**, not as a Nod
    DB_PORT=<database-port-from-panel>
    DB_NAME=<database-name-from-panel>
    DB_USER=<database-user-from-panel>
-   DB_PASS=<database-password-from-panel>
+   DB_PASSWORD=<database-password-from-panel>
    ```
 
    Generate a fresh key with `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`. Do not commit `.env.local` or reuse a development database password. `.env.example` documents the options without production credentials.

@@ -77,7 +77,7 @@ return [
         'port'    => (int) $env('DB_PORT', '3306'),
         'name'    => $env('DB_NAME', 'homefix_db'),
         'user'    => $env('DB_USER', 'root'),
-        'pass'    => $env('DB_PASS', ''),
+        'pass'    => $env('DB_PASSWORD', $env('DB_PASS', '')),
         'charset' => 'utf8mb4',
     ],
     'upload' => [

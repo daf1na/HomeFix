@@ -66,7 +66,7 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_NAME=homefix_db
 DB_USER=root
-DB_PASS=
+DB_PASSWORD=
 ```
 
 Gjeneroni një `APP_KEY` të sigurt (64 karaktere hex):
