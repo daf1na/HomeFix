@@ -481,7 +481,7 @@
       if (e.target === categorySelect) syncCategoryPicker();
       if (e.target.matches('select, input[type="checkbox"]')) runSearch(1);
     });
-    sortSelect?.addEventListener('change', () => runSearch(1));
+    sortSelect?.addEventListener('change', () => searchForm.requestSubmit());
     searchForm.addEventListener('submit', (e) => { e.preventDefault(); runSearch(1); });
     results.addEventListener('click', (e) => {
       const link = e.target.closest('[data-page]');
