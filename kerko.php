@@ -168,7 +168,7 @@ include __DIR__ . '/includes/header.php';
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     <label class="small fw-bold text-secondary text-nowrap" for="fSort">Rendit sipas:</label>
-                    <select class="form-select" id="fSort" name="renditja" form="searchForm" style="min-width:220px" onchange="this.form.requestSubmit()">
+                    <select class="form-select" id="fSort" name="renditja" form="searchForm" style="min-width:220px">
                         <?php foreach ($sortOptions as $v => $label): ?>
                             <option value="<?= e($v) ?>" <?= $filters['renditja'] === $v ? 'selected' : '' ?>><?= e($label) ?></option>
                         <?php endforeach; ?>
