@@ -13,21 +13,33 @@ if (!empty($_GET['clear'])) {
 }
 
 $filters = searchFiltersFromRequest();
+$sortKeys = ['vleresim', 'cmim_asc', 'cmim_desc', 'pervoja'];
+$filterKeys = ['q', 'kategoria', 'qyteti', 'cmim_min', 'cmim_max', 'pervoja_min', 'disponueshem', 'verifikuar', 'renditja'];
 
-// Preferencat e ruajtura me cookie të enkriptuar (vetëm kur nuk ka filtra në URL)
-$hasQuery = !empty($_GET);
+// Preferencat përdoren vetëm kur URL-ja nuk ka filtra
+$hasQuery = array_intersect_key($_GET, array_flip($filterKeys)) !== [];
 $savedPrefs = Security::preferences();
 $usedSavedPrefs = false;
+
 if (!$hasQuery && $savedPrefs !== []) {
+    if (!empty($savedPrefs['kategoria'])) {
+        foreach ($categories as $cat) {
+            if ($cat['Slug'] === $savedPrefs['kategoria']) {
+                $filters['kategoria'] = (int) $cat['ID_Kategoria'];
+                $usedSavedPrefs = true;
+            }
+        }
+    }
     if (!empty($savedPrefs['qyteti']) && in_array($savedPrefs['qyteti'], $cities, true)) {
         $filters['qyteti'] = $savedPrefs['qyteti'];
         $usedSavedPrefs = true;
     }
-    if (!empty($savedPrefs['renditja']) && in_array($savedPrefs['renditja'], ['vleresim', 'cmim_asc', 'cmim_desc', 'pervoja'], true)) {
+    if (!empty($savedPrefs['renditja']) && in_array($savedPrefs['renditja'], $sortKeys, true)) {
         $filters['renditja'] = $savedPrefs['renditja'];
         $usedSavedPrefs = true;
     }
 }
+
 if ($hasQuery) {
     $cookieSlug = '';
     foreach ($categories as $cat) {
@@ -37,6 +49,8 @@ if ($hasQuery) {
     }
     Security::savePreferences(['kategoria' => $cookieSlug, 'qyteti' => $filters['qyteti'], 'renditja' => $filters['renditja']]);
 }
+
+$emriKat = array_column($categories, 'Emri', 'ID_Kategoria')[(int) $filters['kategoria']] ?? 'Të gjitha shërbimet';
 
 $result = Craftsmen::search($filters, (int) $filters['page']);
 $favIds = Auth::can('favorite.manage') ? Social::favoriteIds((int) Auth::id()) : [];
@@ -85,13 +99,13 @@ include __DIR__ . '/includes/header.php';
                     <label class="form-label" for="fKat">Kategoria</label>
                     <div class="hf-category-dropdown dropdown">
                     <select class="hf-category-select-source" id="fKat" name="kategoria" tabindex="-1" aria-hidden="true">
-                        <option value="0">Të gjitha kategoritë</option>
+                        <option value="0">Të gjitha shërbimet</option>
                         <?php foreach ($categories as $cat): ?>
                             <option value="<?= (int) $cat['ID_Kategoria'] ?>" <?= (int) $filters['kategoria'] === (int) $cat['ID_Kategoria'] ? 'selected' : '' ?>><?= e($cat['Emri']) ?></option>
                         <?php endforeach; ?>
                     </select>
                     <button class="hf-category-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="listbox" aria-controls="fKatMenu">
-                        <span class="hf-category-current"><?= (int) $filters['kategoria'] === 0 ? 'Të gjitha shërbimet' : '' ?></span>
+                        <span class="hf-category-current"><?= e($emriKat) ?></span>
                         <i class="bi bi-chevron-down" aria-hidden="true"></i>
                     </button>
                     <div class="dropdown-menu hf-category-menu" id="fKatMenu" role="listbox" aria-label="Kategoritë e shërbimeve">
@@ -150,11 +164,11 @@ include __DIR__ . '/includes/header.php';
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
                 <div>
                     <span class="hf-result-count" id="resultCount"><?= (int) $result['total'] ?></span>
-                    <span class="text-secondary" id="resultLabel"><?= $result['total'] === 1 ? 'mjeshtër u gjet' : 'mjeshtra u gjetën' ?></span>
+                    <span class="text-secondary" id="resultLabel"><?= (int) $result['total'] === 1 ? 'mjeshtër u gjet' : 'mjeshtra u gjetën' ?></span>
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     <label class="small fw-bold text-secondary text-nowrap" for="fSort">Rendit sipas:</label>
-                    <select class="form-select" id="fSort" name="renditja" form="searchForm" style="min-width:220px" onchange="this.form.submit()">
+                    <select class="form-select" id="fSort" name="renditja" form="searchForm" style="min-width:220px" onchange="this.form.requestSubmit()">
                         <?php foreach ($sortOptions as $v => $label): ?>
                             <option value="<?= e($v) ?>" <?= $filters['renditja'] === $v ? 'selected' : '' ?>><?= e($label) ?></option>
                         <?php endforeach; ?>
