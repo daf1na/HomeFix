@@ -6,7 +6,6 @@
 # Runtime files
 /logs/*
 !/logs/.gitkeep
-
 /storage/*
 !/storage/.gitkeep
 !/storage/bookings/
@@ -16,12 +15,8 @@
 /storage/reports/*
 !/storage/reports/.gitkeep
 
-# User uploads must not enter Git
+# User uploads are deployed separately and must not enter Git
 /public/uploads/profiles/*
 !/public/uploads/profiles/.gitkeep
-
 /public/uploads/portfolio/*
 !/public/uploads/portfolio/.gitkeep
-
-/uploads/*
-!/uploads/.gitkeep

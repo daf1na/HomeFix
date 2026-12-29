@@ -129,10 +129,10 @@ final class Security
             if (self::wantsJson()) {
                 http_response_code(419);
                 header('Content-Type: application/json; charset=utf-8');
-                echo json_encode(['ok' => false, 'message' => 'Sesioni nuk është i vlefshëm. Rifreskoni faqen.'], JSON_UNESCAPED_UNICODE);
+                echo json_encode(['ok' => false, 'message' => t('Sesioni nuk është i vlefshëm. Rifreskoni faqen.')], JSON_UNESCAPED_UNICODE);
                 exit;
             }
-            abortWith(419, 'Sesioni juaj nuk është i vlefshëm ose ka skaduar. Rifreskoni faqen dhe provoni përsëri.');
+            abortWith(419, t('Sesioni juaj nuk është i vlefshëm ose ka skaduar. Rifreskoni faqen dhe provoni përsëri.'));
         }
     }
 
@@ -170,7 +170,7 @@ final class Security
             }
         }
         if (strlen($appKey) < 32) {
-            throw new AppException('Konfigurimi i sigurisë mungon (APP_KEY). Kontaktoni administratorin.');
+            throw new AppException(t('Konfigurimi i sigurisë mungon (APP_KEY). Kontaktoni administratorin.'));
         }
         return hash('sha256', $appKey, true);
     }
@@ -182,7 +182,7 @@ final class Security
         $tag = '';
         $cipher = openssl_encrypt($plain, 'aes-256-gcm', self::key(), OPENSSL_RAW_DATA, $iv, $tag, '', 16);
         if ($cipher === false) {
-            throw new AppException('Enkriptimi dështoi.');
+            throw new AppException(t('Enkriptimi dështoi.'));
         }
         return rtrim(strtr(base64_encode($iv . $tag . $cipher), '+/', '-_'), '=');
     }
@@ -220,7 +220,13 @@ final class Security
             self::clearPreferences();
             return;
         }
-        $encoded = self::encrypt((string) json_encode($clean, JSON_UNESCAPED_UNICODE));
+        try {
+            $encoded = self::encrypt((string) json_encode($clean, JSON_UNESCAPED_UNICODE));
+        } catch (AppException $e) {
+            // Pa APP_KEY preferencat thjesht nuk ruhen; kërkimi dhe filtrat duhet të punojnë gjithsesi.
+            Logger::error('Preferencat e kërkimit nuk u ruajtën', ['gabimi' => $e->getMessage()]);
+            return;
+        }
         if (!headers_sent()) {
             setcookie('hf_pref', $encoded, [
                 'expires'  => time() + 30 * 86400,
@@ -243,7 +249,12 @@ final class Security
         if ($payload === '') {
             return [];
         }
-        $json = self::decrypt((string) $payload);
+        try {
+            $json = self::decrypt((string) $payload);
+        } catch (AppException $e) {
+            Logger::error('Preferencat e kërkimit nuk u lexuan', ['gabimi' => $e->getMessage()]);
+            return [];
+        }
         $data = $json ? json_decode($json, true) : null;
         return is_array($data) ? $data : [];
     }

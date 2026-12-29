@@ -12,13 +12,13 @@ final class Social
     {
         $text = trim($text);
         if ($text === '' || mb_strlen($text) > 2000) {
-            throw new AppException('Mesazhi duhet të ketë midis 1 dhe 2000 karaktereve.');
+            throw new AppException(t('Mesazhi duhet të ketë midis 1 dhe 2000 karaktereve.'));
         }
         if ($from === $to) {
-            throw new AppException('Nuk mund t\'i dërgoni mesazh vetes.');
+            throw new AppException(t('Nuk mund t\'i dërgoni mesazh vetes.'));
         }
         if (!(int) Database::value('SELECT COUNT(*) FROM Perdoruesit WHERE ID_Perdoruesi = ?', [$to])) {
-            throw new AppException('Marrësi i mesazhit nuk u gjet.');
+            throw new AppException(t('Marrësi i mesazhit nuk u gjet.'));
         }
         $id = Database::insert(
             'INSERT INTO Mesazhet (ID_Derguesi, ID_Marresi, ID_Rezervimi, Permbajtja) VALUES (?, ?, ?, ?)',
@@ -258,7 +258,7 @@ final class Social
     {
         $hash = (string) Database::value('SELECT Fjalekalimi FROM Perdoruesit WHERE ID_Perdoruesi = ?', [$userId]);
         if (!password_verify($current, $hash)) {
-            throw new AppException('Fjalëkalimi aktual nuk është i saktë.');
+            throw new AppException(t('Fjalëkalimi aktual nuk është i saktë.'));
         }
         Database::execute('UPDATE Perdoruesit SET Fjalekalimi = ? WHERE ID_Perdoruesi = ?', [password_hash($new, PASSWORD_DEFAULT), $userId]);
         Database::execute('DELETE FROM RememberTokens WHERE ID_Perdoruesi = ?', [$userId]);

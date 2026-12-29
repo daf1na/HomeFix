@@ -43,7 +43,7 @@ final class Bookings
 
         $row = self::find($id);
         if ($row === null) {
-            throw new AppException('Rezervimi nuk u regjistrua. Provoni përsëri.');
+            throw new AppException(t('Rezervimi nuk u regjistrua. Provoni përsëri.'));
         }
         $file = self::writeConfirmation($row);
         Database::execute('UPDATE Rezervimet SET SkedariKonfirmimit = ? WHERE ID_Rezervimi = ?', [$file, $id]);
@@ -55,19 +55,19 @@ final class Bookings
     private static function writeConfirmation(array $r): string
     {
         $lines = [
-            'HOMEFIX - KONFIRMIMI I REZERVIMIT',
+            t('HOMEFIX - KONFIRMIMI I REZERVIMIT'),
             str_repeat('=', 40),
-            'Kodi i rezervimit: ' . $r['Kodi'],
-            'Data e krijimit: ' . date('d.m.Y H:i'),
-            'Klienti: ' . $r['KlientEmri'] . ' ' . $r['KlientMbiemri'],
-            'Mjeshtri: ' . $r['MjeshtriEmri'] . ' ' . $r['MjeshtriMbiemri'] . ' (' . $r['Profesioni'] . ')',
-            'Shërbimi: ' . $r['Sherbimi'],
-            'Data: ' . formatDateSq($r['DataRezervimit']) . ' ora ' . substr($r['OraRezervimit'], 0, 5),
-            'Adresa: ' . $r['Adresa'] . ', ' . $r['Qyteti'],
-            'Çmimi: ' . money($r['Cmimi']),
-            'Statusi: ' . $r['Statusi'],
+            t('Kodi i rezervimit:') . ' ' . $r['Kodi'],
+            t('Data e krijimit:') . ' ' . date('d.m.Y H:i'),
+            t('Klienti:') . ' ' . $r['KlientEmri'] . ' ' . $r['KlientMbiemri'],
+            t('Mjeshtri:') . ' ' . $r['MjeshtriEmri'] . ' ' . $r['MjeshtriMbiemri'] . ' (' . td($r['Profesioni']) . ')',
+            t('Shërbimi:') . ' ' . td($r['Sherbimi']),
+            t('Data:') . ' ' . t('{date}, ora {time}', ['date' => formatDate($r['DataRezervimit']), 'time' => substr($r['OraRezervimit'], 0, 5)]),
+            t('Adresa:') . ' ' . $r['Adresa'] . ', ' . $r['Qyteti'],
+            t('Çmimi:') . ' ' . money($r['Cmimi']),
+            t('Statusi:') . ' ' . td($r['Statusi']),
             '',
-            'Përshkrimi i problemit:',
+            t('Përshkrimi i problemit:'),
             (string) $r['Pershkrimi'],
         ];
         $path = 'storage/bookings/konfirmim-' . $r['Kodi'] . '.txt';
@@ -164,7 +164,7 @@ final class Bookings
     public static function changeStatus(int $rezervimiId, string $statusi, int $userId, string $roli): void
     {
         if (!in_array($statusi, self::STATUSES, true)) {
-            throw new AppException('Statusi i zgjedhur nuk është i vlefshëm.');
+            throw new AppException(t('Statusi i zgjedhur nuk është i vlefshëm.'));
         }
         Database::execute('CALL sp_perditeso_statusin_rezervimit(?, ?, ?, ?)', [$rezervimiId, $statusi, $userId, $roli]);
         Logger::info('Statusi i rezervimit u ndryshua', ['rezervimi' => $rezervimiId, 'statusi' => $statusi, 'roli' => $roli]);
@@ -178,15 +178,15 @@ final class Bookings
             $stmt->execute([$rezervimiId, $klientId]);
             $row = $stmt->fetch();
             if (!$row) {
-                throw new AppException('Rezervimi nuk u gjet ose nuk ju takon.');
+                throw new AppException(t('Rezervimi nuk u gjet ose nuk ju takon.'));
             }
             if ($row['Statusi'] !== 'Përfunduar') {
-                throw new AppException('Mund të vlerësoni vetëm rezervimet e përfunduara.');
+                throw new AppException(t('Mund të vlerësoni vetëm rezervimet e përfunduara.'));
             }
             $exists = $pdo->prepare('SELECT COUNT(*) FROM Vleresimet WHERE ID_Rezervimi = ?');
             $exists->execute([$rezervimiId]);
             if ((int) $exists->fetchColumn() > 0) {
-                throw new AppException('Ky rezervim është vlerësuar tashmë.');
+                throw new AppException(t('Ky rezervim është vlerësuar tashmë.'));
             }
             $pdo->prepare('INSERT INTO Vleresimet (ID_Rezervimi, ID_Klienti, ID_Mjeshtri, Yjet, Komenti) VALUES (?, ?, ?, ?, ?)')
                 ->execute([$rezervimiId, $klientId, $row['ID_Mjeshtri'], $yjet, $komenti !== '' ? $komenti : null]);
@@ -239,7 +239,7 @@ final class Bookings
             [$shenim !== '' ? $shenim : null, $rezervimiId, $craftsmanId]
         );
         if ($affected === 0 && self::find($rezervimiId) === null) {
-            throw new AppException('Rezervimi nuk u gjet.');
+            throw new AppException(t('Rezervimi nuk u gjet.'));
         }
     }
 

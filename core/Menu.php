@@ -14,7 +14,7 @@ final class Menu
         try {
             foreach (Craftsmen::categories() as $cat) {
                 $categoryChildren[] = [
-                    'label' => $cat['Emri'],
+                    'label' => td($cat['Emri']),
                     'href'  => 'kerko.php?kategoria=' . rawurlencode((string) $cat['Slug']),
                     'icon'  => $cat['Ikona'],
                 ];
@@ -24,22 +24,22 @@ final class Menu
         }
 
         $items = [
-            ['label' => 'Ballina', 'href' => 'index.php', 'icon' => 'bi-house'],
-            ['label' => 'Rreth nesh', 'href' => 'rreth-nesh.php', 'icon' => 'bi-info-circle'],
+            ['label' => t('Ballina'), 'href' => 'index.php', 'icon' => 'bi-house'],
+            ['label' => t('Rreth nesh'), 'href' => 'rreth-nesh.php', 'icon' => 'bi-info-circle'],
             [
-                'label'    => 'Shërbimet',
+                'label'    => t('Shërbimet'),
                 'href'     => 'sherbimet.php',
                 'icon'     => 'bi-grid',
                 'children' => $categoryChildren,
             ],
-            ['label' => 'Gjej mjeshtër', 'href' => 'kerko.php', 'icon' => 'bi-search'],
-            ['label' => 'SmartMatch', 'href' => 'smartmatch.php', 'icon' => 'bi-stars'],
-            ['label' => 'Kontakti', 'href' => 'kontakti.php', 'icon' => 'bi-envelope'],
+            ['label' => t('Gjej mjeshtër'), 'href' => 'kerko.php', 'icon' => 'bi-search'],
+            ['label' => t('SmartMatch'), 'href' => 'smartmatch.php', 'icon' => 'bi-stars'],
+            ['label' => t('Kontakti'), 'href' => 'kontakti.php', 'icon' => 'bi-envelope'],
         ];
 
         // Pas kyçjes, administratori e sheh lidhjen “Paneli” në menunë kryesore (desktop dhe mobile)
         if (Auth::isRole(Auth::ROLE_ADMIN)) {
-            $items[] = ['label' => 'Paneli', 'href' => 'admin/index.php', 'icon' => 'bi-speedometer2', 'highlight' => true];
+            $items[] = ['label' => t('Paneli'), 'href' => 'admin/index.php', 'icon' => 'bi-speedometer2', 'highlight' => true];
         }
 
         return $items;
@@ -50,42 +50,42 @@ final class Menu
     {
         $all = [
             Auth::ROLE_CLIENT => [
-                ['label' => 'Përmbledhja', 'href' => 'klient/index.php', 'icon' => 'bi-grid-1x2'],
-                ['label' => 'Kërko mjeshtër', 'href' => 'kerko.php', 'icon' => 'bi-search'],
-                ['label' => 'Rezervimet e mia', 'href' => 'klient/rezervimet.php', 'icon' => 'bi-calendar-check'],
-                ['label' => 'Mesazhet', 'href' => 'mesazhet.php', 'icon' => 'bi-chat-dots', 'badge' => 'mesazhe'],
-                ['label' => 'Të preferuarit', 'href' => 'klient/te-preferuarit.php', 'icon' => 'bi-heart'],
-                ['label' => 'Vlerësimet', 'href' => 'klient/rezervimet.php?tab=vleresimet', 'icon' => 'bi-star'],
-                ['label' => 'Profili im', 'href' => 'cilesimet.php', 'icon' => 'bi-person-circle'],
-                ['label' => 'Cilësimet', 'href' => 'cilesimet.php#cilesimet', 'icon' => 'bi-gear'],
+                ['label' => t('Përmbledhja'), 'href' => 'klient/index.php', 'icon' => 'bi-grid-1x2'],
+                ['label' => t('Kërko mjeshtër'), 'href' => 'kerko.php', 'icon' => 'bi-search'],
+                ['label' => t('Rezervimet e mia'), 'href' => 'klient/rezervimet.php', 'icon' => 'bi-calendar-check'],
+                ['label' => t('Mesazhet'), 'href' => 'mesazhet.php', 'icon' => 'bi-chat-dots', 'badge' => 'mesazhe'],
+                ['label' => t('Të preferuarit'), 'href' => 'klient/te-preferuarit.php', 'icon' => 'bi-heart'],
+                ['label' => t('Vlerësimet'), 'href' => 'klient/rezervimet.php?tab=vleresimet', 'icon' => 'bi-star'],
+                ['label' => t('Profili im'), 'href' => 'cilesimet.php', 'icon' => 'bi-person-circle'],
+                ['label' => t('Cilësimet'), 'href' => 'cilesimet.php#cilesimet', 'icon' => 'bi-gear'],
             ],
             Auth::ROLE_CRAFTSMAN => [
-                ['label' => 'Përmbledhja', 'href' => 'mjeshter/index.php', 'icon' => 'bi-grid-1x2'],
-                ['label' => 'Profili profesional', 'href' => 'mjeshter/profili.php', 'icon' => 'bi-person-badge'],
-                ['label' => 'Shërbimet e mia', 'href' => 'mjeshter/sherbimet.php', 'icon' => 'bi-tools'],
-                ['label' => 'Rezervimet', 'href' => 'mjeshter/rezervimet.php', 'icon' => 'bi-calendar-check', 'badge' => 'rezervime'],
-                ['label' => 'Kalendari', 'href' => 'mjeshter/kalendari.php', 'icon' => 'bi-calendar3'],
-                ['label' => 'Galeria', 'href' => 'mjeshter/profili.php#galeria', 'icon' => 'bi-images'],
-                ['label' => 'Mesazhet', 'href' => 'mesazhet.php', 'icon' => 'bi-chat-dots', 'badge' => 'mesazhe'],
-                ['label' => 'Vlerësimet', 'href' => 'mjeshter/statistikat.php#vleresimet', 'icon' => 'bi-star'],
-                ['label' => 'Statistikat', 'href' => 'mjeshter/statistikat.php', 'icon' => 'bi-graph-up'],
-                ['label' => 'Cilësimet', 'href' => 'cilesimet.php', 'icon' => 'bi-gear'],
+                ['label' => t('Përmbledhja'), 'href' => 'mjeshter/index.php', 'icon' => 'bi-grid-1x2'],
+                ['label' => t('Profili profesional'), 'href' => 'mjeshter/profili.php', 'icon' => 'bi-person-badge'],
+                ['label' => t('Shërbimet e mia'), 'href' => 'mjeshter/sherbimet.php', 'icon' => 'bi-tools'],
+                ['label' => t('Rezervimet'), 'href' => 'mjeshter/rezervimet.php', 'icon' => 'bi-calendar-check', 'badge' => 'rezervime'],
+                ['label' => t('Kalendari'), 'href' => 'mjeshter/kalendari.php', 'icon' => 'bi-calendar3'],
+                ['label' => t('Galeria'), 'href' => 'mjeshter/profili.php#galeria', 'icon' => 'bi-images'],
+                ['label' => t('Mesazhet'), 'href' => 'mesazhet.php', 'icon' => 'bi-chat-dots', 'badge' => 'mesazhe'],
+                ['label' => t('Vlerësimet'), 'href' => 'mjeshter/statistikat.php#vleresimet', 'icon' => 'bi-star'],
+                ['label' => t('Statistikat'), 'href' => 'mjeshter/statistikat.php', 'icon' => 'bi-graph-up'],
+                ['label' => t('Cilësimet'), 'href' => 'cilesimet.php', 'icon' => 'bi-gear'],
             ],
             Auth::ROLE_ADMIN => [
-                ['label' => 'Dashboard', 'href' => 'admin/index.php', 'icon' => 'bi-speedometer2'],
-                ['label' => 'Përdoruesit', 'href' => 'admin/perdoruesit.php', 'icon' => 'bi-people'],
-                ['label' => 'Mjeshtrit', 'href' => 'admin/mjeshtrit.php', 'icon' => 'bi-person-workspace', 'badge' => 'aprovime'],
-                ['label' => 'Klientët', 'href' => 'admin/klientet.php', 'icon' => 'bi-person-heart'],
-                ['label' => 'Kategoritë', 'href' => 'admin/katalogu.php?tab=kategorite', 'icon' => 'bi-tags'],
-                ['label' => 'Shërbimet', 'href' => 'admin/katalogu.php?tab=sherbimet', 'icon' => 'bi-tools'],
-                ['label' => 'Rezervimet', 'href' => 'admin/rezervimet.php', 'icon' => 'bi-calendar-check'],
-                ['label' => 'Vlerësimet', 'href' => 'admin/rezervimet.php?tab=vleresimet', 'icon' => 'bi-star'],
-                ['label' => 'Mesazhet', 'href' => 'mesazhet.php', 'icon' => 'bi-chat-dots', 'badge' => 'mesazhe'],
-                ['label' => 'Historiku', 'href' => 'admin/historiku.php', 'icon' => 'bi-clock-history'],
-                ['label' => 'Raportet', 'href' => 'admin/raportet.php', 'icon' => 'bi-file-earmark-bar-graph'],
-                ['label' => 'Logjet', 'href' => 'admin/logjet.php', 'icon' => 'bi-journal-text'],
-                ['label' => 'Cilësimet', 'href' => 'admin/konfigurimi.php', 'icon' => 'bi-gear'],
-                ['label' => 'Llogaria ime', 'href' => 'cilesimet.php', 'icon' => 'bi-person-circle'],
+                ['label' => t('Pasqyra'), 'href' => 'admin/index.php', 'icon' => 'bi-speedometer2'],
+                ['label' => t('Përdoruesit'), 'href' => 'admin/perdoruesit.php', 'icon' => 'bi-people'],
+                ['label' => t('Mjeshtrit'), 'href' => 'admin/mjeshtrit.php', 'icon' => 'bi-person-workspace', 'badge' => 'aprovime'],
+                ['label' => t('Klientët'), 'href' => 'admin/klientet.php', 'icon' => 'bi-person-heart'],
+                ['label' => t('Kategoritë'), 'href' => 'admin/katalogu.php?tab=kategorite', 'icon' => 'bi-tags'],
+                ['label' => t('Shërbimet'), 'href' => 'admin/katalogu.php?tab=sherbimet', 'icon' => 'bi-tools'],
+                ['label' => t('Rezervimet'), 'href' => 'admin/rezervimet.php', 'icon' => 'bi-calendar-check'],
+                ['label' => t('Vlerësimet'), 'href' => 'admin/rezervimet.php?tab=vleresimet', 'icon' => 'bi-star'],
+                ['label' => t('Mesazhet'), 'href' => 'mesazhet.php', 'icon' => 'bi-chat-dots', 'badge' => 'mesazhe'],
+                ['label' => t('Historiku'), 'href' => 'admin/historiku.php', 'icon' => 'bi-clock-history'],
+                ['label' => t('Raportet'), 'href' => 'admin/raportet.php', 'icon' => 'bi-file-earmark-bar-graph'],
+                ['label' => t('Logjet'), 'href' => 'admin/logjet.php', 'icon' => 'bi-journal-text'],
+                ['label' => t('Cilësimet'), 'href' => 'admin/konfigurimi.php', 'icon' => 'bi-gear'],
+                ['label' => t('Llogaria ime'), 'href' => 'cilesimet.php', 'icon' => 'bi-person-circle'],
             ],
         ];
 
@@ -149,7 +149,7 @@ final class Menu
                 $html .= '<li class="nav-item dropdown">'
                     . '<a class="nav-link dropdown-toggle' . $active . '" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">'
                     . e($item['label']) . '</a><ul class="dropdown-menu hf-dropdown">'
-                    . '<li><a class="dropdown-item fw-semibold" href="' . e(url($item['href'])) . '">Të gjitha shërbimet</a></li><li><hr class="dropdown-divider"></li>';
+                    . '<li><a class="dropdown-item fw-semibold" href="' . e(url($item['href'])) . '">' . e(t('Të gjitha shërbimet')) . '</a></li><li><hr class="dropdown-divider"></li>';
                 foreach ($item['children'] as $child) {
                     $html .= '<li><a class="dropdown-item" href="' . e(url($child['href'])) . '"><i class="bi ' . e($child['icon']) . ' me-2"></i>' . e($child['label']) . '</a></li>';
                 }

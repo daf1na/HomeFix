@@ -26,7 +26,7 @@ final class Database
             ]);
         } catch (PDOException $e) {
             Logger::error('Lidhja me bazën e të dhënave dështoi', ['gabimi' => $e->getMessage()]);
-            throw new AppException('Lidhja me bazën e të dhënave dështoi. Ju lutemi provoni më vonë.', 0, $e);
+            throw new AppException(t('Lidhja me bazën e të dhënave dështoi. Ju lutemi provoni më vonë.'), 0, $e);
         }
         return self::$pdo;
     }
@@ -177,13 +177,13 @@ final class Database
 
         if ($sqlState === '45000') {
             // Mesazhi i SIGNAL nga procedura e ruajtur (p.sh. konflikt orari)
-            return new AppException((string) ($e->errorInfo[2] ?? 'Veprimi nuk u krye.'), 0, $e);
+            return new AppException(td((string) ($e->errorInfo[2] ?? 'Veprimi nuk u krye.')), 0, $e);
         }
 
         $message = match ($driverCode) {
-            1062 => 'Ky regjistrim ekziston tashmë (duplikat).',
-            1451, 1452 => 'Veprimi nuk mund të kryhet sepse të dhënat janë të lidhura me regjistrime të tjera.',
-            default => 'Ndodhi një gabim gjatë përpunimit të të dhënave. Ju lutemi provoni përsëri.',
+            1062 => t('Ky regjistrim ekziston tashmë (duplikat).'),
+            1451, 1452 => t('Veprimi nuk mund të kryhet sepse të dhënat janë të lidhura me regjistrime të tjera.'),
+            default => t('Ndodhi një gabim gjatë përpunimit të të dhënave. Ju lutemi provoni përsëri.'),
         };
         Logger::error('Gabim i bazës së të dhënave', ['kodi' => $driverCode, 'sqlstate' => $sqlState, 'gabimi' => $e->getMessage()]);
         return new AppException($message, $driverCode, $e);
