@@ -726,7 +726,7 @@ INSERT INTO Rolet (ID_Roli, Kodi, Emri) VALUES
 --   Mjeshtër: Mjeshter123!
 --   Klient:   Klient123!
 INSERT INTO Perdoruesit (ID_Perdoruesi, ID_Roli, Emri, Mbiemri, Email, Telefoni, Fjalekalimi, Qyteti, Avatari, KrijuarMe) VALUES
-  (1,  3, 'Ardit',    'Krasniqi', 'admin@homefix.al',        '+383 44 100 200', '$2y$10$D3YVzBnTFC9jinKq2KLGyehaJyaSGXaliJyqjJ0Ij00eEq8qLkCF.', 'Prishtinë', NULL, NOW() - INTERVAL 150 DAY),
+  (1,  3, 'Dafina',    'Neziri', 'admin@homefix.al',        '+383 44 100 200', '$2y$10$.slJfT5pQqUMaCympcUR3.k0XhVN8t/qenSrNVyUKq8c9OwodU22m', 'Ferizaj', NULL, NOW() - INTERVAL 150 DAY),
   (2,  1, 'Liridona', 'Kelmendi', 'liridona@homefix.al',     '+383 49 223 344', '$2y$10$kssKw4Cbndu8CJiFqD/DIOMCh9CAijDPOv9vallPDBLJntd0g/6Ni', 'Prishtinë', NULL, NOW() - INTERVAL 120 DAY),
   (3,  1, 'Ardit',    'Bajrami',  'ardit.klient@homefix.al', '+383 44 555 666', '$2y$10$kssKw4Cbndu8CJiFqD/DIOMCh9CAijDPOv9vallPDBLJntd0g/6Ni', 'Prizren',   NULL, NOW() - INTERVAL 90 DAY),
   (4,  1, 'Sara',     'Leka',     'sara@homefix.al',         '+383 45 777 888', '$2y$10$kssKw4Cbndu8CJiFqD/DIOMCh9CAijDPOv9vallPDBLJntd0g/6Ni', 'Tiranë',    NULL, NOW() - INTERVAL 45 DAY),
@@ -740,7 +740,8 @@ INSERT INTO Perdoruesit (ID_Perdoruesi, ID_Roli, Emri, Mbiemri, Email, Telefoni,
   (12, 2, 'Faton',    'Shala',    'faton@homefix.al',        '+383 49 308 408', '$2y$10$EOJzsyD.LdV/BI1QWtGu8O8MTJWcXMlMff2c5TdvXDRKS4G/nveua', 'Prishtinë', 'assets/images/craftsmen/mjeshter-8.jpg', NOW() - INTERVAL 55 DAY),
   (13, 2, 'Gentian',  'Hoxha',    'gentian@homefix.al',      '+355 69 309 409', '$2y$10$EOJzsyD.LdV/BI1QWtGu8O8MTJWcXMlMff2c5TdvXDRKS4G/nveua', 'Tiranë',    'assets/images/craftsmen/mjeshter-9.jpg', NOW() - INTERVAL 35 DAY),
   (14, 2, 'Blerta',   'Bytyqi',   'blerta@homefix.al',       '+383 45 310 410', '$2y$10$EOJzsyD.LdV/BI1QWtGu8O8MTJWcXMlMff2c5TdvXDRKS4G/nveua', 'Pejë',      'assets/images/craftsmen/mjeshter-10.jpg', NOW() - INTERVAL 22 DAY),
-  (15, 1, 'Ermal',    'Mustafa',  'ermal@homefix.al',        '+383 44 611 711', '$2y$10$kssKw4Cbndu8CJiFqD/DIOMCh9CAijDPOv9vallPDBLJntd0g/6Ni', 'Ferizaj',   NULL, NOW() - INTERVAL 14 DAY);
+  (15, 1, 'Ermal',    'Mustafa',  'ermal@homefix.al',        '+383 44 611 711', '$2y$10$kssKw4Cbndu8CJiFqD/DIOMCh9CAijDPOv9vallPDBLJntd0g/6Ni', 'Ferizaj',   NULL, NOW() - INTERVAL 14 DAY)
+  (16,  3, 'Besart',    'Abazi', 'admin1@homefix.al',        '+383 45 123 456', '$2y$10$9.p7So1O9o3hbvnt.aJvKuPU7BbEnkxgtZ29hcJdMNjMpfT7PCUW.', 'Gjilan', NULL, NOW() - INTERVAL 151 DAY),;
 
 INSERT INTO Kategorite (ID_Kategoria, Emri, Slug, Ikona, Imazhi, Pershkrimi) VALUES
   (1, 'Elektricist',        'elektricist',       'bi-lightning-charge', 'assets/images/services/elektricist.jpg',       'Instalime elektrike, priza, panele dhe ndriçim i sigurt.'),
