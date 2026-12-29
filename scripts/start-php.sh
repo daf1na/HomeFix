@@ -13,7 +13,7 @@ DB_NAME="${DB_NAME:-homefix_db}"
 DB_USER="${DB_USER:-homefix}"
 DB_PASS="${DB_PASS:-homefix}"
 
-mkdir -p public/uploads/profiles public/uploads/portfolio storage/bookings storage/reports logs
+mkdir -p uploads/profiles uploads/portfolio storage/bookings storage/reports logs
 
 # 1. Instalo PHP 8 + MariaDB nëse mungojnë (vetëm kur sudo pa fjalëkalim është i disponueshëm)
 if ! command -v php >/dev/null 2>&1 || ! php -m 2>/dev/null | grep -qi '^pdo_mysql$' || ( ! command -v mariadbd >/dev/null 2>&1 && ! command -v mysqld >/dev/null 2>&1 ); then
@@ -67,4 +67,4 @@ fi
 echo "[HOMEFIX] Duke nisur serverin PHP në http://${PHP_HOST}:${PHP_PORT}"
 export DB_HOST DB_PORT DB_NAME DB_USER DB_PASS
 export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}"
-exec php -d upload_max_filesize=4M -d post_max_size=8M -d display_errors=0 -S "${PHP_HOST}:${PHP_PORT}" -t "$ROOT_DIR/public" "$ROOT_DIR/router.php"
+exec php -d upload_max_filesize=4M -d post_max_size=8M -d display_errors=0 -S "${PHP_HOST}:${PHP_PORT}" -t "$ROOT_DIR" "$ROOT_DIR/router.php"

@@ -685,3 +685,62 @@ img { max-width: 100%; }
 :root[data-theme="dark"] .hf-city-toggle,:root[data-theme="dark"] .hf-city-menu { background:#1b272f; color:var(--hf-text); border-color:var(--hf-border); }
 :root[data-theme="dark"] .hf-city-option { color:var(--hf-text); }
 :root[data-theme="dark"] .hf-city-option:hover,:root[data-theme="dark"] .hf-city-option:focus-visible,:root[data-theme="dark"] .hf-city-option.is-selected { background:#263941; color:#8ce4d5; }
+
+/* Join as a professional navigation button */
+.hf-nav-list .nav-link.hf-nav-panel, .hf-mobile-link.hf-nav-panel {
+  padding: .58rem 1rem;
+  border: 1px solid #258f83;
+  border-radius: 10px;
+  background: #238f83;
+  color: #fff;
+}
+.hf-nav-list .nav-link.hf-nav-panel:hover, .hf-nav-list .nav-link.hf-nav-panel:focus,
+.hf-mobile-link.hf-nav-panel:hover, .hf-mobile-link.hf-nav-panel:focus {
+  background: #1d786f;
+  border-color: #1d786f;
+  color: #fff;
+}
+:root[data-theme="dark"] .hf-nav-list .nav-link.hf-nav-panel,
+:root[data-theme="dark"] .hf-mobile-link.hf-nav-panel {
+  background: #28665f !important;
+  border-color: #3a8077 !important;
+  color: #fff !important;
+}
+:root[data-theme="dark"] .hf-nav-list .nav-link.hf-nav-panel:hover,
+:root[data-theme="dark"] .hf-nav-list .nav-link.hf-nav-panel:focus,
+:root[data-theme="dark"] .hf-mobile-link.hf-nav-panel:hover,
+:root[data-theme="dark"] .hf-mobile-link.hf-nav-panel:focus {
+  background: #34766f !important;
+  border-color: #4b9188 !important;
+  color: #fff !important;
+}
+/* Join as a professional footer button */
+.hf-footer a.btn-hf-accent[href*="lloji=mjeshter"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .55rem 1.2rem !important;
+  border: 1px solid #258f83 !important;
+  border-radius: 10px;
+  background: #238f83 !important;
+  color: #fff !important;
+  box-shadow: 0 3px 9px rgba(20,70,65,.14) !important;
+}
+.hf-footer a.btn-hf-accent[href*="lloji=mjeshter"]:hover,
+.hf-footer a.btn-hf-accent[href*="lloji=mjeshter"]:focus {
+  background: #1d786f !important;
+  border-color: #1d786f !important;
+  color: #fff !important;
+}
+:root[data-theme="dark"] .hf-footer a.btn-hf-accent[href*="lloji=mjeshter"] {
+  background: #28665f !important;
+  border-color: #3a8077 !important;
+  color: #fff !important;
+  box-shadow: 0 3px 9px rgba(0,0,0,.16) !important;
+}
+:root[data-theme="dark"] .hf-footer a.btn-hf-accent[href*="lloji=mjeshter"]:hover,
+:root[data-theme="dark"] .hf-footer a.btn-hf-accent[href*="lloji=mjeshter"]:focus {
+  background: #34766f !important;
+  border-color: #4b9188 !important;
+  color: #fff !important;
+}

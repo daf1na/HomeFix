@@ -10,9 +10,6 @@ declare(strict_types=1);
 if (!defined('ROOT_PATH')) {
     define('ROOT_PATH', dirname(__DIR__));
 }
-if (!defined('PUBLIC_PATH')) {
-    define('PUBLIC_PATH', ROOT_PATH . '/public');
-}
 
 // --- Modulet bazë (require_once: të domosdoshme, ngarkohen vetëm një herë) ---
 require_once ROOT_PATH . '/core/Helpers.php';
@@ -43,7 +40,7 @@ if (!headers_sent() && PHP_SAPI !== 'cli') {
     header('Referrer-Policy: strict-origin-when-cross-origin');
 }
 
-// Gabimet e paparashikuara -> log i sigurt + mesazh miqësor në gjuhën e përdoruesit
+// Gabimet e paparashikuara -> log i sigurt + mesazh miqësor në shqip
 set_exception_handler([Helpers::class, 'handleUncaught']);
 
 // Gabimet PHP (warnings/notices) kthehen në ErrorException që të kapen me try/catch
@@ -60,6 +57,7 @@ if (PHP_SAPI !== 'cli') {
     if (($_COOKIE['hf_cookie_consent'] ?? '') === 'necessary' && isset($_COOKIE['hf_pref'])) {
         Security::clearPreferences();
     }
+    ob_start([Language::class, 'translateHtml']);
     Security::guardCsrf();
     Auth::restoreFromRememberCookie();
     Auth::bindDatabaseUser();

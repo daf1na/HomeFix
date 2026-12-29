@@ -168,3 +168,25 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 </div>
 <?php include ROOT_PATH . '/includes/footer.php';
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const sortSelect = document.getElementById('fSort');
+    const searchForm = document.getElementById('searchForm');
+
+    if (!sortSelect || !searchForm) {
+        return;
+    }
+
+    sortSelect.addEventListener('change', function () {
+        // Rikthehu në faqen e parë
+        const pageInput = searchForm.querySelector('input[name="page"]');
+
+        if (pageInput) {
+            pageInput.value = '1';
+        }
+
+        // Apliko renditjen automatikisht
+        searchForm.requestSubmit();
+    });
+});
+</script>
