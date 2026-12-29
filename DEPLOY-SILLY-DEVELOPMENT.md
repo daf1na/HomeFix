@@ -6,7 +6,7 @@ HOMEFIX is a PHP and MySQL application. Create it as a **website**, not as a Nod
 
 1. In Silly Development, create a blank PHP website and choose PHP 8.4.
 2. Deploy the repository's **top-level folder** (the folder containing this file) by Git or SFTP. Keep the website setting **Folder visitors see** set to `public`.
-3. Create a MariaDB database and database user in the Silly Development panel. Import `database/homefix_db.sql` into that database using its database tools or a database client.
+3. Create a MariaDB database and database user in the Silly Development panel. For an **empty** database, import `database/homefix_silly.sql`. If the database already has data, back it up and run `database/riparo_silly.sql`; it keeps all rows and restores the stored procedures (search filters), triggers, collation and table names. Do not use `homefix_db.sql` on the host: it drops and recreates a database named `homefix_db`, which is for XAMPP only.
 4. Keep one private `.env` file at the repository top level. It contains both the local and Silly database profiles. Leave `APP_ENV=auto`: requests from `localhost`, `127.0.0.1` and local `.test` / `.local` / `.localhost` domains select `DB_LOCAL_*`; other website hostnames select `DB_SILLY_*`. You can override `APP_ENV` with a PHP environment variable if you use a different local hostname. Silly values can also be supplied as `DB_SILLY_*` environment variables, which take precedence over the file:
 
    ```ini
@@ -27,6 +27,10 @@ HOMEFIX is a PHP and MySQL application. Create it as a **website**, not as a Nod
 5. In website settings, add `uploads/` under **Folders without PHP**. Uploads are intentionally visitor-readable images, but PHP must not run there. The `.htaccess` in `public/` helps on Apache hosts; Silly Development uses Caddy and does not read `.htaccess`, so set this in the panel.
 6. Enable **Always use HTTPS** in the website settings.
 7. Open the website and check the home page, sign-in, registration, image loading, and the database-backed pages. Then create a test account and confirm an uploaded image is saved under `public/uploads/`.
+
+## Edit only the pages in `public/`
+
+Pages exist once, in `public/`. Silly serves only that folder, so a `kerko.php` placed at the top level never reaches the live site. On XAMPP, open `http://localhost/HomeFix/` (it redirects to `public/`).
 
 ## Project layout
 

@@ -227,7 +227,7 @@ final class Craftsmen
     public static function setImage(int $craftsmanId, string $column, string $path): ?string
     {
         if (!in_array($column, ['Foto', 'Cover'], true)) {
-            throw new AppException('Fusha e imazhit nuk është e vlefshme.');
+            throw new AppException(t('Fusha e imazhit nuk është e vlefshme.'));
         }
         $old = Database::value("SELECT $column FROM Mjeshtrit WHERE ID_Mjeshtri = ?", [$craftsmanId]);
         Database::execute("UPDATE Mjeshtrit SET $column = ? WHERE ID_Mjeshtri = ?", [$path, $craftsmanId]);
@@ -252,7 +252,7 @@ final class Craftsmen
     {
         $row = Database::one('SELECT Skedari FROM Galeria WHERE ID_Galeria = ? AND ID_Mjeshtri = ?', [$galleryId, $craftsmanId]);
         if ($row === null) {
-            throw new AppException('Fotoja nuk u gjet ose nuk ju takon.');
+            throw new AppException(t('Fotoja nuk u gjet ose nuk ju takon.'));
         }
         Database::execute('DELETE FROM Galeria WHERE ID_Galeria = ? AND ID_Mjeshtri = ?', [$galleryId, $craftsmanId]);
         Upload::deleteUpload((string) $row['Skedari']);
@@ -264,7 +264,7 @@ final class Craftsmen
         if ($serviceId) {
             $owned = Database::value('SELECT COUNT(*) FROM Sherbimet WHERE ID_Sherbimi = ? AND ID_Mjeshtri = ?', [$serviceId, $craftsmanId]);
             if (!$owned) {
-                throw new AppException('Ky shërbim nuk ju takon.');
+                throw new AppException(t('Ky shërbim nuk ju takon.'));
             }
             Database::execute(
                 'UPDATE Sherbimet SET ID_Kategoria = ?, Titulli = ?, Pershkrimi = ?, Cmimi = ?, KohezgjatjaOre = ?, Aktiv = ?
@@ -284,7 +284,7 @@ final class Craftsmen
     {
         $owned = Database::value('SELECT COUNT(*) FROM Sherbimet WHERE ID_Sherbimi = ? AND ID_Mjeshtri = ?', [$serviceId, $craftsmanId]);
         if (!$owned) {
-            throw new AppException('Ky shërbim nuk ju takon.');
+            throw new AppException(t('Ky shërbim nuk ju takon.'));
         }
         $hasBookings = (int) Database::value('SELECT COUNT(*) FROM Rezervimet WHERE ID_Sherbimi = ?', [$serviceId]) > 0;
         if ($hasBookings) {

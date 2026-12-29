@@ -13,17 +13,27 @@ if (!empty($_GET['clear'])) {
 }
 
 $filters = searchFiltersFromRequest();
+$sortKeys = ['vleresim', 'cmim_asc', 'cmim_desc', 'pervoja'];
+$filterKeys = ['q', 'kategoria', 'qyteti', 'cmim_min', 'cmim_max', 'pervoja_min', 'disponueshem', 'verifikuar', 'renditja'];
 
 // Preferencat e ruajtura me cookie të enkriptuar (vetëm kur nuk ka filtra në URL)
-$hasQuery = !empty($_GET);
+$hasQuery = array_intersect_key($_GET, array_flip($filterKeys)) !== [];
 $savedPrefs = Security::preferences();
 $usedSavedPrefs = false;
 if (!$hasQuery && $savedPrefs !== []) {
+    if (!empty($savedPrefs['kategoria'])) {
+        foreach ($categories as $cat) {
+            if ($cat['Slug'] === $savedPrefs['kategoria']) {
+                $filters['kategoria'] = (int) $cat['ID_Kategoria'];
+                $usedSavedPrefs = true;
+            }
+        }
+    }
     if (!empty($savedPrefs['qyteti']) && in_array($savedPrefs['qyteti'], $cities, true)) {
         $filters['qyteti'] = $savedPrefs['qyteti'];
         $usedSavedPrefs = true;
     }
-    if (!empty($savedPrefs['renditja']) && in_array($savedPrefs['renditja'], ['vleresim', 'cmim_asc', 'cmim_desc', 'pervoja'], true)) {
+    if (!empty($savedPrefs['renditja']) && in_array($savedPrefs['renditja'], $sortKeys, true)) {
         $filters['renditja'] = $savedPrefs['renditja'];
         $usedSavedPrefs = true;
     }
@@ -168,25 +178,3 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 </div>
 <?php include ROOT_PATH . '/includes/footer.php';
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const sortSelect = document.getElementById('fSort');
-    const searchForm = document.getElementById('searchForm');
-
-    if (!sortSelect || !searchForm) {
-        return;
-    }
-
-    sortSelect.addEventListener('change', function () {
-        // Rikthehu në faqen e parë
-        const pageInput = searchForm.querySelector('input[name="page"]');
-
-        if (pageInput) {
-            pageInput.value = '1';
-        }
-
-        // Apliko renditjen automatikisht
-        searchForm.requestSubmit();
-    });
-});
-</script>

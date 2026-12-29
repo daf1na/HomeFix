@@ -20,7 +20,7 @@ CREATE TABLE Rolet (
   ID_Roli       TINYINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   Kodi          VARCHAR(20)  NOT NULL UNIQUE,
   Emri          VARCHAR(50)  NOT NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE Perdoruesit (
   ID_Perdoruesi  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -41,7 +41,7 @@ CREATE TABLE Perdoruesit (
   INDEX idx_perdoruesi_roli (ID_Roli),
   INDEX idx_perdoruesi_qyteti (Qyteti),
   INDEX idx_perdoruesi_statusi (Statusi)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE Kategorite (
   ID_Kategoria  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -52,7 +52,7 @@ CREATE TABLE Kategorite (
   Pershkrimi    VARCHAR(255) NULL,
   Aktive        TINYINT(1)   NOT NULL DEFAULT 1,
   KrijuarMe     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE Mjeshtrit (
   ID_Mjeshtri        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -77,7 +77,7 @@ CREATE TABLE Mjeshtrit (
   INDEX idx_mjeshtri_kategoria (ID_Kategoria),
   INDEX idx_mjeshtri_vleresimi (VleresimiMesatar),
   INDEX idx_mjeshtri_statusi (StatusiAprovimit, Verifikuar)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE Sherbimet (
   ID_Sherbimi      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -96,7 +96,7 @@ CREATE TABLE Sherbimet (
     ON DELETE RESTRICT,
   INDEX idx_sherbimi_mjeshtri (ID_Mjeshtri, Aktiv, Cmimi),
   INDEX idx_sherbimi_kategoria (ID_Kategoria)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE Disponueshmeria (
   ID_Disponueshmeria  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -110,7 +110,7 @@ CREATE TABLE Disponueshmeria (
   UNIQUE KEY uk_disponueshmeria (ID_Mjeshtri, DitaJaves),
   CONSTRAINT fk_disponueshmeria_mjeshtri FOREIGN KEY (ID_Mjeshtri) REFERENCES Mjeshtrit(ID_Mjeshtri)
     ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE Rezervimet (
   ID_Rezervimi       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -139,7 +139,7 @@ CREATE TABLE Rezervimet (
   INDEX idx_rezervimi_mjeshtri_data (ID_Mjeshtri, DataRezervimit, OraRezervimit),
   INDEX idx_rezervimi_klienti_statusi (ID_Klienti, Statusi),
   INDEX idx_rezervimi_statusi (Statusi)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE Vleresimet (
   ID_Vleresimi   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -157,7 +157,7 @@ CREATE TABLE Vleresimet (
   CONSTRAINT fk_vleresimi_mjeshtri FOREIGN KEY (ID_Mjeshtri) REFERENCES Mjeshtrit(ID_Mjeshtri)
     ON DELETE CASCADE,
   INDEX idx_vleresimi_mjeshtri (ID_Mjeshtri, Yjet)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE Mesazhet (
   ID_Mesazhi     BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -175,7 +175,7 @@ CREATE TABLE Mesazhet (
     ON DELETE SET NULL,
   INDEX idx_mesazhi_marresi_lexuar (ID_Marresi, Lexuar),
   INDEX idx_mesazhi_biseda (ID_Derguesi, ID_Marresi, KrijuarMe)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE TePreferuarit (
   ID_Preferenca  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -187,7 +187,7 @@ CREATE TABLE TePreferuarit (
     ON DELETE CASCADE,
   CONSTRAINT fk_preferuar_mjeshtri FOREIGN KEY (ID_Mjeshtri) REFERENCES Mjeshtrit(ID_Mjeshtri)
     ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE Galeria (
   ID_Galeria   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -199,7 +199,7 @@ CREATE TABLE Galeria (
   CONSTRAINT fk_galeria_mjeshtri FOREIGN KEY (ID_Mjeshtri) REFERENCES Mjeshtrit(ID_Mjeshtri)
     ON DELETE CASCADE,
   INDEX idx_galeria_mjeshtri (ID_Mjeshtri)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE HistorikuNdryshimeve (
   ID_Historiku      BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -212,7 +212,7 @@ CREATE TABLE HistorikuNdryshimeve (
   KohaRegjistrimit  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   INDEX idx_historiku_tabela (Tabela, Veprimi),
   INDEX idx_historiku_koha (KohaRegjistrimit)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE Kontaktet (
   ID_Kontakti   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -224,7 +224,7 @@ CREATE TABLE Kontaktet (
   Statusi       ENUM('E re','E lexuar') NOT NULL DEFAULT 'E re',
   KrijuarMe     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_kontaktet_statusi (Statusi)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE Njoftimet (
   ID_Njoftimi     BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -238,7 +238,7 @@ CREATE TABLE Njoftimet (
   CONSTRAINT fk_njoftimi_perdoruesi FOREIGN KEY (ID_Perdoruesi) REFERENCES Perdoruesit(ID_Perdoruesi)
     ON DELETE CASCADE,
   INDEX idx_njoftimi_perdoruesi (ID_Perdoruesi, Lexuar)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE RememberTokens (
   ID_Token       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -251,7 +251,7 @@ CREATE TABLE RememberTokens (
   CONSTRAINT fk_token_perdoruesi FOREIGN KEY (ID_Perdoruesi) REFERENCES Perdoruesit(ID_Perdoruesi)
     ON DELETE CASCADE,
   INDEX idx_token_skadimi (SkadonMe)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -262,16 +262,16 @@ DELIMITER $$
 
 -- Kërkimi i mjeshtrave me filtra të kombinuara, renditje dhe paginim
 CREATE PROCEDURE sp_kerko_mjeshtra(
-  IN p_kerkimi          VARCHAR(100),
+  IN p_kerkimi          VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   IN p_kategoria        INT,
-  IN p_qyteti           VARCHAR(80),
+  IN p_qyteti           VARCHAR(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   IN p_cmim_min         DECIMAL(10,2),
   IN p_cmim_max         DECIMAL(10,2),
   IN p_vleresim_min     DECIMAL(3,2),
   IN p_pervoja_min      INT,
   IN p_disponueshem     TINYINT,
   IN p_vetem_verifikuar TINYINT,
-  IN p_renditja         VARCHAR(20),
+  IN p_renditja         VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   IN p_offset           INT,
   IN p_limit            INT
 )
@@ -327,9 +327,9 @@ END$$
 
 -- Numërimi i rezultateve për paginim (përdor të njëjtat filtra)
 CREATE PROCEDURE sp_numero_mjeshtra(
-  IN p_kerkimi          VARCHAR(100),
+  IN p_kerkimi          VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   IN p_kategoria        INT,
-  IN p_qyteti           VARCHAR(80),
+  IN p_qyteti           VARCHAR(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   IN p_cmim_min         DECIMAL(10,2),
   IN p_cmim_max         DECIMAL(10,2),
   IN p_vleresim_min     DECIMAL(3,2),
@@ -385,18 +385,18 @@ CREATE PROCEDURE sp_krijo_rezervim(
   IN p_sherbimi      INT UNSIGNED,
   IN p_data          DATE,
   IN p_ora           TIME,
-  IN p_adresa        VARCHAR(255),
-  IN p_qyteti        VARCHAR(80),
-  IN p_pershkrimi    TEXT,
+  IN p_adresa        VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  IN p_qyteti        VARCHAR(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  IN p_pershkrimi    TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   OUT p_rezervimi_id INT UNSIGNED
 )
 BEGIN
   DECLARE v_cmimi DECIMAL(10,2);
   DECLARE v_aktiv TINYINT;
-  DECLARE v_aprovuar VARCHAR(20);
-  DECLARE v_user_status VARCHAR(20);
+  DECLARE v_aprovuar VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+  DECLARE v_user_status VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE v_konflikt INT DEFAULT 0;
-  DECLARE v_kodi VARCHAR(20);
+  DECLARE v_kodi VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE v_mjeshtri_user INT UNSIGNED;
   DECLARE EXIT HANDLER FOR SQLEXCEPTION
   BEGIN
@@ -456,15 +456,15 @@ END$$
 -- Përditësimi i statusit me kontroll pronësie dhe kalimesh të lejuara
 CREATE PROCEDURE sp_perditeso_statusin_rezervimit(
   IN p_rezervimi     INT UNSIGNED,
-  IN p_statusi_i_ri  VARCHAR(20),
+  IN p_statusi_i_ri  VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   IN p_perdoruesi    INT UNSIGNED,
-  IN p_roli          VARCHAR(20)
+  IN p_roli          VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
 )
 BEGIN
-  DECLARE v_statusi_aktual VARCHAR(20);
+  DECLARE v_statusi_aktual VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE v_klienti INT UNSIGNED;
   DECLARE v_mjeshtri_user INT UNSIGNED;
-  DECLARE v_kodi VARCHAR(20);
+  DECLARE v_kodi VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
   DECLARE v_valid TINYINT DEFAULT 0;
   DECLARE EXIT HANDLER FOR SQLEXCEPTION
   BEGIN

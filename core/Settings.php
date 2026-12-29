@@ -73,16 +73,16 @@ final class Settings
         $file = self::file();
         $dir = dirname($file);
         if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
-            throw new AppException('Dosja e ruajtjes nuk mund të krijohet. Kontrolloni lejet e dosjes storage/.');
+            throw new AppException(t('Dosja e ruajtjes nuk mund të krijohet. Kontrolloni lejet e dosjes storage/.'));
         }
         $tmp = $file . '.tmp';
         $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
         if ($json === false || @file_put_contents($tmp, $json, LOCK_EX) === false) {
-            throw new AppException('Cilësimet nuk u ruajtën. Kontrolloni lejet e shkrimit në dosjen storage/.');
+            throw new AppException(t('Cilësimet nuk u ruajtën. Kontrolloni lejet e shkrimit në dosjen storage/.'));
         }
         if (!@rename($tmp, $file)) {
             @unlink($tmp);
-            throw new AppException('Cilësimet nuk u ruajtën. Provoni përsëri.');
+            throw new AppException(t('Cilësimet nuk u ruajtën. Provoni përsëri.'));
         }
         self::$cache = null;
         Logger::info('Cilësimet e platformës u përditësuan');
@@ -93,7 +93,7 @@ final class Settings
     {
         $file = self::file();
         if (is_file($file) && !@unlink($file)) {
-            throw new AppException('Vlerat e paracaktuara nuk u rikthyen. Kontrolloni lejet e dosjes storage/.');
+            throw new AppException(t('Vlerat e paracaktuara nuk u rikthyen. Kontrolloni lejet e dosjes storage/.'));
         }
         self::$cache = null;
         Logger::info('Cilësimet e platformës u rikthyen te vlerat e paracaktuara');

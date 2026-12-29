@@ -8,12 +8,12 @@ declare(strict_types=1);
 
 $uri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
 $path = rawurldecode((string) (parse_url($uri, PHP_URL_PATH) ?? '/'));
-$root = __DIR__;
+$root = __DIR__ . '/public';
 
 // Parandalon path traversal dhe null bytes
 if (str_contains($path, "\0") || str_contains($path, '..')) {
     http_response_code(400);
-    echo 'Kërkesë e pavlefshme.';
+    echo (($_COOKIE['hf_lang'] ?? '') === 'en') ? 'Invalid request.' : 'Kërkesë e pavlefshme.';
     return true;
 }
 
@@ -115,6 +115,6 @@ if ($trimmed !== '' && is_file($target . '.php')) {
     return true;
 }
 
-// Faqja 404 në shqip
-require_once $root . '/config/bootstrap.php';
-abortWith(404, 'Faqja që po kërkoni nuk ekziston ose është zhvendosur.');
+// Faqja 404 (në gjuhën e përdoruesit)
+require_once __DIR__ . '/config/bootstrap.php';
+abortWith(404, t('Faqja që po kërkoni nuk ekziston ose është zhvendosur.'));

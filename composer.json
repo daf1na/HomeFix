@@ -15,7 +15,7 @@
     "ext-filter": "*"
   },
   "scripts": {
-    "serve": "php -S 127.0.0.1:8080 router.php",
+    "serve": "php -S 127.0.0.1:8080 -t public router.php",
     "lint": "find . -maxdepth 3 -name '*.php' -not -path './node_modules/*' -print0 | xargs -0 -n1 php -l"
   },
   "config": {

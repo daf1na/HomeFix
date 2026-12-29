@@ -5,7 +5,7 @@ declare(strict_types=1);
  * HOMEFIX - Konfigurimi qendror i aplikacionit.
  *
  * Sekretet (APP_KEY, fjalëkalimi i DB-së, etj.) NUK shkruhen në kod.
- * Lexohen nga variablat e mjedisit ose nga skedarët .env / .env.local (që nuk ngarkohen në Git).
+ * Lexohen nga variablat e mjedisit ose nga skedari privat .env.
  */
 
 /**
@@ -41,9 +41,7 @@ $readEnvFile = static function (string $file): array {
 };
 
 $fileEnv = array_merge(
-    $readEnvFile(ROOT_PATH . '/.env'),
-    $readEnvFile(ROOT_PATH . '/.env.local'),
-    $readEnvFile(ROOT_PATH . '/config/.env')
+    $readEnvFile(ROOT_PATH . '/.env')
 );
 
 /**
@@ -60,24 +58,36 @@ $env = static function (string $key, string $default = '') use ($fileEnv): strin
     return array_key_exists($key, $fileEnv) ? (string) $fileEnv[$key] : $default;
 };
 
+$configuredAppEnv = strtolower($env('APP_ENV', 'auto'));
+$requestHost = strtolower((string) (parse_url('http://' . (string) ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST) ?: ''));
+$isLocalHost = $requestHost === ''
+    || in_array($requestHost, ['localhost', '127.0.0.1', '::1'], true)
+    || str_ends_with($requestHost, '.localhost')
+    || str_ends_with($requestHost, '.local')
+    || str_ends_with($requestHost, '.test');
+$appEnv = $configuredAppEnv === 'auto'
+    ? ($isLocalHost ? 'local' : 'production')
+    : $configuredAppEnv;
+$databasePrefix = $appEnv === 'production' ? 'DB_SILLY_' : 'DB_LOCAL_';
+
 return [
     'app' => [
         'name'            => 'HOMEFIX',
-        'env'             => $env('APP_ENV', 'local'),
+        'env'             => $appEnv,
         'debug'           => filter_var($env('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOLEAN),
         'key'             => $env('APP_KEY', ''),
         'timezone'        => $env('APP_TIMEZONE', 'Europe/Belgrade'),
         'session_timeout' => max(300, (int) $env('SESSION_TIMEOUT', '1800')),
         'remember_days'   => 30,
         'cookie_samesite' => $env('COOKIE_SAMESITE', 'Lax'),
-        'slogan'          => 'Çdo riparim fillon me mjeshtrin e duhur.',
+        'slogan'          => 'Çdo riparim fillon me mjeshtrin e duhur.', // shfaqet me t()
     ],
     'db' => [
-        'host'    => $env('DB_HOST', '127.0.0.1'),
-        'port'    => (int) $env('DB_PORT', '3306'),
-        'name'    => $env('DB_NAME', 'homefix_db'),
-        'user'    => $env('DB_USER', 'root'),
-        'pass'    => $env('DB_PASS', ''),
+        'host'    => $env($databasePrefix . 'HOST', $env('DB_HOST', '127.0.0.1')),
+        'port'    => (int) $env($databasePrefix . 'PORT', $env('DB_PORT', '3306')),
+        'name'    => $env($databasePrefix . 'NAME', $env('DB_NAME', 'homefix_db')),
+        'user'    => $env($databasePrefix . 'USER', $env('DB_USER', 'root')),
+        'pass'    => $env($databasePrefix . 'PASSWORD', $env('DB_PASSWORD', $env('DB_PASS', ''))),
         'charset' => 'utf8mb4',
     ],
     'upload' => [
@@ -87,7 +97,7 @@ return [
     ],
     'paths' => [
         'logs'    => ROOT_PATH . '/logs',
-        'uploads' => ROOT_PATH . '/uploads',
+        'uploads' => PUBLIC_PATH . '/uploads',
         'storage' => ROOT_PATH . '/storage',
     ],
     'pagination' => ['per_page' => 6],
