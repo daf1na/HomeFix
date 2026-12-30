@@ -416,7 +416,6 @@
   /* ---------- Kërkimi AJAX (faqja kerko.php) ---------- */
   const searchForm = document.getElementById('searchForm');
   const results = document.getElementById('results');
-  const sortSelect = document.getElementById('fSort');
   if (searchForm && results) {
     let timer = null;
     const categorySelect = document.getElementById('fKat');
@@ -442,7 +441,6 @@
     });
     const runSearch = async (page = 1, clearPrefs = false) => {
       const fd = new FormData(searchForm);
-      if (sortSelect) fd.set('renditja', sortSelect.value);
       const params = new URLSearchParams();
       fd.forEach((value, key) => {
         const str = String(value).trim();
@@ -481,7 +479,6 @@
       if (e.target === categorySelect) syncCategoryPicker();
       if (e.target.matches('select, input[type="checkbox"]')) runSearch(1);
     });
-    sortSelect?.addEventListener('change', () => searchForm.requestSubmit());
     searchForm.addEventListener('submit', (e) => { e.preventDefault(); runSearch(1); });
     results.addEventListener('click', (e) => {
       const link = e.target.closest('[data-page]');
@@ -494,7 +491,6 @@
       searchForm.querySelectorAll('input[type="text"], input[type="number"], input:not([type])').forEach((el) => { el.value = ''; });
       searchForm.querySelectorAll('input[type="checkbox"]').forEach((el) => { el.checked = false; });
       searchForm.querySelectorAll('select').forEach((el) => { el.selectedIndex = 0; });
-      if (sortSelect) sortSelect.selectedIndex = 0;
       runSearch(1, true);
     });
   }

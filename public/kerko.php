@@ -13,8 +13,7 @@ if (!empty($_GET['clear'])) {
 }
 
 $filters = searchFiltersFromRequest();
-$sortKeys = ['vleresim', 'cmim_asc', 'cmim_desc', 'pervoja'];
-$filterKeys = ['q', 'kategoria', 'qyteti', 'cmim_min', 'cmim_max', 'pervoja_min', 'disponueshem', 'verifikuar', 'renditja'];
+$filterKeys = ['q', 'kategoria', 'qyteti', 'cmim_min', 'cmim_max', 'pervoja_min', 'disponueshem', 'verifikuar'];
 
 // Preferencat e ruajtura me cookie të enkriptuar (vetëm kur nuk ka filtra në URL)
 $hasQuery = array_intersect_key($_GET, array_flip($filterKeys)) !== [];
@@ -33,10 +32,6 @@ if (!$hasQuery && $savedPrefs !== []) {
         $filters['qyteti'] = $savedPrefs['qyteti'];
         $usedSavedPrefs = true;
     }
-    if (!empty($savedPrefs['renditja']) && in_array($savedPrefs['renditja'], $sortKeys, true)) {
-        $filters['renditja'] = $savedPrefs['renditja'];
-        $usedSavedPrefs = true;
-    }
 }
 if ($hasQuery) {
     $cookieSlug = '';
@@ -45,19 +40,12 @@ if ($hasQuery) {
             $cookieSlug = (string) $cat['Slug'];
         }
     }
-    Security::savePreferences(['kategoria' => $cookieSlug, 'qyteti' => $filters['qyteti'], 'renditja' => $filters['renditja']]);
+    Security::savePreferences(['kategoria' => $cookieSlug, 'qyteti' => $filters['qyteti']]);
 }
 
 $result = Craftsmen::search($filters, (int) $filters['page']);
 $favIds = Auth::can('favorite.manage') ? Social::favoriteIds((int) Auth::id()) : [];
 $role = Auth::role();
-$sortOptions = [
-    ''           => 'Më të rekomanduarit',
-    'vleresim'   => 'Vlerësimi më i lartë',
-    'cmim_asc'   => 'Çmimi: më i ulët',
-    'cmim_desc'  => 'Çmimi: më i lartë',
-    'pervoja'    => 'Përvoja më e madhe',
-];
 $queryNoPage = array_filter($filters, static fn($v, $k): bool => $k !== 'page' && $v !== '' && $v !== null && $v !== false && $v !== 0, ARRAY_FILTER_USE_BOTH);
 
 include ROOT_PATH . '/includes/header.php';
@@ -161,14 +149,6 @@ include ROOT_PATH . '/includes/header.php';
                 <div>
                     <span class="hf-result-count" id="resultCount"><?= (int) $result['total'] ?></span>
                     <span class="text-secondary" id="resultLabel"><?= e($result['total'] === 1 ? t('mjeshtër u gjet') : t('mjeshtra u gjetën')) ?></span>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <label class="small fw-bold text-secondary text-nowrap" for="fSort"><?= e(t('Rendit sipas:')) ?></label>
-                    <select class="form-select" id="fSort" name="renditja" form="searchForm" style="min-width:220px">
-                        <?php foreach ($sortOptions as $v => $label): ?>
-                            <option value="<?= e($v) ?>" <?= $filters['renditja'] === $v ? 'selected' : '' ?>><?= e(t($label)) ?></option>
-                        <?php endforeach; ?>
-                    </select>
                 </div>
             </div>
             <div id="results" class="transition-results">
