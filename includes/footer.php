@@ -7,6 +7,7 @@ declare(strict_types=1);
  */
 $layout = $layout ?? 'public';
 $extraScripts = $extraScripts ?? '';
+// Kategoritë e footer-it; gabimi i DB-së nuk duhet ta prishë faqen
 $footerCategories = [];
 try {
     if ($layout === 'public') {
@@ -18,6 +19,7 @@ try {
 ?>
 <?php if ($layout === 'public'): ?>
 </main>
+<!-- ============ FOOTER ============ -->
 <footer class="hf-footer">
     <div class="container-xxl">
         <div class="row g-4 g-lg-5">
@@ -76,6 +78,7 @@ try {
 <?php endif; ?>
 
 <?php if ($layout === 'public' && !in_array($_COOKIE['hf_cookie_consent'] ?? '', ['all', 'necessary'], true)): ?>
+<!-- Pëlqimi për cookies (derisa përdoruesi të zgjedhë) -->
 <section class="hf-cookie-banner" id="hfCookieBanner" role="region" aria-label="<?= e(t('Njoftimi për cookies')) ?>">
     <div class="hf-cookie-copy">
         <h2><i class="bi bi-hammer me-2" aria-hidden="true"></i><?= e(t('Cookies dhe privatësia')) ?></h2>
@@ -88,6 +91,7 @@ try {
 </section>
 <?php endif; ?>
 
+<!-- Konfigurimi për app.js, skriptet e përbashkëta dhe skriptet e faqes -->
 <script>
     window.HF = {
         base: <?= json_encode(rtrim(url(''), '/'), JSON_UNESCAPED_SLASHES) ?>,
@@ -99,6 +103,7 @@ try {
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= e(url('assets/js/app.js?v=' . filemtime(PUBLIC_PATH . '/assets/js/app.js'))) ?>"></script>
 <?= $extraScripts ?>
+<!-- Tema e çelët / e errët (ruhet në localStorage) -->
 <script>
 (() => {
   const applyTheme = (dark) => {
@@ -115,7 +120,7 @@ try {
     if (!button) return;
     const dark = document.documentElement.dataset.theme !== 'dark';
     applyTheme(dark);
-    try { localStorage.setItem('hf-theme', dark ? 'dark' : 'light'); } catch { /* The theme still works for this page. */ }
+    try { localStorage.setItem('hf-theme', dark ? 'dark' : 'light'); } catch { /* Tema vlen gjithsesi për këtë faqe. */ }
   });
   applyTheme(document.documentElement.dataset.theme === 'dark');
 })();

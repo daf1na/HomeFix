@@ -1,10 +1,14 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Katalogu publik i kategorive dhe shërbimeve, me filtër ?kategoria=slug.
+ */
 require_once dirname(__DIR__) . '/config/bootstrap.php';
 
 $pageTitle = t('Shërbimet');
 $categories = Craftsmen::categories();
+// Kategoria e zgjedhur (slug i panjohur = të gjitha shërbimet)
 $selectedSlug = trim((string) (filter_input(INPUT_GET, 'kategoria', FILTER_UNSAFE_RAW) ?? ''));
 $selectedCat = $selectedSlug !== '' ? Craftsmen::categoryBySlug($selectedSlug) : null;
 $services = Craftsmen::publicServices($selectedCat ? (int) $selectedCat['ID_Kategoria'] : null);
@@ -13,6 +17,7 @@ $role = Auth::role();
 include ROOT_PATH . '/includes/header.php';
 ?>
 
+<!-- ============ HEADER ============ -->
 <section class="hf-hero py-5" style="padding-bottom:36px!important">
     <div class="container-xxl">
         <div class="row align-items-center g-4">
@@ -29,6 +34,7 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 </section>
 
+<!-- ============ KATEGORITË ============ -->
 <div class="container-xxl py-5">
     <h2 class="h4 mb-3"><?= e(t('Kategoritë kryesore')) ?></h2>
     <div class="row g-4 mb-5">
@@ -39,6 +45,7 @@ include ROOT_PATH . '/includes/header.php';
         <?php endforeach; ?>
     </div>
 
+    <!-- ============ SHËRBIMET DHE ÇMIMET ============ -->
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3" id="lista">
         <div>
             <h2 class="h4 mb-0"><?= e(t('Shërbimet dhe çmimet orientuese')) ?></h2>

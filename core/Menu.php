@@ -7,6 +7,8 @@ declare(strict_types=1);
  */
 final class Menu
 {
+    /* ---------------- Struktura e menuve ---------------- */
+
     /** Menuja publike (dropdown "Shërbimet" lexon kategoritë nga DB). */
     public static function publicItems(): array
     {
@@ -92,6 +94,8 @@ final class Menu
         return $all[$role] ?? [];
     }
 
+    /* ---------------- Gjendja aktive dhe numrat ---------------- */
+
     /** Kontrollon nëse linku është aktiv (faqja aktuale + parametrat e query-t, pa dyfishuar anchor-et). */
     public static function isActive(string $href): bool
     {
@@ -124,7 +128,7 @@ final class Menu
         return true;
     }
 
-    /** Numri i njoftimit për badge (mesazhe / rezervime). */
+    /** Numri i njoftimit për badge (mesazhe / rezervime / aprovime). */
     private static function badgeCount(string $type): int
     {
         $id = Auth::id();
@@ -138,6 +142,8 @@ final class Menu
             default      => 0,
         };
     }
+
+    /* ---------------- HTML ---------------- */
 
     /** HTML për linqet e menusë publike (desktop). */
     public static function renderPublic(): string

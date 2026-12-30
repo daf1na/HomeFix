@@ -1,14 +1,20 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Ballina: hero me kërkim, kategoritë, mjeshtrat e rekomanduar,
+ * vlerësimet e klientëve dhe statistikat e platformës.
+ */
 require_once dirname(__DIR__) . '/config/bootstrap.php';
 
+// Të dhënat e seksioneve të ballinës
 $pageTitle = t('Ballina');
 $categories = Craftsmen::categories();
 $recommended = Craftsmen::recommended(6);
 $reviews = Craftsmen::latestReviews(6);
 $stats = Craftsmen::platformStats();
 $cities = array_values(array_unique(array_merge(allCities(), Craftsmen::cities())));
+// Zemrat e të preferuarve shënohen vetëm për klientët e kyçur
 $favIds = Auth::can('favorite.manage') ? Social::favoriteIds((int) Auth::id()) : [];
 $role = Auth::role();
 

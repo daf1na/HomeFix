@@ -1,8 +1,13 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Regjistrimi i klientëve dhe i mjeshtrave (?lloji=klient|mjeshter).
+ * Klienti kyçet menjëherë; mjeshtri pret aprovimin e administratorit para se të shfaqet publikisht.
+ */
 require_once dirname(__DIR__) . '/config/bootstrap.php';
 
+// Përdoruesi i kyçur nuk ka nevojë për regjistrim
 if (Auth::check()) {
     redirect(Auth::homePath());
 }
@@ -12,6 +17,7 @@ $cities = allCities();
 $categories = Craftsmen::categories();
 $errors = [];
 
+// Lloji i llogarisë: nga URL-ja ose nga formulari i dërguar
 $lloji = (string) (filter_input(INPUT_GET, 'lloji', FILTER_UNSAFE_RAW) ?? 'klient');
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $lloji = (string) ($_POST['lloji'] ?? 'klient');
@@ -20,6 +26,7 @@ $lloji = $lloji === 'mjeshter' ? 'mjeshter' : 'klient';
 
 $old = [];
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    // Leximi i fushave (vlerat mbahen që formulari të mos humbasë pas një gabimi)
     $old = postData([
         'emri' => FILTER_DEFAULT, 'mbiemri' => FILTER_DEFAULT, 'email' => FILTER_DEFAULT,
         'telefoni' => FILTER_DEFAULT, 'qyteti' => FILTER_DEFAULT, 'adresa' => FILTER_DEFAULT,
@@ -30,6 +37,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $password = (string) ($_POST['fjalekalimi'] ?? '');
     $confirm = (string) ($_POST['konfirmo'] ?? '');
 
+    // Validimi i fushave të përbashkëta
     $v = (new Validator())
         ->required('emri', $old['emri'] ?? '', 'Emri')->length('emri', $old['emri'] ?? '', 'Emri', 2, 60)
         ->required('mbiemri', $old['mbiemri'] ?? '', 'Mbiemri')->length('mbiemri', $old['mbiemri'] ?? '', 'Mbiemri', 2, 60)
@@ -45,6 +53,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 
     if ($lloji === 'mjeshter') {
+        // Fushat shtesë që kërkohen vetëm për mjeshtrat
         $v->inList('kategoria', $old['kategoria'] ?? null, array_map(static fn($c) => (int) $c['ID_Kategoria'], $categories), 'Kategoria')
           ->required('profesioni', $old['profesioni'] ?? '', 'Profesioni')->length('profesioni', $old['profesioni'] ?? '', 'Profesioni', 3, 120)
           ->number('pervoja', $old['pervoja'] ?? null, 'Përvoja (vite)', 0, 60)
@@ -58,6 +67,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $errors[] = $v->first();
     } elseif ($lloji === 'klient') {
         try {
+            // Klient: krijohet llogaria dhe kyçet automatikisht
             $id = Social::createClient($old + ['fjalekalimi' => $password]);
             Auth::login(Social::user($id) ?? []);
             flash('success', 'Llogaria juaj u krijua me sukses. Mirë se erdhët në HOMEFIX!');
@@ -69,12 +79,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $foto = null;
         $portofoli = null;
         try {
+            // Mjeshtër: ngarkohen fotot dhe krijohet profili në pritje të aprovimit
             $foto = Upload::image('foto', 'profiles', 'profil');
             $portofoli = Upload::image('portofoli', 'portfolio', 'portofol');
             Craftsmen::register($old + ['fjalekalimi' => $password, 'kategoria' => (int) $old['kategoria'], 'pervoja' => (int) $old['pervoja'], 'cmimi' => (float) $old['cmimi']], $foto, $portofoli);
             flash('success', 'Llogaria e mjeshtrit u krijua. Profili juaj do të aprovohet nga administratori para se të shfaqet publikisht.');
             redirect('kycu.php');
         } catch (AppException $e) {
+            // Regjistrimi dështoi: fshihen fotot e ngarkuara
             Upload::deleteUpload($foto);
             Upload::deleteUpload($portofoli);
             $errors[] = $e->getMessage();
@@ -89,16 +101,19 @@ include ROOT_PATH . '/includes/header.php';
     <div class="container-xxl">
         <div class="row g-4 justify-content-center">
             <div class="col-lg-10">
+                <!-- Titulli -->
                 <div class="text-center mb-4">
                     <span class="eyebrow"><i class="bi bi-person-plus"></i> <?= e(t('Krijo llogari')) ?></span>
                     <h1 class="h2"><?= e(t('Zgjidhni llojin e llogarisë')) ?></h1>
                 </div>
 
+                <!-- Zgjedhja: klient ose mjeshtër -->
                 <div class="hf-seg mx-auto mb-4" style="max-width:480px" role="tablist">
                     <a class="hf-seg-item <?= $lloji === 'klient' ? 'is-active' : '' ?>" href="<?= e(url('regjistrohu.php?lloji=klient')) ?>"><i class="bi bi-person"></i> <?= e(t('Klient')) ?></a>
                     <a class="hf-seg-item <?= $lloji === 'mjeshter' ? 'is-active' : '' ?>" href="<?= e(url('regjistrohu.php?lloji=mjeshter')) ?>"><i class="bi bi-person-workspace"></i> <?= e(t('Mjeshtër')) ?></a>
                 </div>
 
+                <!-- Formulari i regjistrimit -->
                 <div class="hf-card hf-card-pad p-md-5">
                     <?php foreach ($errors as $err): ?>
                         <div class="alert hf-alert hf-alert-danger" role="alert"><i class="bi bi-exclamation-octagon me-1"></i><?= e(td($err)) ?></div>

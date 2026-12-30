@@ -7,18 +7,24 @@ declare(strict_types=1);
  */
 final class Logger
 {
+    /** Çelësat e kontekstit që maskohen me *** (krahasim i pjesshëm, pa dallim shkronjash). */
     private const SENSITIVE_KEYS = ['password', 'fjalekalimi', 'token', 'secret', 'csrf', '_csrf', 'validator'];
 
+    /* ---------------- Shkrimi ---------------- */
+
+    /** Ngjarje e zakonshme. */
     public static function info(string $message, array $context = []): void
     {
         self::write('info', $message, $context);
     }
 
+    /** Situatë e dyshimtë që nuk e ndal faqen. */
     public static function warning(string $message, array $context = []): void
     {
         self::write('warning', $message, $context);
     }
 
+    /** Gabim që duhet shqyrtuar. */
     public static function error(string $message, array $context = []): void
     {
         self::write('error', $message, $context);
@@ -76,10 +82,13 @@ final class Logger
         return $context;
     }
 
+    /* ---------------- Leximi ---------------- */
+
     /**
      * Lexon log-un me fopen/fgets. Mban vetëm rreshtat e fundit (buffer rrotullues).
+     * "total" numëron rreshtat që përputhen me filtrat; "errors" numëron gabimet në të gjithë skedarin.
      *
-     * @return array{lines: array<int,array{data:string,niveli:string,mesazhi:string,koha:string}>, total: int, size: int}
+     * @return array{lines: array<int,array{data:string,niveli:string,mesazhi:string,koha:string}>, total: int, size: int, errors: int}
      */
     public static function read(int $maxLines = 200, ?string $level = null, ?string $search = null): array
     {
@@ -123,6 +132,7 @@ final class Logger
         return $result;
     }
 
+    /** Ndan një rresht "[koha] NIVELI: mesazhi" në pjesë. */
     private static function parseLine(string $line): array
     {
         if (preg_match('/^\[(.+?)\] (\w+): (.*)$/u', $line, $m)) {

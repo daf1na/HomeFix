@@ -3,10 +3,12 @@ declare(strict_types=1);
 
 /**
  * HOMEFIX - Logjika e administratorit: statistikat (procedurë), CRUD i përdoruesve/kategorive/shërbimeve,
- * aprovimi i mjeshtrave, historiku i ndryshimeve (triggers), raportet (CSV) dhe kontaktet.
+ * aprovimi i mjeshtrave, historiku i ndryshimeve (triggers), raportet (CSV dhe PDF), kontaktet dhe mirëmbajtja e sistemit.
  */
 final class Admin
 {
+    /* ---------------- Statistikat dhe aktiviteti ---------------- */
+
     /** Statistikat nga sp_statistikat_admin (4 grupe rezultatesh). */
     public static function stats(): array
     {
@@ -24,6 +26,17 @@ final class Admin
     {
         return (int) Database::value("SELECT COUNT(*) FROM Mjeshtrit WHERE StatusiAprovimit = 'pritje'");
     }
+
+    /** Ndryshimet e fundit nga historiku (triggers) për dashboard-in. */
+    public static function recentActivity(int $limit = 8): array
+    {
+        return Database::query(
+            'SELECT Tabela, Veprimi, ID_Regjistrimit, Perdoruesi, KohaRegjistrimit FROM HistorikuNdryshimeve
+             ORDER BY KohaRegjistrimit DESC, ID_Historiku DESC LIMIT ' . (int) $limit
+        );
+    }
+
+    /* ---------------- Mjeshtrit ---------------- */
 
     /** Numri i mjeshtrave sipas statusit të aprovimit. */
     public static function craftsmenCounts(): array
@@ -67,6 +80,50 @@ final class Admin
         );
     }
 
+    /** Mjeshtrat që presin aprovim. */
+    public static function pendingCraftsmen(): array
+    {
+        return Database::query(
+            "SELECT m.ID_Mjeshtri, m.Profesioni, m.PervojaVite, m.Foto, m.KrijuarMe, u.Emri, u.Mbiemri, u.Email, u.Qyteti, k.Emri AS Kategoria
+             FROM Mjeshtrit m JOIN Perdoruesit u ON u.ID_Perdoruesi = m.ID_Perdoruesi JOIN Kategorite k ON k.ID_Kategoria = m.ID_Kategoria
+             WHERE m.StatusiAprovimit = 'pritje' ORDER BY m.KrijuarMe"
+        );
+    }
+
+    /** Lista e shkurtër e mjeshtrave (ID, emri, profesioni) për dropdown-et. */
+    public static function craftsmenList(): array
+    {
+        return Database::query(
+            "SELECT m.ID_Mjeshtri, CONCAT(u.Emri, ' ', u.Mbiemri) AS Emri, m.Profesioni
+             FROM Mjeshtrit m JOIN Perdoruesit u ON u.ID_Perdoruesi = m.ID_Perdoruesi ORDER BY u.Emri, u.Mbiemri"
+        );
+    }
+
+    /**
+     * Aprovon, refuzon ose rikthen në pritje një mjeshtër dhe e njofton.
+     * Aprovimi vendos edhe shenjën “i verifikuar”; statuset e tjera e heqin.
+     */
+    public static function setCraftsmanStatus(int $craftsmanId, string $status): void
+    {
+        if (!in_array($status, ['aprovuar', 'refuzuar', 'pritje'], true)) {
+            throw new AppException(t('Statusi i aprovimit nuk është i vlefshëm.'));
+        }
+        $owner = Database::one('SELECT ID_Perdoruesi FROM Mjeshtrit WHERE ID_Mjeshtri = ?', [$craftsmanId]);
+        if (!$owner) {
+            throw new AppException(t('Mjeshtri nuk u gjet.'));
+        }
+        Database::execute(
+            'UPDATE Mjeshtrit SET StatusiAprovimit = ?, Verifikuar = ? WHERE ID_Mjeshtri = ?',
+            [$status, $status === 'aprovuar' ? 1 : 0, $craftsmanId]
+        );
+        $message = match ($status) {
+            'aprovuar' => ['Profili u aprovua', 'Profili juaj profesional u aprovua dhe është i dukshëm për klientët.'],
+            'refuzuar' => ['Profili nuk u aprovua', 'Na vjen keq, profili juaj nuk u aprovua. Kontaktoni ekipin e HOMEFIX.'],
+            default    => ['Statusi u rivendos', 'Profili juaj është rikthyer në pritje të aprovimit.'],
+        };
+        Social::notify((int) $owner['ID_Perdoruesi'], 'sistem', $message[0], $message[1], 'mjeshter/profili.php');
+    }
+
     /** Vendos ose heq shenjën “i verifikuar” (vetëm për mjeshtrat e aprovuar). */
     public static function setVerified(int $craftsmanId, bool $verified): void
     {
@@ -87,6 +144,8 @@ final class Admin
         );
     }
 
+    /* ---------------- Klientët dhe përdoruesit ---------------- */
+
     /** Pasqyra e klientëve me aktivitetin e secilit. */
     public static function clientsOverview(string $q = ''): array
     {
@@ -103,75 +162,6 @@ final class Admin
             array_push($params, $like, $like, $like, $like);
         }
         return Database::query($sql . ' ORDER BY u.KrijuarMe DESC LIMIT 300', $params);
-    }
-
-    /** Mirëmbajtja: fshin token-at e skaduar dhe njoftimet e vjetra të lexuara. */
-    public static function cleanup(): array
-    {
-        return [
-            'tokena'    => Database::execute('DELETE FROM RememberTokens WHERE SkadonMe < NOW()'),
-            'njoftime'  => Database::execute('DELETE FROM Njoftimet WHERE Lexuar = 1 AND KrijuarMe < DATE_SUB(NOW(), INTERVAL 30 DAY)'),
-        ];
-    }
-
-    /** Informacione teknike për faqen e cilësimeve (PHP, MySQL, ekstensione, leje dosjesh). */
-    public static function systemInfo(): array
-    {
-        $extensions = [];
-        foreach (['pdo_mysql', 'openssl', 'fileinfo', 'mbstring', 'gd', 'json', 'session', 'filter'] as $ext) {
-            $extensions[$ext] = extension_loaded($ext);
-        }
-        $dirs = [];
-        foreach (['uploads' => 'uploads', 'storage' => 'storage', 'logs' => 'logs'] as $label => $key) {
-            $path = (string) config('paths.' . $key);
-            $dirs[$label] = is_dir($path) && is_writable($path);
-        }
-        $logFile = (string) config('paths.logs') . '/app.log';
-        return [
-            'php'        => PHP_VERSION,
-            'mysql'      => (string) Database::value('SELECT VERSION()'),
-            'timezone'   => date_default_timezone_get(),
-            'env'        => (string) config('app.env'),
-            'debug'      => (bool) config('app.debug'),
-            'timeout'    => (int) config('app.session_timeout'),
-            'https'      => Security::isHttps(),
-            'extensions' => $extensions,
-            'dirs'       => $dirs,
-            'log_size'   => is_file($logFile) ? (int) filesize($logFile) : 0,
-            'tokens'     => (int) Database::value('SELECT COUNT(*) FROM RememberTokens WHERE SkadonMe > NOW()'),
-            'expired'    => (int) Database::value('SELECT COUNT(*) FROM RememberTokens WHERE SkadonMe <= NOW()'),
-        ];
-    }
-
-    /** Mjeshtrat që presin aprovim. */
-    public static function pendingCraftsmen(): array
-    {
-        return Database::query(
-            "SELECT m.ID_Mjeshtri, m.Profesioni, m.PervojaVite, m.Foto, m.KrijuarMe, u.Emri, u.Mbiemri, u.Email, u.Qyteti, k.Emri AS Kategoria
-             FROM Mjeshtrit m JOIN Perdoruesit u ON u.ID_Perdoruesi = m.ID_Perdoruesi JOIN Kategorite k ON k.ID_Kategoria = m.ID_Kategoria
-             WHERE m.StatusiAprovimit = 'pritje' ORDER BY m.KrijuarMe"
-        );
-    }
-
-    public static function setCraftsmanStatus(int $craftsmanId, string $status): void
-    {
-        if (!in_array($status, ['aprovuar', 'refuzuar', 'pritje'], true)) {
-            throw new AppException(t('Statusi i aprovimit nuk është i vlefshëm.'));
-        }
-        $owner = Database::one('SELECT ID_Perdoruesi FROM Mjeshtrit WHERE ID_Mjeshtri = ?', [$craftsmanId]);
-        if (!$owner) {
-            throw new AppException(t('Mjeshtri nuk u gjet.'));
-        }
-        Database::execute(
-            'UPDATE Mjeshtrit SET StatusiAprovimit = ?, Verifikuar = ? WHERE ID_Mjeshtri = ?',
-            [$status, $status === 'aprovuar' ? 1 : 0, $craftsmanId]
-        );
-        $message = match ($status) {
-            'aprovuar' => ['Profili u aprovua', 'Profili juaj profesional u aprovua dhe është i dukshëm për klientët.'],
-            'refuzuar' => ['Profili nuk u aprovua', 'Na vjen keq, profili juaj nuk u aprovua. Kontaktoni ekipin e HOMEFIX.'],
-            default    => ['Statusi u rivendos', 'Profili juaj është rikthyer në pritje të aprovimit.'],
-        };
-        Social::notify((int) $owner['ID_Perdoruesi'], 'sistem', $message[0], $message[1], 'mjeshter/profili.php');
     }
 
     /** Përdoruesit me filtra roli dhe kërkim. */
@@ -210,40 +200,6 @@ final class Admin
         );
     }
 
-    /** Krijon ose përditëson një shërbim nga paneli i administratorit. */
-    public static function saveService(array $d, ?int $id): void
-    {
-        if ($id) {
-            Database::execute(
-                'UPDATE Sherbimet SET ID_Mjeshtri = ?, ID_Kategoria = ?, Titulli = ?, Pershkrimi = ?, Cmimi = ?, KohezgjatjaOre = ?, Aktiv = ? WHERE ID_Sherbimi = ?',
-                [$d['mjeshtri'], $d['kategoria'], $d['titulli'], $d['pershkrimi'] ?: null, $d['cmimi'], $d['kohezgjatja'], $d['aktiv'], $id]
-            );
-            return;
-        }
-        Database::insert(
-            'INSERT INTO Sherbimet (ID_Mjeshtri, ID_Kategoria, Titulli, Pershkrimi, Cmimi, KohezgjatjaOre, Aktiv) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            [$d['mjeshtri'], $d['kategoria'], $d['titulli'], $d['pershkrimi'] ?: null, $d['cmimi'], $d['kohezgjatja'], $d['aktiv']]
-        );
-    }
-
-    public static function craftsmenList(): array
-    {
-        return Database::query(
-            "SELECT m.ID_Mjeshtri, CONCAT(u.Emri, ' ', u.Mbiemri) AS Emri, m.Profesioni
-             FROM Mjeshtrit m JOIN Perdoruesit u ON u.ID_Perdoruesi = m.ID_Perdoruesi ORDER BY u.Emri, u.Mbiemri"
-        );
-    }
-
-    public static function deleteBooking(int $id): void
-    {
-        Database::execute('DELETE FROM Rezervimet WHERE ID_Rezervimi = ?', [$id]);
-    }
-
-    public static function deleteContact(int $id): void
-    {
-        Database::execute('DELETE FROM Kontaktet WHERE ID_Kontakti = ?', [$id]);
-    }
-
     /** Përditëson të dhënat bazë të një përdoruesi. */
     public static function updateUser(int $id, array $d): void
     {
@@ -256,11 +212,13 @@ final class Admin
         );
     }
 
+    /** A përdoret email-i nga një llogari tjetër? */
     private static function emailTaken(string $email, int $exceptId): bool
     {
         return (int) Database::value('SELECT COUNT(*) FROM Perdoruesit WHERE Email = ? AND ID_Perdoruesi <> ?', [mb_strtolower($email), $exceptId]) > 0;
     }
 
+    /** Kalon llogarinë aktiv ↔ pezulluar dhe kthen statusin e ri (jo për vetë administratorin). */
     public static function toggleUserStatus(int $id, int $adminId): string
     {
         if ($id === $adminId) {
@@ -273,6 +231,7 @@ final class Admin
         return (string) Database::value('SELECT Statusi FROM Perdoruesit WHERE ID_Perdoruesi = ?', [$id]);
     }
 
+    /** Fshin llogarinë dhe të dhënat e lidhura (ON DELETE CASCADE). Administratorët nuk fshihen. */
     public static function deleteUser(int $id, int $adminId): void
     {
         if ($id === $adminId) {
@@ -287,6 +246,7 @@ final class Admin
 
     /* ---------------- Kategoritë ---------------- */
 
+    /** Të gjitha kategoritë me numrin e mjeshtrave dhe të shërbimeve. */
     public static function categories(): array
     {
         return Database::query(
@@ -296,6 +256,7 @@ final class Admin
         );
     }
 
+    /** Krijon ($id = null) ose përditëson një kategori; slug-u gjenerohet nga emri. */
     public static function saveCategory(array $d, ?int $id): void
     {
         $slug = self::slugify($d['emri']);
@@ -318,8 +279,17 @@ final class Admin
         Database::execute('DELETE FROM Kategorite WHERE ID_Kategoria = ?', [$id]);
     }
 
+    /** Gjeneron slug nga emri (pa diakritikë). */
+    public static function slugify(string $text): string
+    {
+        $text = strtr(mb_strtolower($text, 'UTF-8'), ['ë' => 'e', 'ç' => 'c']);
+        $text = preg_replace('/[^a-z0-9]+/', '-', $text) ?? '';
+        return trim($text, '-') ?: 'kategori';
+    }
+
     /* ---------------- Shërbimet ---------------- */
 
+    /** Shërbimet e të gjithë mjeshtrave, nga më të rejat. */
     public static function services(): array
     {
         return Database::query(
@@ -330,11 +300,29 @@ final class Admin
         );
     }
 
+    /** Krijon ose përditëson një shërbim nga paneli i administratorit. */
+    public static function saveService(array $d, ?int $id): void
+    {
+        if ($id) {
+            Database::execute(
+                'UPDATE Sherbimet SET ID_Mjeshtri = ?, ID_Kategoria = ?, Titulli = ?, Pershkrimi = ?, Cmimi = ?, KohezgjatjaOre = ?, Aktiv = ? WHERE ID_Sherbimi = ?',
+                [$d['mjeshtri'], $d['kategoria'], $d['titulli'], $d['pershkrimi'] ?: null, $d['cmimi'], $d['kohezgjatja'], $d['aktiv'], $id]
+            );
+            return;
+        }
+        Database::insert(
+            'INSERT INTO Sherbimet (ID_Mjeshtri, ID_Kategoria, Titulli, Pershkrimi, Cmimi, KohezgjatjaOre, Aktiv) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [$d['mjeshtri'], $d['kategoria'], $d['titulli'], $d['pershkrimi'] ?: null, $d['cmimi'], $d['kohezgjatja'], $d['aktiv']]
+        );
+    }
+
+    /** Aktivizon ose çaktivizon një shërbim. */
     public static function toggleService(int $id): void
     {
         Database::execute('UPDATE Sherbimet SET Aktiv = 1 - Aktiv WHERE ID_Sherbimi = ?', [$id]);
     }
 
+    /** Fshin shërbimin; nëse ka rezervime, vetëm e çaktivizon. Kthen përshkrimin e veprimit. */
     public static function deleteService(int $id): string
     {
         $hasBookings = (int) Database::value('SELECT COUNT(*) FROM Rezervimet WHERE ID_Sherbimi = ?', [$id]) > 0;
@@ -346,8 +334,15 @@ final class Admin
         return 'fshirë';
     }
 
-    /* ---------------- Vlerësimet ---------------- */
+    /* ---------------- Rezervimet dhe vlerësimet ---------------- */
 
+    /** Fshin rezervimin (triggeri e regjistron fshirjen në historik). */
+    public static function deleteBooking(int $id): void
+    {
+        Database::execute('DELETE FROM Rezervimet WHERE ID_Rezervimi = ?', [$id]);
+    }
+
+    /** Të gjitha vlerësimet me klientin, mjeshtrin dhe kodin e rezervimit. */
     public static function reviews(): array
     {
         return Database::query(
@@ -361,6 +356,7 @@ final class Admin
         );
     }
 
+    /** Fshin vlerësimin; mesatarja e mjeshtrit rillogaritet nga triggeri. */
     public static function deleteReview(int $id): void
     {
         Database::execute('DELETE FROM Vleresimet WHERE ID_Vleresimi = ?', [$id]);
@@ -396,6 +392,7 @@ final class Admin
         return ['rows' => $rows, 'total' => $total, 'pages' => $pages, 'page' => $page];
     }
 
+    /** Tabelat që kanë të paktën një ndryshim në historik (për filtrin). */
     public static function historyTables(): array
     {
         return array_column(Database::query('SELECT DISTINCT Tabela FROM HistorikuNdryshimeve ORDER BY Tabela'), 'Tabela');
@@ -460,11 +457,21 @@ final class Admin
         return $relative;
     }
 
-    /** Creates a simple printable PDF bookings report without external libraries. */
+    /**
+     * Eksporton rezervimet si PDF në storage/reports.
+     * PDF-ja ndërtohet me dorë (objektet, xref, trailer), pa biblioteka të jashtme.
+     */
     public static function exportBookingsPdf(): string
     {
+        // 1) Rreshtat e raportit si tekst i thjeshtë
         $rows = Bookings::all([]);
-        $lines = [t('HOMEFIX - RAPORTI I REZERVIMEVE'), t('Gjeneruar:') . ' ' . date('d.m.Y H:i'), t('Rezervime gjithsej:') . ' ' . count($rows), str_repeat('-', 78), ''];
+        $lines = [
+            t('HOMEFIX - RAPORTI I REZERVIMEVE'),
+            t('Gjeneruar:') . ' ' . date('d.m.Y H:i'),
+            t('Rezervime gjithsej:') . ' ' . count($rows),
+            str_repeat('-', 78),
+            ''
+        ];
         foreach ($rows as $r) {
             $lines[] = t('Kodi:') . ' ' . ($r['Kodi'] ?? '');
             $lines[] = t('Klienti:') . ' ' . ($r['KlientEmri'] ?? '') . ' ' . ($r['KlientMbiemri'] ?? '');
@@ -476,21 +483,38 @@ final class Admin
             $lines[] = str_repeat('-', 78);
             $lines[] = '';
         }
+
+        // 2) Ndarja në faqe me nga 42 rreshta
         $pages = array_chunk($lines, 42);
-        if ($pages === []) $pages = [[t('HOMEFIX - RAPORTI I REZERVIMEVE'), t('Nuk ka rezervime.')]];
-        $objects = [1 => '<< /Type /Catalog /Pages 2 0 R >>', 3 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', 4 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+        if ($pages === [])
+            $pages = [[t('HOMEFIX - RAPORTI I REZERVIMEVE'), t('Nuk ka rezervime.')]];
+
+        // 3) Objektet PDF: 1 = katalogu, 2 = lista e faqeve, 3 dhe 4 = fontet,
+        //    pastaj nga dy për çdo faqe (faqja dhe përmbajtja e saj)
+        $objects = [
+            1 => '<< /Type /Catalog /Pages 2 0 R >>',
+            3 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+            4 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'
+        ];
         $kids = [];
         foreach ($pages as $i => $pageLines) {
-            $pageId = 5 + $i * 2; $streamId = $pageId + 1; $kids[] = $pageId . ' 0 R';
+            $pageId = 5 + $i * 2;
+            $streamId = $pageId + 1;
+            $kids[] = $pageId . ' 0 R';
             $stream = "BT\n/F1 10 Tf\n50 790 Td\n18 TL\n";
             foreach ($pageLines as $line) {
                 $isTitle = str_starts_with((string) $line, 'HOMEFIX -');
                 $isCode = str_starts_with((string) $line, t('Kodi:'));
+                // Fontet bazë të PDF-së përdorin Windows-1252; \ ( ) duhen shënuar me \
                 $line = iconv('UTF-8', 'Windows-1252//TRANSLIT//IGNORE', (string) $line) ?: '';
                 $line = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $line);
-                if ($isTitle) $stream .= "/F2 18 Tf\n";
-                elseif ($isCode) $stream .= "/F2 14 Tf\n";
-                else $stream .= "/F1 10 Tf\n";
+                // Titulli dhe kodi i rezervimit me shkronja të trasha
+                if ($isTitle)
+                    $stream .= "/F2 18 Tf\n";
+                elseif ($isCode)
+                    $stream .= "/F2 14 Tf\n";
+                else
+                    $stream .= "/F1 10 Tf\n";
                 $stream .= '(' . $line . ") Tj\nT*\n";
             }
             $stream .= 'ET';
@@ -498,44 +522,92 @@ final class Admin
             $objects[$streamId] = '<< /Length ' . strlen($stream) . ">>\nstream\n" . $stream . "\nendstream";
         }
         $objects[2] = '<< /Type /Pages /Kids [' . implode(' ', $kids) . '] /Count ' . count($kids) . ' >>';
-        ksort($objects); $pdf = "%PDF-1.4\n%HOMEFIX\n"; $offsets = [0];
-        foreach ($objects as $id => $obj) { $offsets[$id] = strlen($pdf); $pdf .= $id . " 0 obj\n" . $obj . "\nendobj\n"; }
-        $xref = strlen($pdf); $max = max(array_keys($objects)); $pdf .= "xref\n0 " . ($max + 1) . "\n0000000000 65535 f \n";
-        for ($i = 1; $i <= $max; $i++) $pdf .= sprintf("%010d 00000 n \n", $offsets[$i] ?? 0);
+        ksort($objects);
+
+        // 4) Shkrimi i objekteve; pozicioni (offset) i secilit duhet për tabelën xref
+        $pdf = "%PDF-1.4\n%HOMEFIX\n";
+        $offsets = [0];
+        foreach ($objects as $id => $obj) {
+            $offsets[$id] = strlen($pdf);
+            $pdf .= $id . " 0 obj\n" . $obj . "\nendobj\n";
+        }
+
+        // 5) Tabela xref dhe fundi i skedarit
+        $xref = strlen($pdf);
+        $max = max(array_keys($objects));
+        $pdf .= "xref\n0 " . ($max + 1) . "\n0000000000 65535 f \n";
+        for ($i = 1; $i <= $max; $i++)
+            $pdf .= sprintf("%010d 00000 n \n", $offsets[$i] ?? 0);
         $pdf .= 'trailer << /Size ' . ($max + 1) . " /Root 1 0 R >>\nstartxref\n" . $xref . "\n%%EOF";
-        $relative = 'storage/reports/rezervimet-' . date('Ymd-His') . '.pdf'; $full = ROOT_PATH . '/' . $relative;
-        if (!is_dir(dirname($full))) mkdir(dirname($full), 0775, true);
-        if (file_put_contents($full, $pdf) === false) throw new AppException(t('Raporti PDF nuk mund të krijohet.'));
+
+        // 6) Ruajtja në storage/reports
+        $relative = 'storage/reports/rezervimet-' . date('Ymd-His') . '.pdf';
+        $full = ROOT_PATH . '/' . $relative;
+        if (!is_dir(dirname($full)))
+            mkdir(dirname($full), 0775, true);
+        if (file_put_contents($full, $pdf) === false)
+            throw new AppException(t('Raporti PDF nuk mund të krijohet.'));
         Logger::info('Raporti PDF u eksportua', ['skedari' => $relative, 'rreshta' => count($rows)]);
         return $relative;
     }
 
     /* ---------------- Kontaktet ---------------- */
 
+    /** Mesazhet nga formulari publik i kontaktit, të palexuarat të parat. */
     public static function contacts(): array
     {
         return Database::query('SELECT * FROM Kontaktet ORDER BY Statusi ASC, KrijuarMe DESC LIMIT 200');
     }
 
+    /** Shënon mesazhin e kontaktit si të lexuar. */
     public static function markContactRead(int $id): void
     {
         Database::execute("UPDATE Kontaktet SET Statusi = 'E lexuar' WHERE ID_Kontakti = ?", [$id]);
     }
 
-    /** Aktiviteti i fundit (historiku + rezervimet) për dashboard-in. */
-    public static function recentActivity(int $limit = 8): array
+    /** Fshin mesazhin e kontaktit. */
+    public static function deleteContact(int $id): void
     {
-        return Database::query(
-            'SELECT Tabela, Veprimi, ID_Regjistrimit, Perdoruesi, KohaRegjistrimit FROM HistorikuNdryshimeve
-             ORDER BY KohaRegjistrimit DESC, ID_Historiku DESC LIMIT ' . (int) $limit
-        );
+        Database::execute('DELETE FROM Kontaktet WHERE ID_Kontakti = ?', [$id]);
     }
 
-    /** Gjeneron slug nga emri (pa diakritikë). */
-    public static function slugify(string $text): string
+    /* ---------------- Sistemi ---------------- */
+
+    /** Informacione teknike për faqen e cilësimeve (PHP, MySQL, ekstensione, leje dosjesh). */
+    public static function systemInfo(): array
     {
-        $text = strtr(mb_strtolower($text, 'UTF-8'), ['ë' => 'e', 'ç' => 'c']);
-        $text = preg_replace('/[^a-z0-9]+/', '-', $text) ?? '';
-        return trim($text, '-') ?: 'kategori';
+        $extensions = [];
+        foreach (['pdo_mysql', 'openssl', 'fileinfo', 'mbstring', 'gd', 'json', 'session', 'filter'] as $ext) {
+            $extensions[$ext] = extension_loaded($ext);
+        }
+        $dirs = [];
+        foreach (['uploads' => 'uploads', 'storage' => 'storage', 'logs' => 'logs'] as $label => $key) {
+            $path = (string) config('paths.' . $key);
+            $dirs[$label] = is_dir($path) && is_writable($path);
+        }
+        $logFile = (string) config('paths.logs') . '/app.log';
+        return [
+            'php'        => PHP_VERSION,
+            'mysql'      => (string) Database::value('SELECT VERSION()'),
+            'timezone'   => date_default_timezone_get(),
+            'env'        => (string) config('app.env'),
+            'debug'      => (bool) config('app.debug'),
+            'timeout'    => (int) config('app.session_timeout'),
+            'https'      => Security::isHttps(),
+            'extensions' => $extensions,
+            'dirs'       => $dirs,
+            'log_size'   => is_file($logFile) ? (int) filesize($logFile) : 0,
+            'tokens'     => (int) Database::value('SELECT COUNT(*) FROM RememberTokens WHERE SkadonMe > NOW()'),
+            'expired'    => (int) Database::value('SELECT COUNT(*) FROM RememberTokens WHERE SkadonMe <= NOW()'),
+        ];
+    }
+
+    /** Mirëmbajtja: fshin token-at e skaduar dhe njoftimet e vjetra të lexuara. */
+    public static function cleanup(): array
+    {
+        return [
+            'tokena'    => Database::execute('DELETE FROM RememberTokens WHERE SkadonMe < NOW()'),
+            'njoftime'  => Database::execute('DELETE FROM Njoftimet WHERE Lexuar = 1 AND KrijuarMe < DATE_SUB(NOW(), INTERVAL 30 DAY)'),
+        ];
     }
 }

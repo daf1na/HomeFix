@@ -16,12 +16,14 @@ USE homefix_db;
 -- 1. TABELAT (15 tabela relacionale)
 -- ------------------------------------------------------------
 
+-- Rolet: 1 = klient, 2 = mjeshtër, 3 = administrator
 CREATE TABLE Rolet (
   ID_Roli       TINYINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   Kodi          VARCHAR(20)  NOT NULL UNIQUE,
   Emri          VARCHAR(50)  NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Llogaritë e të gjithë përdoruesve
 CREATE TABLE Perdoruesit (
   ID_Perdoruesi  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ID_Roli        TINYINT UNSIGNED NOT NULL,
@@ -43,6 +45,7 @@ CREATE TABLE Perdoruesit (
   INDEX idx_perdoruesi_statusi (Statusi)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Kategoritë e shërbimeve (Slug përdoret në URL)
 CREATE TABLE Kategorite (
   ID_Kategoria  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   Emri          VARCHAR(80)  NOT NULL UNIQUE,
@@ -54,6 +57,7 @@ CREATE TABLE Kategorite (
   KrijuarMe     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Profili profesional: një për çdo përdorues mjeshtër; mesatarja llogaritet nga triggerët
 CREATE TABLE Mjeshtrit (
   ID_Mjeshtri        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ID_Perdoruesi      INT UNSIGNED NOT NULL UNIQUE,
@@ -79,6 +83,7 @@ CREATE TABLE Mjeshtrit (
   INDEX idx_mjeshtri_statusi (StatusiAprovimit, Verifikuar)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Shërbimet dhe çmimet e çdo mjeshtri
 CREATE TABLE Sherbimet (
   ID_Sherbimi      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ID_Mjeshtri      INT UNSIGNED NOT NULL,
@@ -98,6 +103,7 @@ CREATE TABLE Sherbimet (
   INDEX idx_sherbimi_kategoria (ID_Kategoria)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Orari javor i punës: një rresht për ditë
 CREATE TABLE Disponueshmeria (
   ID_Disponueshmeria  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ID_Mjeshtri         INT UNSIGNED NOT NULL,
@@ -112,6 +118,7 @@ CREATE TABLE Disponueshmeria (
     ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Rezervimet; Cmimi është çmimi i shërbimit në çastin e rezervimit
 CREATE TABLE Rezervimet (
   ID_Rezervimi       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   Kodi               VARCHAR(20)  NOT NULL UNIQUE,
@@ -141,6 +148,7 @@ CREATE TABLE Rezervimet (
   INDEX idx_rezervimi_statusi (Statusi)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Vlerësimet: më së shumti një për çdo rezervim
 CREATE TABLE Vleresimet (
   ID_Vleresimi   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ID_Rezervimi   INT UNSIGNED NOT NULL UNIQUE,
@@ -159,6 +167,7 @@ CREATE TABLE Vleresimet (
   INDEX idx_vleresimi_mjeshtri (ID_Mjeshtri, Yjet)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Mesazhet mes përdoruesve
 CREATE TABLE Mesazhet (
   ID_Mesazhi     BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ID_Derguesi    INT UNSIGNED NOT NULL,
@@ -177,6 +186,7 @@ CREATE TABLE Mesazhet (
   INDEX idx_mesazhi_biseda (ID_Derguesi, ID_Marresi, KrijuarMe)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Mjeshtrat e preferuar të klientëve
 CREATE TABLE TePreferuarit (
   ID_Preferenca  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ID_Klienti     INT UNSIGNED NOT NULL,
@@ -189,6 +199,7 @@ CREATE TABLE TePreferuarit (
     ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Fotot e portofolit të mjeshtrave
 CREATE TABLE Galeria (
   ID_Galeria   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ID_Mjeshtri  INT UNSIGNED NOT NULL,
@@ -201,6 +212,7 @@ CREATE TABLE Galeria (
   INDEX idx_galeria_mjeshtri (ID_Mjeshtri)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Auditimi: mbushet vetëm nga triggerët (seksioni 3)
 CREATE TABLE HistorikuNdryshimeve (
   ID_Historiku      BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   Tabela            VARCHAR(64)  NOT NULL,
@@ -214,6 +226,7 @@ CREATE TABLE HistorikuNdryshimeve (
   INDEX idx_historiku_koha (KohaRegjistrimit)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Mesazhet nga formulari publik i kontaktit
 CREATE TABLE Kontaktet (
   ID_Kontakti   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   Emri          VARCHAR(120) NOT NULL,
@@ -226,6 +239,7 @@ CREATE TABLE Kontaktet (
   INDEX idx_kontaktet_statusi (Statusi)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Njoftimet e përdoruesve (zilja në header)
 CREATE TABLE Njoftimet (
   ID_Njoftimi     BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ID_Perdoruesi   INT UNSIGNED NOT NULL,
@@ -240,6 +254,7 @@ CREATE TABLE Njoftimet (
   INDEX idx_njoftimi_perdoruesi (ID_Perdoruesi, Lexuar)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Token-at "Më mbaj të kyçur" (vetëm hash-i i validatorit)
 CREATE TABLE RememberTokens (
   ID_Token       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   ID_Perdoruesi  INT UNSIGNED NOT NULL,

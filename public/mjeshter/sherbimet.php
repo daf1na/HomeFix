@@ -1,10 +1,14 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Shërbimet e mjeshtrit: shtimi, ndryshimi (?edit=ID) dhe fshirja.
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_CRAFTSMAN);
 $userId = (int) Auth::id();
+// Faqja punon mbi profilin profesional të mjeshtrit të kyçur
 $profile = Craftsmen::profileByUserId($userId);
 if ($profile === null) {
     abortWith(404, t('Profili juaj profesional nuk u gjet.'));
@@ -15,6 +19,7 @@ $pageTitle = t('Shërbimet e mia');
 $layout = 'panel';
 $editId = (int) (filter_input(INPUT_GET, 'edit', FILTER_VALIDATE_INT) ?: 0);
 
+// Veprimet POST: save, delete
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = (string) ($_POST['action'] ?? '');
     try {
@@ -49,6 +54,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     redirect('mjeshter/sherbimet.php');
 }
 
+// Lista (edhe joaktivet) dhe shërbimi në ndryshim
 $services = Craftsmen::services($cid, false);
 $editing = null;
 foreach ($services as $s) {
@@ -68,6 +74,7 @@ include ROOT_PATH . '/includes/header.php';
 </div>
 
 <div class="row g-4">
+    <!-- Forma e shërbimit -->
     <div class="col-xl-5">
         <div class="hf-card hf-card-pad hf-side-box" id="forma">
             <h2 class="h5 mb-3"><?= $editing ? '<i class="bi bi-pencil-square text-teal"></i> ' . e(t('Ndrysho shërbimin')) : '<i class="bi bi-plus-circle text-teal"></i> ' . e(t('Shërbim i ri')) ?></h2>
@@ -101,6 +108,7 @@ include ROOT_PATH . '/includes/header.php';
         </div>
     </div>
 
+    <!-- Lista e shërbimeve -->
     <div class="col-xl-7">
         <div class="hf-card overflow-hidden">
             <?php if ($services === []): ?>

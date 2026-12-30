@@ -1,10 +1,14 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Profili profesional i mjeshtrit: të dhënat, fotoja, kopertina dhe portofoli.
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_CRAFTSMAN);
 $userId = (int) Auth::id();
+// Faqja punon mbi profilin profesional të mjeshtrit të kyçur
 $profile = Craftsmen::profileByUserId($userId);
 if ($profile === null) {
     abortWith(404, t('Profili juaj profesional nuk u gjet.'));
@@ -15,6 +19,7 @@ $categories = Craftsmen::categories(false);
 $pageTitle = t('Profili profesional');
 $layout = 'panel';
 
+// Veprimet POST: profile, foto, cover, galeria, galeria_fshi
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = (string) ($_POST['action'] ?? '');
     try {
@@ -39,6 +44,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $d['pervoja'] = (int) $d['pervoja'];
             $d['kategoria'] = (int) $d['kategoria'];
             Craftsmen::saveProfile($userId, $cid, $d);
+            // Emri në sesion përditësohet që header-i ta shfaqë menjëherë
             $_SESSION['user']['emri'] = $d['emri'];
             $_SESSION['user']['mbiemri'] = $d['mbiemri'];
             flash('success', 'Profili profesional u përditësua.');
@@ -48,6 +54,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($path === null) {
                 throw new AppException(t('Zgjidhni një skedar imazhi për ta ngarkuar.'));
             }
+            // Fotoja e vjetër fshihet vetëm pasi të ruhet e reja
             $old = Craftsmen::setImage($cid, $isCover ? 'Cover' : 'Foto', $path);
             Upload::deleteUpload($old);
             if (!$isCover) {
@@ -67,6 +74,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             try {
                 Craftsmen::addGallery($cid, $titulli, mb_substr($pershkrimi, 0, 255), $path);
             } catch (AppException $inner) {
+                // Ruajtja në DB dështoi: fshihet skedari i ngarkuar
                 Upload::deleteUpload($path);
                 throw $inner;
             }
@@ -88,6 +96,7 @@ $gallery = Craftsmen::gallery($cid);
 include ROOT_PATH . '/includes/header.php';
 ?>
 
+<!-- Kopertina -->
 <div class="hf-profile-cover rounded-4 mb-4" style="height:200px">
     <img src="<?= e(imageSrc($profile['Cover'], HF_FALLBACK_SERVICE)) ?>" alt="<?= e(t('Kopertina e profilit tuaj')) ?>">
     <div class="position-absolute bottom-0 end-0 m-3" style="z-index:3">
@@ -101,6 +110,7 @@ include ROOT_PATH . '/includes/header.php';
 </div>
 
 <div class="row g-4">
+    <!-- Fotoja dhe përmbledhja e profilit -->
     <div class="col-xl-4">
         <div class="hf-card hf-card-pad text-center mb-4">
             <img id="profilePreview" class="hf-upload-preview mx-auto" style="max-width:220px" src="<?= e(imageSrc($profile['Foto'], HF_FALLBACK_CRAFTSMAN)) ?>" alt="<?= e(t('Foto e profilit tuaj')) ?>">
@@ -121,6 +131,7 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 
     <div class="col-xl-8">
+        <!-- Të dhënat profesionale -->
         <div class="hf-card hf-card-pad mb-4">
             <h2 class="h5 mb-3"><i class="bi bi-person-badge text-teal"></i> <?= e(t('Të dhënat profesionale')) ?></h2>
             <form method="post" action="<?= e(url('mjeshter/profili.php')) ?>" class="row g-3" novalidate>
@@ -145,6 +156,7 @@ include ROOT_PATH . '/includes/header.php';
             </form>
         </div>
 
+        <!-- Portofoli -->
         <div class="hf-card hf-card-pad" id="galeria">
             <h2 class="h5 mb-3"><i class="bi bi-images text-teal"></i> <?= e(t('Galeria e punëve')) ?></h2>
             <form method="post" enctype="multipart/form-data" action="<?= e(url('mjeshter/profili.php')) ?>" class="row g-2 align-items-end mb-4">

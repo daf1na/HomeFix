@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Historiku i ndryshimeve (admin).
+ * Shfaq rreshtat që triggerët e DB-së shkruajnë te HistorikuNdryshimeve, me filtra dhe 15 për faqe.
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_ADMIN);
@@ -24,6 +28,7 @@ function historyPairs(?string $json): string
     return $html . '</dl>';
 }
 
+// Filtrat: tabela dhe veprimi (vlerat e panjohura injorohen)
 $tabela = (string) (filter_input(INPUT_GET, 'tabela', FILTER_UNSAFE_RAW) ?? '');
 $veprimi = (string) (filter_input(INPUT_GET, 'veprimi', FILTER_UNSAFE_RAW) ?? '');
 if (!in_array($veprimi, ['INSERT', 'UPDATE', 'DELETE'], true)) {
@@ -33,6 +38,7 @@ $tables = Admin::historyTables();
 if ($tabela !== '' && !in_array($tabela, $tables, true)) {
     $tabela = '';
 }
+// Faqja aktuale dhe rreshtat e saj; $query mban filtrat te lidhjet e paginimit
 $page = max(1, (int) (filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT) ?: 1));
 $history = Admin::history($tabela, $veprimi, $page, 15);
 $query = array_filter(['tabela' => $tabela, 'veprimi' => $veprimi], static fn($v): bool => $v !== '');
@@ -48,6 +54,7 @@ include ROOT_PATH . '/includes/header.php';
     <span class="hf-tag"><i class="bi bi-database"></i> <?= e(t('Totali: {n}', ['n' => (int) $history['total']])) ?></span>
 </div>
 
+<!-- Filtrat -->
 <form class="row g-2 mb-4" method="get" action="<?= e(url('admin/historiku.php')) ?>">
     <div class="col-md-4">
         <select class="form-select" name="tabela">
@@ -65,6 +72,7 @@ include ROOT_PATH . '/includes/header.php';
     <div class="col-md-2"><a class="btn btn-hf-outline w-100" href="<?= e(url('admin/historiku.php')) ?>"><?= e(t('Pastro')) ?></a></div>
 </form>
 
+<!-- Tabela e ndryshimeve -->
 <div class="hf-card overflow-hidden reveal">
     <div class="hf-table-wrap">
         <table class="table hf-table align-middle mb-0">

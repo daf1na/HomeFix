@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Përdoruesit (admin): krijimi, ndryshimi, pezullimi dhe fshirja e llogarive.
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_ADMIN);
@@ -9,6 +12,7 @@ $pageTitle = t('Përdoruesit');
 $layout = 'panel';
 $cities = allCities();
 
+// Skeda filtron sipas rolit; kërkimi ruhet edhe pas një veprimi
 $tab = (string) (filter_input(INPUT_GET, 'tab', FILTER_UNSAFE_RAW) ?? 'perdoruesit');
 if (!in_array($tab, ['perdoruesit', 'mjeshtra', 'klientet'], true)) {
     $tab = 'perdoruesit';
@@ -17,6 +21,7 @@ $roleFilter = ['mjeshtra' => 'mjeshter', 'klientet' => 'klient'][$tab] ?? '';
 $q = mb_substr(trim((string) (filter_input(INPUT_GET, 'q', FILTER_UNSAFE_RAW) ?? '')), 0, 100);
 $back = 'admin/perdoruesit.php?tab=' . $tab;
 
+// Veprimet POST: krijo, ruaj, statusi, fshi, aprovo
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = (string) ($_POST['action'] ?? '');
     $id = (int) ($_POST['id'] ?? 0);
@@ -68,6 +73,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     redirect($back . ($q !== '' ? '&q=' . rawurlencode($q) : ''));
 }
 
+// Lista dhe përdoruesi në ndryshim (?edit=ID)
 $editId = (int) (filter_input(INPUT_GET, 'edit', FILTER_VALIDATE_INT) ?: 0);
 $users = Admin::users($roleFilter, $q);
 $editing = null;
@@ -95,6 +101,7 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 </div>
 
+<!-- Skedat sipas rolit -->
 <ul class="nav hf-tabs mb-4">
     <?php foreach (['perdoruesit' => 'Të gjithë', 'mjeshtra' => 'Mjeshtrit', 'klientet' => 'Klientët'] as $key => $label): ?>
         <?php $tabHref = $key === 'mjeshtra' ? 'admin/mjeshtrit.php' : ($key === 'klientet' ? 'admin/klientet.php' : 'admin/perdoruesit.php?tab=' . $key); ?>
@@ -102,6 +109,7 @@ include ROOT_PATH . '/includes/header.php';
     <?php endforeach; ?>
 </ul>
 
+<!-- Forma: përdorues i ri (e mbyllur në fillim) -->
 <div class="collapse mb-4" id="newUserBox">
     <div class="hf-card hf-card-pad">
         <h3 class="h5 mb-3"><i class="bi bi-person-plus text-teal"></i> <?= e(t('Krijo përdorues të ri')) ?></h3>
@@ -120,6 +128,7 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 </div>
 
+<!-- Forma: ndryshimi i përdoruesit -->
 <?php if ($editing): ?>
     <div class="hf-card hf-card-pad mb-4" id="ndrysho">
         <h3 class="h5 mb-3"><i class="bi bi-pencil-square text-teal"></i> <?= e(t('Ndrysho përdoruesin #{id}', ['id' => (int) $editing['ID_Perdoruesi']])) ?></h3>
@@ -141,6 +150,7 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 <?php endif; ?>
 
+<!-- Tabela e përdoruesve -->
 <div class="hf-card overflow-hidden reveal">
     <div class="hf-table-wrap">
         <table class="table hf-table align-middle mb-0">

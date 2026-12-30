@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * API (AJAX) – të preferuarit (zemra) për klientët.
+ * HOMEFIX - API (AJAX): të preferuarit (zemra) për klientët.
  * POST action=favorite, mjeshtri_id=ID → shton/heq dhe kthen gjendjen e re.
  */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
@@ -10,6 +10,7 @@ require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 header('Content-Type: application/json; charset=utf-8');
 
 try {
+    // Vizitori dërgohet te kyçja; vetëm klientët kanë të preferuar
     if (!Auth::check()) {
         echo json_encode(['ok' => false, 'redirect' => 'kycu.php', 'message' => t('Kyçuni për të ruajtur mjeshtrat e preferuar.')], JSON_UNESCAPED_UNICODE);
         exit;
@@ -26,6 +27,7 @@ try {
         echo json_encode(['ok' => false, 'message' => t('Kërkesë e pavlefshme.')], JSON_UNESCAPED_UNICODE);
         exit;
     }
+    // Mjeshtri duhet të ekzistojë dhe të jetë i aprovuar
     if (Craftsmen::profile((int) $mjeshtriId, true) === null) {
         throw new AppException(t('Mjeshtri nuk u gjet.'));
     }

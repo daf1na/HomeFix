@@ -58,6 +58,8 @@ $env = static function (string $key, string $default = '') use ($fileEnv): strin
     return array_key_exists($key, $fileEnv) ? (string) $fileEnv[$key] : $default;
 };
 
+// Mjedisi: APP_ENV=auto zgjedh "local" për hostet lokale dhe "production" për domain-et publike.
+// Mjedisi përcakton edhe profilin e databazës (DB_LOCAL_* ose DB_SILLY_*).
 $configuredAppEnv = strtolower($env('APP_ENV', 'auto'));
 $requestHost = strtolower((string) (parse_url('http://' . (string) ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST) ?: ''));
 $isLocalHost = $requestHost === ''
@@ -82,6 +84,7 @@ return [
         'cookie_samesite' => $env('COOKIE_SAMESITE', 'Lax'),
         'slogan'          => 'Çdo riparim fillon me mjeshtrin e duhur.', // shfaqet me t()
     ],
+    // Profili i zgjedhur, pastaj emrat e vjetër DB_*, pastaj vlerat e XAMPP-it
     'db' => [
         'host'    => $env($databasePrefix . 'HOST', $env('DB_HOST', '127.0.0.1')),
         'port'    => (int) $env($databasePrefix . 'PORT', $env('DB_PORT', '3306')),
@@ -90,6 +93,7 @@ return [
         'pass'    => $env($databasePrefix . 'PASSWORD', $env('DB_PASSWORD', $env('DB_PASS', ''))),
         'charset' => 'utf8mb4',
     ],
+    // Kufijtë e ngarkimit të imazheve
     'upload' => [
         'max_bytes'  => 2 * 1024 * 1024,
         'extensions' => ['jpg', 'jpeg', 'png', 'webp'],

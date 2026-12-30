@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Mjeshtrat e preferuar të klientit.
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_CLIENT);
@@ -18,6 +21,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
     redirect('klient/te-preferuarit.php');
 }
 
+// Kartelat dhe zemrat e shënuara
 $favorites = Social::favorites($me);
 $favIds = Social::favoriteIds($me);
 

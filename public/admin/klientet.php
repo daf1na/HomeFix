@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Klientët (admin): kërkimi, aktiviteti, pezullimi dhe fshirja e llogarive.
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_ADMIN);
@@ -8,9 +11,11 @@ $adminId = (int) Auth::id();
 $pageTitle = t('Klientët');
 $layout = 'panel';
 
+// Kërkimi ruhet edhe pas kthimit nga një veprim
 $q = mb_substr(trim((string) (filter_input(INPUT_GET, 'q', FILTER_UNSAFE_RAW) ?? '')), 0, 100);
 $back = 'admin/klientet.php' . ($q !== '' ? '?q=' . rawurlencode($q) : '');
 
+// Veprimet POST: statusi (aktivizo/pezullo), fshi
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = (string) ($_POST['action'] ?? '');
     $id = (int) ($_POST['id'] ?? 0);
@@ -35,6 +40,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     redirect($back);
 }
 
+// Lista dhe përmbledhjet për kartelat
 $clients = Admin::clientsOverview($q);
 $totalActive = count(array_filter($clients, static fn(array $c): bool => $c['Statusi'] === 'aktiv'));
 $withBookings = count(array_filter($clients, static fn(array $c): bool => (int) $c['Rezervime'] > 0));
@@ -55,6 +61,7 @@ include ROOT_PATH . '/includes/header.php';
     </form>
 </div>
 
+<!-- Kartelat e statistikave -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-people', (string) count($clients), $q !== '' ? 'Klientë të gjetur' : 'Klientë gjithsej', '') ?></div>
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-person-check', (string) $totalActive, 'Llogari aktive', 'green') ?></div>
@@ -62,6 +69,7 @@ include ROOT_PATH . '/includes/header.php';
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-wallet2', money($totalSpent), 'Vlera e punëve të përfunduara', 'navy') ?></div>
 </div>
 
+<!-- Tabela e klientëve -->
 <div class="hf-card overflow-hidden reveal">
     <div class="hf-table-wrap">
         <table class="table hf-table align-middle mb-0">

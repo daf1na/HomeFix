@@ -1,12 +1,16 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Rreth nesh: misioni, statistikat, vlerat dhe angazhimet e platformës.
+ */
 require_once dirname(__DIR__) . '/config/bootstrap.php';
 
 $pageTitle = t('Rreth nesh');
 $stats = Craftsmen::platformStats();
 $role = Auth::role();
 
+// Vlerat: [ikona, titulli, përshkrimi]
 $values = [
     ['bi-eye', 'Transparencë', 'Çmimet dhe shërbimet shfaqen qartë para rezervimit, pa kosto të fshehura dhe pa befasi.'],
     ['bi-shield-check', 'Besueshmëri', 'Çdo profil mjeshtri shqyrtohet nga ekipi ynë përpara se të bëhet i dukshëm për klientët.'],
@@ -14,6 +18,7 @@ $values = [
     ['bi-chat-heart', 'Komunikim', 'Klienti dhe mjeshtri bisedojnë drejtpërdrejt në platformë, me njoftime për çdo ndryshim.'],
 ];
 
+// Angazhimet ndaj klientëve dhe mjeshtrave
 $commitments = [
     'Çdo mjeshtër i ri aprovohet nga administratori para se të shfaqet publikisht.',
     'Vlerësimet shkruhen vetëm nga klientët që kanë përfunduar një punë përmes platformës.',

@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Logjet e sistemit (admin): leximi i logs/app.log me filtër niveli dhe kërkim.
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_ADMIN);
@@ -22,6 +25,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
     redirect('admin/logjet.php');
 }
 
+// Filtrat dhe 250 rreshtat e fundit që përputhen
 $level = (string) (filter_input(INPUT_GET, 'niveli', FILTER_UNSAFE_RAW) ?? '');
 if (!in_array($level, ['error', 'warning', 'info'], true)) {
     $level = '';
@@ -45,6 +49,7 @@ include ROOT_PATH . '/includes/header.php';
     </form>
 </div>
 
+<!-- Kartelat e statistikave -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-file-earmark-text', (string) $log['total'], 'Rreshta të përputhur', '') ?></div>
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-hdd', decimal($log['size'] / 1024) . ' KB', 'Madhësia e skedarit', 'navy') ?></div>
@@ -52,6 +57,7 @@ include ROOT_PATH . '/includes/header.php';
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-folder2-open', is_writable(dirname($logFile)) ? t('Po') : t('Jo'), 'Dosja logs e shkrueshme', 'green') ?></div>
 </div>
 
+<!-- Filtrat -->
 <form class="row g-2 mb-3" method="get" action="<?= e(url('admin/logjet.php')) ?>">
     <div class="col-md-3">
         <select class="form-select" name="niveli">
@@ -65,6 +71,7 @@ include ROOT_PATH . '/includes/header.php';
     <div class="col-md-3"><button class="btn btn-hf-navy w-100"><i class="bi bi-funnel"></i> <?= e(t('Filtro')) ?></button></div>
 </form>
 
+<!-- Rreshtat e logut -->
 <div class="hf-log reveal">
     <?php if ($log['lines'] === []): ?>
         <div class="text-center py-4" style="color:#8fb0bc"><?= e(t('Nuk ka rreshta për filtrat e zgjedhur.')) ?></div>

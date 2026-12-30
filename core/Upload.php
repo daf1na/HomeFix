@@ -7,6 +7,8 @@ declare(strict_types=1);
  */
 final class Upload
 {
+    /* ---------------- Imazhet ---------------- */
+
     /** Ngarkon një imazh dhe kthen rrugën relative, ose null nëse nuk u dërgua skedar. */
     public static function image(string $field, string $folder, string $prefix): ?string
     {
@@ -17,6 +19,7 @@ final class Upload
         try {
             self::assertNoUploadError((int) $file['error']);
 
+            // Emri, madhësia dhe shtesa
             $originalName = (string) $file['name'];
             self::assertFilename($originalName);
 
@@ -30,6 +33,7 @@ final class Upload
                 throw new AppException(t('Shtesa e skedarit nuk lejohet. Përdorni JPG, PNG ose WEBP.'));
             }
 
+            // Përmbajtja reale: MIME nga finfo dhe dimensionet nga getimagesize
             if (!is_uploaded_file($file['tmp_name'])) {
                 throw new AppException(t('Skedari i ngarkuar nuk është valid.'));
             }
@@ -45,6 +49,7 @@ final class Upload
                 throw new AppException(t('Skedari nuk është një imazh i vlefshëm.'));
             }
 
+            // Ruajtja me emër të rastësishëm (emri origjinal nuk përdoret)
             $dir = (string) config('paths.uploads') . '/' . $folder;
             if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
                 throw new AppException(t('Dosja e ngarkimit nuk mund të krijohet.'));
@@ -61,6 +66,7 @@ final class Upload
         }
     }
 
+    /** Kthen kodin e gabimit të PHP-së (UPLOAD_ERR_*) në mesazh për përdoruesin. */
     private static function assertNoUploadError(int $code): void
     {
         $message = match ($code) {
@@ -82,6 +88,8 @@ final class Upload
             throw new AppException(t('Emri i skedarit përmban karaktere të palejuara.'));
         }
     }
+
+    /* ---------------- Skedarët e tekstit dhe shkarkimi ---------------- */
 
     /** Shkruan një skedar teksti me fopen('w') + fwrite (p.sh. konfirmimi i rezervimit). */
     public static function writeTextFile(string $relativePath, string $content): string
@@ -110,6 +118,7 @@ final class Upload
     public static function streamDownload(string $relativePath, string $downloadName): void
     {
         $full = ROOT_PATH . '/' . ltrim($relativePath, '/');
+        // Lejohen vetëm skedarët brenda storage/
         $base = realpath(ROOT_PATH . '/storage');
         $real = realpath($full);
         if ($real === false || $base === false || !str_starts_with($real, $base) || !is_file($real)) {
@@ -132,6 +141,8 @@ final class Upload
         Logger::info('Skedar u shkarkua', ['skedari' => basename($real)]);
         exit;
     }
+
+    /* ---------------- Fshirja ---------------- */
 
     /** Fshin një skedar ngarkimi vetëm nëse ndodhet brenda dosjes uploads/ (siguri). */
     public static function deleteUpload(?string $relativePath): void

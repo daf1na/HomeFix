@@ -8,6 +8,7 @@ final class Social
 {
     /* ---------------- Mesazhet ---------------- */
 
+    /** Ruan mesazhin, njofton marrësin dhe kthen ID-në e mesazhit të ri. */
     public static function sendMessage(int $from, int $to, string $text, ?int $rezervimiId = null): int
     {
         $text = trim($text);
@@ -77,6 +78,35 @@ final class Social
         return $roleA !== $roleB && in_array($roleA, $allowed, true) && in_array($roleB, $allowed, true);
     }
 
+    /** Përdoruesit me të cilët mund të fillohet një bisedë e re. */
+    public static function messageableUsers(int $me, string $role): array
+    {
+        if ($role === Auth::ROLE_ADMIN) {
+            return Database::query(
+                "SELECT u.ID_Perdoruesi, u.Emri, u.Mbiemri, r.Emri AS RoliEmri
+                 FROM Perdoruesit u JOIN Rolet r ON r.ID_Roli = u.ID_Roli
+                 WHERE u.ID_Perdoruesi <> ? AND u.Statusi = 'aktiv' ORDER BY r.ID_Roli, u.Emri",
+                [$me]
+            );
+        }
+        if ($role === Auth::ROLE_CLIENT) {
+            return Database::query(
+                "SELECT u.ID_Perdoruesi, u.Emri, u.Mbiemri, m.Profesioni AS RoliEmri
+                 FROM Perdoruesit u JOIN Mjeshtrit m ON m.ID_Perdoruesi = u.ID_Perdoruesi
+                 WHERE m.StatusiAprovimit = 'aprovuar' AND u.Statusi = 'aktiv' ORDER BY u.Emri"
+            );
+        }
+        return Database::query(
+            "SELECT DISTINCT u.ID_Perdoruesi, u.Emri, u.Mbiemri, 'Klient' AS RoliEmri
+             FROM Perdoruesit u
+             JOIN Rezervimet rz ON rz.ID_Klienti = u.ID_Perdoruesi
+             JOIN Mjeshtrit m ON m.ID_Mjeshtri = rz.ID_Mjeshtri
+             WHERE m.ID_Perdoruesi = ? ORDER BY u.Emri",
+            [$me]
+        );
+    }
+
+    /** Numri i mesazheve të palexuara (për badge-in e menusë). */
     public static function unreadMessages(int $me): int
     {
         return (int) Database::value('SELECT COUNT(*) FROM Mesazhet WHERE ID_Marresi = ? AND Lexuar = 0', [$me]);
@@ -92,22 +122,9 @@ final class Social
         );
     }
 
-    public static function userName(int $userId): string
-    {
-        $row = Database::one('SELECT Emri, Mbiemri FROM Perdoruesit WHERE ID_Perdoruesi = ?', [$userId]);
-        return $row ? $row['Emri'] . ' ' . $row['Mbiemri'] : 'Përdorues';
-    }
-
-    public static function user(int $userId): ?array
-    {
-        return Database::one(
-            'SELECT u.*, r.Kodi AS Roli FROM Perdoruesit u JOIN Rolet r ON r.ID_Roli = u.ID_Roli WHERE u.ID_Perdoruesi = ? LIMIT 1',
-            [$userId]
-        );
-    }
-
     /* ---------------- Njoftimet ---------------- */
 
+    /** Krijon një njoftim. $lloji: rezervim, mesazh, sistem ose vleresim; $lidhja është rrugë relative. */
     public static function notify(int $userId, string $lloji, string $titulli, ?string $permbajtja = null, ?string $lidhja = null): void
     {
         Database::insert(
@@ -116,6 +133,7 @@ final class Social
         );
     }
 
+    /** Njoftimet e fundit të përdoruesit. */
     public static function notifications(int $userId, int $limit = 10): array
     {
         return Database::query(
@@ -124,6 +142,7 @@ final class Social
         );
     }
 
+    /** Numri i njoftimeve të palexuara (zilja në header). */
     public static function unreadNotifications(int $userId): int
     {
         return (int) Database::value('SELECT COUNT(*) FROM Njoftimet WHERE ID_Perdoruesi = ? AND Lexuar = 0', [$userId]);
@@ -153,6 +172,7 @@ final class Social
         return true;
     }
 
+    /** Mjeshtrat e preferuar të klientit, me të dhënat e kartelës. */
     public static function favorites(int $klientId): array
     {
         return Database::query(
@@ -167,6 +187,7 @@ final class Social
         );
     }
 
+    /** Vetëm ID-të e mjeshtrave të preferuar (për të shënuar zemrat). */
     public static function favoriteIds(int $klientId): array
     {
         return array_map('intval', array_column(
@@ -177,6 +198,7 @@ final class Social
 
     /* ---------------- Kontaktet ---------------- */
 
+    /** Ruan një mesazh nga formulari publik i kontaktit. */
     public static function submitContact(array $d): void
     {
         Database::insert(
@@ -187,6 +209,23 @@ final class Social
 
     /* ---------------- Llogaria ---------------- */
 
+    /** Përdoruesi me kodin e rolit, ose null. */
+    public static function user(int $userId): ?array
+    {
+        return Database::one(
+            'SELECT u.*, r.Kodi AS Roli FROM Perdoruesit u JOIN Rolet r ON r.ID_Roli = u.ID_Roli WHERE u.ID_Perdoruesi = ? LIMIT 1',
+            [$userId]
+        );
+    }
+
+    /** Emri i plotë i përdoruesit. */
+    public static function userName(int $userId): string
+    {
+        $row = Database::one('SELECT Emri, Mbiemri FROM Perdoruesit WHERE ID_Perdoruesi = ?', [$userId]);
+        return $row ? $row['Emri'] . ' ' . $row['Mbiemri'] : 'Përdorues';
+    }
+
+    /** A është i regjistruar email-i? $exceptUserId përjashton një llogari nga kontrolli. */
     public static function emailExists(string $email, ?int $exceptUserId = null): bool
     {
         $sql = 'SELECT COUNT(*) FROM Perdoruesit WHERE Email = ?';
@@ -210,34 +249,7 @@ final class Social
         return $id;
     }
 
-    /** Përdoruesit me të cilët mund të fillohet një bisedë e re. */
-    public static function messageableUsers(int $me, string $role): array
-    {
-        if ($role === Auth::ROLE_ADMIN) {
-            return Database::query(
-                "SELECT u.ID_Perdoruesi, u.Emri, u.Mbiemri, r.Emri AS RoliEmri
-                 FROM Perdoruesit u JOIN Rolet r ON r.ID_Roli = u.ID_Roli
-                 WHERE u.ID_Perdoruesi <> ? AND u.Statusi = 'aktiv' ORDER BY r.ID_Roli, u.Emri",
-                [$me]
-            );
-        }
-        if ($role === Auth::ROLE_CLIENT) {
-            return Database::query(
-                "SELECT u.ID_Perdoruesi, u.Emri, u.Mbiemri, m.Profesioni AS RoliEmri
-                 FROM Perdoruesit u JOIN Mjeshtrit m ON m.ID_Perdoruesi = u.ID_Perdoruesi
-                 WHERE m.StatusiAprovimit = 'aprovuar' AND u.Statusi = 'aktiv' ORDER BY u.Emri"
-            );
-        }
-        return Database::query(
-            "SELECT DISTINCT u.ID_Perdoruesi, u.Emri, u.Mbiemri, 'Klient' AS RoliEmri
-             FROM Perdoruesit u
-             JOIN Rezervimet rz ON rz.ID_Klienti = u.ID_Perdoruesi
-             JOIN Mjeshtrit m ON m.ID_Mjeshtri = rz.ID_Mjeshtri
-             WHERE m.ID_Perdoruesi = ? ORDER BY u.Emri",
-            [$me]
-        );
-    }
-
+    /** Përditëson të dhënat bazë të llogarisë. */
     public static function updateAccount(int $userId, array $d): void
     {
         Database::execute(
@@ -246,6 +258,7 @@ final class Social
         );
     }
 
+    /** Vendos foton e re të profilit dhe kthen rrugën e së vjetrës (që thirrësi ta fshijë). */
     public static function setAvatar(int $userId, string $path): ?string
     {
         $old = Database::value('SELECT Avatari FROM Perdoruesit WHERE ID_Perdoruesi = ?', [$userId]);
@@ -253,7 +266,7 @@ final class Social
         return $old ? (string) $old : null;
     }
 
-    /** Ndryshon fjalëkalimin pas verifikimit të të vjetrit. */
+    /** Ndryshon fjalëkalimin pas verifikimit të të vjetrit dhe fshin token-at remember-me. */
     public static function changePassword(int $userId, string $current, string $new): void
     {
         $hash = (string) Database::value('SELECT Fjalekalimi FROM Perdoruesit WHERE ID_Perdoruesi = ?', [$userId]);

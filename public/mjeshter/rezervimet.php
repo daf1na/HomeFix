@@ -1,10 +1,14 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Rezervimet e mjeshtrit: ndryshimi i statusit, shënimet dhe konfirmimi .txt.
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_CRAFTSMAN);
 $userId = (int) Auth::id();
+// Faqja punon mbi profilin profesional të mjeshtrit të kyçur
 $profile = Craftsmen::profileByUserId($userId);
 if ($profile === null) {
     abortWith(404, t('Profili juaj profesional nuk u gjet.'));
@@ -24,6 +28,7 @@ if ($downloadId) {
     Upload::streamDownload($file, 'konfirmim-' . $row['Kodi'] . '.txt');
 }
 
+// Veprimet POST: status, shenim
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = (string) ($_POST['action'] ?? '');
     $id = (int) ($_POST['rezervimi'] ?? 0);
@@ -43,6 +48,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     redirect('mjeshter/rezervimet.php' . (isset($_GET['statusi']) ? '?statusi=' . rawurlencode((string) $_GET['statusi']) : ''));
 }
 
+// Filtri i statusit dhe numrat për secilin status
 $statusFilter = (string) (filter_input(INPUT_GET, 'statusi', FILTER_UNSAFE_RAW) ?? '');
 if (!in_array($statusFilter, Bookings::STATUSES, true)) {
     $statusFilter = '';
@@ -67,6 +73,7 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 </div>
 
+<!-- Filtrat sipas statusit -->
 <div class="d-flex flex-wrap gap-2 mb-4">
     <a class="btn btn-sm <?= $statusFilter === '' ? 'btn-hf-navy' : 'btn-hf-outline' ?>" href="<?= e(url('mjeshter/rezervimet.php')) ?>"><?= e(t('Të gjitha ({n})', ['n' => array_sum($allCounts)])) ?></a>
     <?php foreach (Bookings::STATUSES as $st): ?>
@@ -78,6 +85,7 @@ include ROOT_PATH . '/includes/header.php';
     <?= emptyState('bi-calendar-x', 'Asnjë rezervim', 'Nuk ka rezervime me këtë filtër.') ?>
 <?php endif; ?>
 
+<!-- Kartelat e rezervimeve -->
 <div class="row g-4">
     <?php foreach ($bookings as $b): ?>
         <div class="col-xl-6">

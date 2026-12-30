@@ -15,21 +15,25 @@ final class Language
     private const COOKIE = 'hf_lang';
     private const SESSION_KEY = 'hf_language';
 
-    /** @var array<string, string>|null */
+    /** @var array<string, string>|null Të gjitha përkthimet (ndërfaqja + të dhënat e DB-së). */
     private static ?array $dictionary = null;
 
     /** @var array<string, string>|null Vetëm të dhënat e DB-së (burimi i shablloneve për translateData). */
     private static ?array $content = null;
 
-    /** @var list<array{0: string, 1: list<string>, 2: string}>|null */
+    /** @var list<array{0: string, 1: list<string>, 2: string}>|null Shabllonet: [regex, emrat e vendeve, teksti anglisht]. */
     private static ?array $templates = null;
 
+    /* ---------------- Gjuha aktive ---------------- */
+
+    /** Gjuha aktive: sesioni, pastaj cookie-ja, pastaj shqipja. */
     public static function current(): string
     {
         $lang = $_SESSION[self::SESSION_KEY] ?? ($_COOKIE[self::COOKIE] ?? self::DEFAULT);
         return in_array($lang, self::SUPPORTED, true) ? $lang : self::DEFAULT;
     }
 
+    /** A është zgjedhur anglishtja? */
     public static function isEnglish(): bool
     {
         return self::current() === 'en';
@@ -56,6 +60,7 @@ final class Language
         }
     }
 
+    /** Ruan gjuhën në sesion dhe në cookie (1 vit). */
     private static function remember(string $lang): void
     {
         $_SESSION[self::SESSION_KEY] = $lang;
@@ -90,6 +95,8 @@ final class Language
     {
         return self::currentUrl(self::isEnglish() ? 'sq' : 'en');
     }
+
+    /* ---------------- Përkthimi ---------------- */
 
     /** Përkthen tekstin e ndërfaqes; {emri} zëvendësohet me vlerat nga $vars. */
     public static function translate(string $text, array $vars = []): string
@@ -150,6 +157,9 @@ final class Language
         return $out;
     }
 
+    /* ---------------- Fjalori dhe shabllonet ---------------- */
+
+    /** Zëvendëson {emri} me vlerat përkatëse. */
     private static function interpolate(string $text, array $vars): string
     {
         $replace = [];
@@ -159,7 +169,11 @@ final class Language
         return strtr($text, $replace);
     }
 
-    /** @return array<string, string> */
+    /**
+     * Ngarkon fjalorët lang/ vetëm një herë për kërkesë.
+     *
+     * @return array<string, string>
+     */
     private static function dictionary(): array
     {
         if (self::$dictionary === null) {

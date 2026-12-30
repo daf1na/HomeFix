@@ -137,7 +137,7 @@ img { max-width: 100%; }
 .hf-notif-item strong { display: block; font-size: .92rem; color: var(--hf-navy); }
 .hf-notif-item small { color: var(--hf-muted); }
 
-/* Mobile offcanvas */
+/* Menuja mobile (offcanvas) */
 .hf-offcanvas { border-left: 0; }
 .hf-mobile-link, .hf-mobile-sub { display: block; padding: .7rem .6rem; border-radius: 10px; color: var(--hf-text); text-decoration: none; font-weight: 600; }
 .hf-mobile-link.is-active, .hf-mobile-link:hover, .hf-mobile-sub:hover { background: var(--hf-mint); color: var(--hf-navy); }
@@ -563,7 +563,7 @@ img { max-width: 100%; }
   .hf-cookie-actions .btn { width: 100%; }
 }
 
-/* Dark theme */
+/* ---------- Tema e errët ---------- */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --hf-mint:#1d383b; --hf-bg:#111a20; --hf-white:#1b272f; --hf-text:#e4edf1;
@@ -597,7 +597,7 @@ img { max-width: 100%; }
 :root[data-theme="dark"] .hf-feature,:root[data-theme="dark"] .hf-steps .hf-step,:root[data-theme="dark"] .hf-testimonial {
   background-color:#1b272f!important; color:var(--hf-text)!important; border-color:var(--hf-border)!important;
 }
-/* Fix hard-coded light cards and labels in dark mode */
+/* Kartelat dhe etiketat me ngjyra fikse të çelëta */
 :root[data-theme="dark"] .hf-hero { background:linear-gradient(180deg,#1b272f 0%,var(--hf-bg) 100%)!important; }
 :root[data-theme="dark"] .hf-craft-card,:root[data-theme="dark"] .hf-empty,:root[data-theme="dark"] .hf-status-tile {
   background-color:#1b272f!important; color:var(--hf-text)!important; border-color:var(--hf-border)!important;
@@ -631,7 +631,7 @@ img { max-width: 100%; }
 :root[data-theme="dark"] .hf-footer .btn-hf-accent { background:#315f5b!important; border-color:#477873!important; padding-left:1.15rem; padding-right:1.15rem; }
 :root[data-theme="dark"] .btn-hf-danger { background:#40272a!important; border-color:#62383c!important; color:#f2a0a0!important; box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 9px rgba(0,0,0,.16)!important; }
 :root[data-theme="dark"] .btn-hf-danger:hover { background:#4a2d30!important; color:#ffc0bd!important; }
-/* Native dropdown option colors */
+/* ---------- Opsionet e select-eve të shfletuesit ---------- */
 .form-select { color-scheme: light; }
 .form-select option { color:#253746; background-color:#fff; }
 .form-select option:checked { color:#fff; background:linear-gradient(#1b998b,#1b998b); }
@@ -639,7 +639,7 @@ img { max-width: 100%; }
 :root[data-theme="dark"] .form-select option { color:#e4edf1; background-color:#1b272f; }
 :root[data-theme="dark"] .form-select option:checked { color:#fff; background:linear-gradient(#25645e,#25645e); }
 
-/* Category picker styled to match the service menu */
+/* ---------- Zgjedhësi i kategorisë ---------- */
 .hf-category-dropdown { position:relative; }
 .hf-category-select-source { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
 .hf-category-toggle { width:100%; min-height:46px; display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.65rem .85rem; border:1px solid var(--hf-border); border-radius:13px; background:#fff; color:var(--hf-text); font:inherit; text-align:left; }
@@ -653,6 +653,7 @@ img { max-width: 100%; }
 .hf-category-option:hover,.hf-category-option:focus-visible { background:var(--hf-mint); outline:0; }
 .hf-category-option.is-selected { background:var(--hf-mint); color:var(--hf-navy); font-weight:600; }
 .hf-category-divider { height:1px; margin:.35rem .15rem; background:var(--hf-border); }
+/* ---------- Kartela e shërbimit ---------- */
 .hf-service-card { padding:1.15rem 1.25rem!important; border-radius:17px; min-height:220px; transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; }
 .hf-service-card:hover { transform:translateY(-2px); box-shadow:var(--hf-shadow); border-color:rgba(28,153,139,.35); }
 .hf-service-card .hf-tag { font-size:.76rem; padding:.3rem .55rem; }
@@ -661,18 +662,20 @@ img { max-width: 100%; }
 .hf-service-card > p { line-height:1.55; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .hf-service-card > div:last-child { margin-top:auto; }
 :root[data-theme="dark"] .hf-service-card { background:#1b272f!important; }
+/* ---------- Ballina: menuja e kategorive te kërkimi ---------- */
 .hf-search .field { position:relative; }
 .hf-hero-category-menu { display:none; position:absolute; z-index:1085; top:calc(100% + .35rem); left:0; width:100%; max-height:min(360px,55vh); overflow-y:auto; background:#fff; }
 .hf-hero-category-menu.is-open { display:block; }
 .hf-hero-category-menu .hf-category-option[hidden] { display:none!important; }
 :root[data-theme="dark"] .hf-hero-category-menu { background:#1b272f; color:var(--hf-text); border-color:var(--hf-border); }
+/* Zgjedhësi i kategorisë jashtë filtrit të kërkimit dhe tema e errët */
 .hf-category-generic .hf-category-menu { position:absolute; z-index:1080; top:calc(100% + .35rem); left:0; display:none; }
 .hf-category-generic .hf-category-menu.is-open { display:block; }
 :root[data-theme="dark"] .hf-category-toggle,:root[data-theme="dark"] .hf-category-menu { background:#1b272f; color:var(--hf-text); border-color:var(--hf-border); }
 :root[data-theme="dark"] .hf-category-option { color:var(--hf-text); }
 :root[data-theme="dark"] .hf-category-option:hover,:root[data-theme="dark"] .hf-category-option:focus-visible,:root[data-theme="dark"] .hf-category-option.is-selected { background:#263941; color:#8ce4d5; }
 
-/* City selectors use the same themed menu in every page */
+/* ---------- Dritarja e konfirmimit ---------- */
 .hf-confirm-overlay { position:fixed; inset:0; z-index:2000; display:grid; place-items:center; padding:1rem; background:rgba(12,24,30,.56); }
 .hf-confirm-box { width:min(100%,420px); padding:1.5rem; border:1px solid var(--hf-border); border-radius:18px; background:#fff; color:var(--hf-text); box-shadow:0 24px 70px rgba(0,0,0,.24); }
 .hf-confirm-box h2 { margin:0 0 .55rem; font-size:1.2rem; color:var(--hf-navy); }
@@ -680,6 +683,7 @@ img { max-width: 100%; }
 .hf-confirm-actions { display:flex; justify-content:flex-end; gap:.6rem; margin-top:1.3rem; }
 :root[data-theme="dark"] .hf-confirm-box { background:#1b272f; color:var(--hf-text); border-color:var(--hf-border); }
 :root[data-theme="dark"] .hf-confirm-box h2 { color:var(--hf-text); }
+/* ---------- Zgjedhësi i qytetit ---------- */
 .hf-city-dropdown { position:relative; width:100%; }
 .hf-city-select-source { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
 .hf-city-toggle { width:100%; min-height:46px; display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.65rem .85rem; border:1px solid var(--hf-border); border-radius:13px; background:#fff; color:var(--hf-text); font:inherit; text-align:left; }
@@ -696,7 +700,7 @@ img { max-width: 100%; }
 :root[data-theme="dark"] .hf-city-option { color:var(--hf-text); }
 :root[data-theme="dark"] .hf-city-option:hover,:root[data-theme="dark"] .hf-city-option:focus-visible,:root[data-theme="dark"] .hf-city-option.is-selected { background:#263941; color:#8ce4d5; }
 
-/* Join as a professional navigation button */
+/* ---------- Lidhja "Paneli" në menu (administratori) ---------- */
 .hf-nav-list .nav-link.hf-nav-panel, .hf-mobile-link.hf-nav-panel {
   padding: .58rem 1rem;
   border: 1px solid #258f83;
@@ -724,7 +728,7 @@ img { max-width: 100%; }
   border-color: #4b9188 !important;
   color: #fff !important;
 }
-/* Join as a professional footer button */
+/* ---------- Footer: butoni "Bashkohu si mjeshtër" ---------- */
 .hf-footer a.btn-hf-accent[href*="lloji=mjeshter"] {
   display: inline-flex;
   align-items: center;

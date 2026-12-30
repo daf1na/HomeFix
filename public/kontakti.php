@@ -1,12 +1,17 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Faqja e kontaktit: të dhënat publike dhe formulari i mesazheve.
+ * Mesazhet ruhen në tabelën Kontaktet dhe lexohen nga administratori te mesazhet.php?tab=kontaktet.
+ */
 require_once dirname(__DIR__) . '/config/bootstrap.php';
 
 $pageTitle = t('Kontakti');
 $errors = [];
 $old = [];
 
+// Dërgimi i formularit
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $old = postData([
         'emri' => FILTER_DEFAULT, 'email' => FILTER_DEFAULT, 'telefoni' => FILTER_DEFAULT,
@@ -26,6 +31,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
+// Subjektet e formularit dhe kartelat e kontaktit: [ikona, titulli, vlera, lidhja]
 $subjects = ['Pyetje e përgjithshme', 'Pyetje për çmimet', 'Problem me një rezervim', 'Bashkohu si mjeshtër', 'Tjetër'];
 $infoCards = [
     ['bi-geo-alt', 'Adresa', td((string) Settings::get('adresa')), null],

@@ -9,6 +9,7 @@ declare(strict_types=1);
 $pageTitle = $pageTitle ?? 'HOMEFIX';
 $layout = $layout ?? 'public';
 $extraHead = $extraHead ?? '';
+// Përdoruesi, roli dhe mesazhet flash
 $_hfUser = Auth::user();
 $_hfRole = Auth::role();
 $_hfFlashes = getFlashes();
@@ -21,6 +22,7 @@ $_hfPanelName = match ($_hfRole) {
     Auth::ROLE_CLIENT => t('Klient'),
     default => '',
 };
+// Butoni i ndërrimit të gjuhës
 $_hfOtherLang = Language::isEnglish() ? 'sq' : 'en';
 $_hfSwitchLabel = Language::isEnglish() ? 'Shqip' : 'English';
 $_hfSwitchAria = Language::isEnglish() ? 'Kalo në shqip' : 'Switch to English';
@@ -39,14 +41,17 @@ $_hfSwitchAria = Language::isEnglish() ? 'Kalo në shqip' : 'Switch to English';
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Tema e errët vendoset para CSS-së, që faqja të mos pulsojë -->
     <script>try { if (localStorage.getItem('hf-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
     <link href="<?= e(url('assets/css/app.css?v=' . filemtime(PUBLIC_PATH . '/assets/css/app.css'))) ?>" rel="stylesheet">
     <?= $extraHead ?>
 </head>
 <body class="hf-body layout-<?= e($layout) ?>">
+<!-- Vendi i njoftimeve të shkurtra (toast) nga app.js -->
 <div id="hfToasts" class="position-fixed top-0 end-0 p-3" style="z-index:1100;max-width:380px"></div>
 
 <?php if ($layout === 'public'): ?>
+<!-- ============ FAQET PUBLIKE: MENUJA KRYESORE ============ -->
 <header class="sticky-top" style="z-index:1030">
     <nav class="hf-navbar navbar navbar-expand-lg" aria-label="<?= e(t('Menuja kryesore')) ?>">
         <div class="container-xxl">
@@ -54,6 +59,7 @@ $_hfSwitchAria = Language::isEnglish() ? 'Kalo në shqip' : 'Switch to English';
             <div class="collapse navbar-collapse" id="hfMainNav">
                 <ul class="navbar-nav mx-auto hf-nav-list align-items-lg-center"><?= Menu::renderPublic() ?></ul>
             </div>
+            <!-- Tema, gjuha dhe llogaria -->
             <div class="hf-nav-actions d-none d-lg-flex align-items-center gap-2">
                 <button type="button" class="btn btn-hf-ghost btn-sm hf-theme-toggle" data-theme-toggle aria-label="<?= e(t('Ndrysho temën')) ?>" title="<?= e(t('Ndrysho temën')) ?>"><i class="bi bi-moon-stars" aria-hidden="true"></i></button>
                 <a class="btn btn-hf-ghost btn-sm" href="<?= e(Language::switchHref()) ?>" lang="<?= e($_hfOtherLang) ?>" hreflang="<?= e($_hfOtherLang) ?>" aria-label="<?= e($_hfSwitchAria) ?>"><?= e($_hfSwitchLabel) ?></a>
@@ -87,6 +93,7 @@ $_hfSwitchAria = Language::isEnglish() ? 'Kalo në shqip' : 'Switch to English';
     </nav>
 </header>
 
+<!-- Menuja mobile -->
 <div class="offcanvas offcanvas-end hf-offcanvas" tabindex="-1" id="hfOffcanvas" aria-labelledby="hfOffcanvasLabel">
     <div class="offcanvas-header border-bottom">
         <h2 class="offcanvas-title h5 mb-0" id="hfOffcanvasLabel"><?= logo() ?></h2>
@@ -108,6 +115,7 @@ $_hfSwitchAria = Language::isEnglish() ? 'Kalo në shqip' : 'Switch to English';
     </div>
 </div>
 
+<!-- Përmbajtja e faqes (mbyllet te footer.php) -->
 <main id="permbajtja">
     <?php if ($_hfFlashes !== []): ?>
     <div class="container-xxl pt-3">
@@ -120,6 +128,7 @@ $_hfSwitchAria = Language::isEnglish() ? 'Kalo në shqip' : 'Switch to English';
     </div>
     <?php endif; ?>
 <?php else: ?>
+<!-- ============ PANELI: SIDEBAR-I DHE SHIRITI I SIPËRM ============ -->
 <div class="hf-panel">
     <div class="hf-sidebar-backdrop" id="hfSidebarBackdrop" data-toggle-sidebar></div>
     <aside class="hf-sidebar" id="hfSidebar" aria-label="<?= e(t('Menuja e panelit')) ?>">
@@ -143,6 +152,7 @@ $_hfSwitchAria = Language::isEnglish() ? 'Kalo në shqip' : 'Switch to English';
         <a class="small text-secondary mt-auto pt-2 text-decoration-none" href="<?= e(url('index.php')) ?>"><i class="bi bi-arrow-left"></i> <?= e(t('Kthehu te faqja publike')) ?></a>
     </aside>
     <div class="hf-main">
+        <!-- Shiriti i sipërm -->
         <header class="hf-topbar">
             <button class="hf-icon-btn hf-mobile-toggle" type="button" data-toggle-sidebar aria-label="<?= e(t('Hap menunë')) ?>"><i class="bi bi-list"></i></button>
             <div class="flex-grow-1 min-w-0">
@@ -156,6 +166,7 @@ $_hfSwitchAria = Language::isEnglish() ? 'Kalo në shqip' : 'Switch to English';
             <?php endif; ?>
             <a class="btn btn-hf-outline btn-sm" href="<?= e(Language::switchHref()) ?>" lang="<?= e($_hfOtherLang) ?>" hreflang="<?= e($_hfOtherLang) ?>" aria-label="<?= e($_hfSwitchAria) ?>"><?= e($_hfSwitchLabel) ?></a>
         </header>
+        <!-- Përmbajtja e faqes (mbyllet te footer.php) -->
         <div class="hf-content">
             <?php foreach ($_hfFlashes as $_hfFlash): ?>
                 <div class="alert hf-alert hf-alert-<?= e($_hfFlashClass($_hfFlash['type'])) ?> alert-dismissible fade show" role="alert">

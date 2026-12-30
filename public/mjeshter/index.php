@@ -1,10 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Përmbledhja e mjeshtrit: kërkesat e reja, punët aktive, performanca
+ * mujore, disponueshmëria dhe mesazhet.
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_CRAFTSMAN);
 $userId = (int) Auth::id();
+// Faqja punon mbi profilin profesional të mjeshtrit të kyçur
 $profile = Craftsmen::profileByUserId($userId);
 if ($profile === null) {
     abortWith(404, t('Profili juaj profesional nuk u gjet. Kontaktoni administratorin.'));
@@ -24,6 +29,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
     redirect('mjeshter/index.php');
 }
 
+// Të dhënat e panelit
 $stats = Craftsmen::stats($cid);
 $t = $stats['totali'];
 $bookings = Bookings::forCraftsman($cid);
@@ -49,12 +55,14 @@ for ($i = 5; $i >= 0; $i--) {
     $earnings[] = (float) ($monthlyMap[$key]['TeArdhurat'] ?? 0);
 }
 
+// Butonat sipas statusit aktual: [statusi i ri, etiketa, klasa CSS, ikona]
 $nextActions = [
     'Në pritje'  => [['Pranuar', 'Prano', 'btn-hf-primary', 'bi-check2'], ['Refuzuar', 'Refuzo', 'btn-hf-danger', 'bi-x']],
     'Pranuar'    => [['Në proces', 'Fillo punën', 'btn-hf-navy', 'bi-play'], ['Anuluar', 'Anulo', 'btn-hf-danger', 'bi-slash-circle']],
     'Në proces'  => [['Përfunduar', 'Shëno të përfunduar', 'btn-hf-primary', 'bi-flag']],
 ];
 
+// Grafiku Chart.js: rezervimet dhe të ardhurat mujore
 $extraScripts = '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
   if (window.Chart) {
@@ -76,6 +84,7 @@ $extraScripts = '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/c
 include ROOT_PATH . '/includes/header.php';
 ?>
 
+<!-- Përshëndetja -->
 <div class="hf-greet mb-4 reveal">
     <div class="row align-items-center g-3 position-relative" style="z-index:1">
         <div class="col-lg-8">
@@ -94,6 +103,7 @@ include ROOT_PATH . '/includes/header.php';
     <div class="alert hf-alert hf-alert-warning"><i class="bi bi-hourglass-split me-1"></i> <?= e(t('Profili juaj është në pritje të verifikimit nga administratori. Rezervimet e reja mund të mos shfaqen publikisht derisa të aprovohet.')) ?></div>
 <?php endif; ?>
 
+<!-- Kartelat e statistikave -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-inbox', (string) count($requests), 'Kërkesa të reja', 'orange') ?></div>
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-check2-circle', (string) $t['Perfunduara'], 'Punë të përfunduara', 'green') ?></div>
@@ -101,6 +111,7 @@ include ROOT_PATH . '/includes/header.php';
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-wallet2', money($t['TeArdhurat']), 'Të ardhurat totale', 'navy') ?></div>
 </div>
 
+<!-- Performanca mujore dhe statuset -->
 <div class="row g-4 mb-4">
     <div class="col-xl-8">
         <div class="hf-card hf-card-pad reveal h-100">
@@ -125,6 +136,7 @@ include ROOT_PATH . '/includes/header.php';
 </div>
 
 <div class="row g-4">
+    <!-- Kërkesat e reja dhe punët aktive -->
     <div class="col-xl-7">
         <div class="hf-card hf-card-pad reveal mb-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -184,6 +196,7 @@ include ROOT_PATH . '/includes/header.php';
         </div>
     </div>
 
+    <!-- Disponueshmëria dhe mesazhet -->
     <div class="col-xl-5">
         <div class="hf-card hf-card-pad reveal mb-4">
             <div class="d-flex justify-content-between align-items-center mb-2">

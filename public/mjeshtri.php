@@ -1,10 +1,14 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Profili publik i mjeshtrit: biografia, shërbimet, portofoli, vlerësimet dhe orari.
+ */
 require_once dirname(__DIR__) . '/config/bootstrap.php';
 
 $id = (int) (filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 0);
 $m = $id ? Craftsmen::profile($id, false) : null;
+// Profili i paaprovuar shihet vetëm nga administratori dhe nga vetë mjeshtri
 $canPreview = $m !== null && (
     $m['StatusiAprovimit'] === 'aprovuar'
     || Auth::isRole(Auth::ROLE_ADMIN)
@@ -14,6 +18,7 @@ if (!$canPreview) {
     abortWith(404, t('Profili i mjeshtrit nuk u gjet ose nuk është aprovuar ende.'));
 }
 
+// Të dhënat e profilit
 $services = Craftsmen::services($id);
 $availability = Craftsmen::availability($id);
 $gallery = Craftsmen::gallery($id);
@@ -21,16 +26,19 @@ $reviews = Craftsmen::reviews($id, 12);
 $role = Auth::role();
 $isFav = Auth::can('favorite.manage') && in_array($id, Social::favoriteIds((int) Auth::id()), true);
 $days = weekdays();
+// Orari sipas ditës (1 = e hënë), vetëm ditët aktive
 $availableByDay = [];
 foreach ($availability as $slot) {
     if (!empty($slot['Aktive'])) {
         $availableByDay[(int) $slot['DitaJaves']] = $slot;
     }
 }
+// Kopertina: nëse mungon, përdoret fotoja e parë e portofolit
 $cover = $m['Cover'] ?: ($gallery[0]['Skedari'] ?? null);
 $rating = (float) $m['VleresimiMesatar'];
 $name = (string) $m['EmriPlote'];
 
+// Titulli i faqes dhe etiketa Open Graph
 $pageTitle = $name . ' · ' . td($m['Profesioni']);
 $extraHead = '<meta property="og:title" content="' . e($name . ' – ' . $m['Profesioni']) . '">';
 

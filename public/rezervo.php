@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Rezervimi i një shërbimi (vetëm klientët).
+ * Hapi 1 (GET): mjeshtri, shërbimi dhe data. Hapi 2 (POST): ora e lirë, adresa dhe përshkrimi.
+ */
 require_once dirname(__DIR__) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_CLIENT);
@@ -17,6 +21,7 @@ $craftsmen = Database::query(
      WHERE m.StatusiAprovimit = 'aprovuar' AND u.Statusi = 'aktiv' ORDER BY u.Emri, u.Mbiemri"
 );
 
+// Zgjedhjet vijnë nga URL-ja (hapi 1) ose nga formulari (hapi 2)
 $isPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 $source = $isPost ? $_POST : $_GET;
 $mId = (int) ($source['mjeshtri'] ?? 0);
@@ -30,11 +35,13 @@ foreach ($services as $s) {
         $service = $s;
     }
 }
+// Pa zgjedhje të vlefshme merret shërbimi i parë i mjeshtrit
 if ($service === null && $services !== []) {
     $service = $services[0];
     $sId = (int) $service['ID_Sherbimi'];
 }
 
+// Vlerat fillestare të formularit; qyteti merret nga profili i klientit
 $old = [
     'ora' => (string) ($source['ora'] ?? ''),
     'adresa' => '',
@@ -48,6 +55,7 @@ if ($profile && $date !== '') {
     $slots = Bookings::slotsFor($mId, $date);
 }
 
+// Dërgimi i rezervimit: validim dhe krijim me sp_krijo_rezervim
 if ($isPost) {
     $old = array_merge($old, postData([
         'adresa' => FILTER_DEFAULT, 'qyteti' => FILTER_DEFAULT, 'pershkrimi' => FILTER_DEFAULT,
@@ -181,6 +189,7 @@ include ROOT_PATH . '/includes/header.php';
             </div>
         </div>
 
+        <!-- Përmbledhja e rezervimit -->
         <aside class="col-lg-4">
             <div class="hf-card hf-card-pad hf-side-box">
                 <h2 class="h5 mb-3"><?= e(t('Përmbledhja')) ?></h2>

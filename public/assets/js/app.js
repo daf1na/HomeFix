@@ -5,11 +5,15 @@
 (() => {
   'use strict';
 
+  // Konfigurimi që vjen nga footer.php (window.HF): base, csrf, përkthimet
   const HF = window.HF || {};
   const csrf = HF.csrf || document.querySelector('meta[name="csrf-token"]')?.content || '';
   const api = (path) => (HF.base || '') + '/api/' + path;
+  // Përkthimi i teksteve në JS: HF.i18n vjen nga footer.php; pa përkthim kthehet teksti shqip
+  const t = (text) => (HF.i18n && HF.i18n[text]) || text;
 
   /* ---------- Ndihmës ---------- */
+  // Njoftim i shkurtër në cep të ekranit (type: success, danger, ...)
   const toast = (message, type = 'success') => {
     const host = document.getElementById('hfToasts');
     if (!host) { alert(message); return; }
@@ -25,6 +29,7 @@
     }, 3800);
   };
 
+  // POST me token CSRF; kthen gjithmonë një objekt { ok, message, ... }
   const postJson = async (url, data) => {
     const body = data instanceof FormData ? data : new URLSearchParams(data);
     if (body instanceof FormData) body.append('_csrf', csrf); else body.set('_csrf', csrf);
@@ -39,6 +44,7 @@
     return json;
   };
 
+  // GET që kthen JSON
   const getJson = async (url) => {
     const response = await fetch(url, {
       headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
@@ -47,10 +53,12 @@
     return response.json();
   };
 
+  // Escape për tekstin që futet me innerHTML (ndalon XSS)
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[c]));
 
+  /* ---------- Ballina: zgjedhja e kategorisë te kërkimi ---------- */
   const heroCategoryInput = document.getElementById('heroQ');
   const heroCategoryMenu = document.getElementById('heroCats');
   if (heroCategoryInput && heroCategoryMenu) {
@@ -88,8 +96,8 @@
     });
   }
 
-  /* ---------- Navbar: hije kur bëhet scroll ---------- */
-  /* City selectors: themed menus instead of native gray option popups */
+  /* ---------- Zgjedhësi i qytetit ---------- */
+  // Çdo select[name="qyteti"] merr një menu me stilin e faqes; select-i origjinal mbetet burimi i vlerës
   document.querySelectorAll('select[name="qyteti"]:not(.hf-city-select-source)').forEach((select) => {
     const wrapper = document.createElement('div');
     wrapper.className = 'hf-city-dropdown';
@@ -159,7 +167,8 @@
     document.querySelectorAll('.hf-city-toggle[aria-expanded="true"]').forEach((toggle) => toggle.setAttribute('aria-expanded', 'false'));
   });
 
-  /* Category selectors outside the search filter use the same custom menu. */
+  /* ---------- Zgjedhësi i kategorisë ---------- */
+  // E njëjta menu për select[name="kategoria"] jashtë filtrit të kërkimit; ikona zgjidhet sipas emrit
   const categoryIcons = [
     ['elektr', 'lightning-charge'], ['electric', 'lightning-charge'], ['hidraul', 'droplet-half'], ['plumb', 'droplet-half'], ['piktor', 'brush'], ['paint', 'brush'],
     ['murator', 'bricks'], ['mason', 'bricks'], ['mobil', 'box'], ['furniture', 'box'], ['klimatiz', 'thermometer-sun'], ['air cond', 'thermometer-sun'], ['hvac', 'thermometer-sun'],
@@ -235,6 +244,7 @@
     document.querySelectorAll('.hf-category-toggle[aria-expanded="true"]').forEach((toggle) => toggle.setAttribute('aria-expanded', 'false'));
   });
 
+  /* ---------- Navbar: hije kur bëhet scroll ---------- */
   const nav = document.querySelector('.hf-navbar');
   if (nav) {
     const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 8);
@@ -257,7 +267,7 @@
       el.style.transitionDelay = `${Math.min(i % 6, 5) * 50}ms`;
       io.observe(el);
     });
-    // Siguri: mos lër asnjë element të fshehur pas 1.2s nëse është afër viewport-it
+    // Siguri: mos lër asnjë element të fshehur pas 600 ms nëse është afër viewport-it
     setTimeout(() => {
       revealEls.forEach((el) => {
         const rect = el.getBoundingClientRect();
@@ -269,6 +279,7 @@
   }
 
   /* ---------- Konfirmimi i veprimeve ---------- */
+  // Kap vetëm formularët me data-confirm (jo butonat)
   document.addEventListener('submit', (event) => {
     const form = event.target.closest('form[data-confirm]');
     if (!form || form.dataset.confirmed === 'yes') return;
@@ -362,6 +373,7 @@
   });
 
   /* ---------- Njoftimet (zile + badge) ---------- */
+  // Lista ngarkohet kur hapet menuja; numri i palexuarve rifreskohet çdo 60 sekonda
   const bell = document.getElementById('hfBell');
   const bellList = document.getElementById('hfBellList');
   const bellDot = document.getElementById('hfBellDot');
@@ -420,6 +432,7 @@
     let timer = null;
     const categorySelect = document.getElementById('fKat');
     const categoryCurrent = searchForm.querySelector('.hf-category-current');
+    // Përputh menunë e kategorisë me vlerën e select-it
     const syncCategoryPicker = () => {
       if (!categorySelect || !categoryCurrent) return;
       const selected = categorySelect.options[categorySelect.selectedIndex];
@@ -439,6 +452,7 @@
         categorySelect.dispatchEvent(new Event('change', { bubbles: true }));
       });
     });
+    // Dërgon filtrat te api/kerko.php, zëvendëson rezultatet dhe përditëson URL-në
     const runSearch = async (page = 1, clearPrefs = false) => {
       const fd = new FormData(searchForm);
       const params = new URLSearchParams();
@@ -469,6 +483,7 @@
         results.classList.remove('hf-loading');
       }
     };
+    // Fushat e tekstit kërkojnë 320 ms pas shkrimit; select-et dhe checkbox-et menjëherë
     searchForm.addEventListener('input', (e) => {
       if (e.target.matches('[data-live]')) {
         clearTimeout(timer);
@@ -480,6 +495,7 @@
       if (e.target.matches('select, input[type="checkbox"]')) runSearch(1);
     });
     searchForm.addEventListener('submit', (e) => { e.preventDefault(); runSearch(1); });
+    // Paginimi pa ringarkim të faqes
     results.addEventListener('click', (e) => {
       const link = e.target.closest('[data-page]');
       if (!link || link.closest('.disabled')) return;
@@ -487,6 +503,7 @@
       runSearch(Number(link.dataset.page));
       results.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+    // Butoni "Pastro": zbraz filtrat dhe preferencat e ruajtura
     document.getElementById('clearFilters')?.addEventListener('click', () => {
       searchForm.querySelectorAll('input[type="text"], input[type="number"], input:not([type])').forEach((el) => { el.value = ''; });
       searchForm.querySelectorAll('input[type="checkbox"]').forEach((el) => { el.checked = false; });
@@ -502,11 +519,13 @@
     const form = document.getElementById('chatForm');
     const input = document.getElementById('chatInput');
     let lastId = Number(chat.dataset.last || 0);
+    // HTML-ja e një mesazhi (✓ i dërguar, ✓✓ i lexuar)
     const bubble = (m) => {
       const mine = Number(m.ID_Derguesi) === Number(chat.dataset.me);
       const timeLabel = m.KohaFormatuar || m.KrijuarMe;
       return `<div class="hf-bubble ${mine ? 'mine' : 'theirs'}"><p>${escapeHtml(m.Permbajtja)}</p><small>${escapeHtml(timeLabel)}${mine ? (Number(m.Lexuar) === 1 ? ' · ✓✓' : ' · ✓') : ''}</small></div>`;
     };
+    // Shton vetëm mesazhet e reja dhe zbret në fund kur duhet
     const appendMessages = (items) => {
       const fresh = items.filter((m) => Number(m.ID_Mesazhi) > lastId);
       if (!fresh.length) return;
@@ -519,6 +538,7 @@
       }
     };
     chat.scrollTop = chat.scrollHeight;
+    // Mesazhet e reja kontrollohen çdo 4 sekonda
     const poll = async () => {
       if (!withId) return;
       try {
@@ -568,7 +588,7 @@
     }));
   });
 
-  /* ---------- Cookie consent ---------- */
+  /* ---------- Pëlqimi për cookies ---------- */
   const cookieBanner = document.getElementById('hfCookieBanner');
   cookieBanner?.querySelectorAll('[data-cookie-consent]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -580,5 +600,6 @@
     });
   });
 
+  // Funksione të arritshme nga skriptet e faqeve
   window.HFUI = { toast, postJson, getJson };
 })();

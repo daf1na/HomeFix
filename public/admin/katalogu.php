@@ -1,18 +1,23 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Katalogu (admin): kategoritë dhe shërbimet, secila në skedën e vet (?tab=).
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_ADMIN);
 $pageTitle = t('Kategoritë & Shërbimet');
 $layout = 'panel';
 
+// Skeda aktive dhe adresa e kthimit pas çdo veprimi
 $tab = (string) (filter_input(INPUT_GET, 'tab', FILTER_UNSAFE_RAW) ?? 'kategorite');
 if (!in_array($tab, ['kategorite', 'sherbimet'], true)) {
     $tab = 'kategorite';
 }
 $back = 'admin/katalogu.php?tab=' . $tab;
 
+// Veprimet POST: kat_ruaj, kat_fshi, sh_ruaj, sh_aktivo, sh_fshi
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = (string) ($_POST['action'] ?? '');
     $id = (int) ($_POST['id'] ?? 0);
@@ -20,6 +25,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($action === 'kat_ruaj') {
             $d = postData(['emri' => FILTER_DEFAULT, 'ikona' => FILTER_DEFAULT, 'pershkrimi' => FILTER_DEFAULT]);
             $d['aktive'] = !empty($_POST['aktive']) ? 1 : 0;
+            // Lejohen vetëm emra ikonash të Bootstrap Icons
             $d['ikona'] = preg_match('/^bi-[a-z0-9-]+$/', (string) $d['ikona']) ? $d['ikona'] : 'bi-tools';
             $v = (new Validator())
                 ->required('emri', $d['emri'] ?? '', 'Emri i kategorisë')
@@ -68,6 +74,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     redirect($back);
 }
 
+// Listat e faqes dhe rreshti në ndryshim (?edit=ID)
 $editId = (int) (filter_input(INPUT_GET, 'edit', FILTER_VALIDATE_INT) ?: 0);
 $categories = Admin::categories();
 $editing = null;
@@ -97,12 +104,14 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 </div>
 
+<!-- Skedat -->
 <ul class="nav hf-tabs mb-4">
     <li class="nav-item"><a class="nav-link <?= $tab === 'kategorite' ? 'active' : '' ?>" href="<?= e(url('admin/katalogu.php?tab=kategorite')) ?>"><?= e(t('Kategoritë ({n})', ['n' => count($categories)])) ?></a></li>
     <li class="nav-item"><a class="nav-link <?= $tab === 'sherbimet' ? 'active' : '' ?>" href="<?= e(url('admin/katalogu.php?tab=sherbimet')) ?>"><?= e(t('Shërbimet ({n})', ['n' => count($services)])) ?></a></li>
 </ul>
 
 <?php if ($tab === 'kategorite'): ?>
+<!-- Skeda: kategoritë (forma dhe lista) -->
 <div class="row g-4">
     <div class="col-xl-4">
         <div class="hf-card hf-card-pad hf-side-box" id="forma">
@@ -148,6 +157,7 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 </div>
 <?php else: ?>
+<!-- Skeda: shërbimet (forma) -->
 <div class="hf-card hf-card-pad mb-4" id="shForma">
     <h3 class="h5 mb-3"><?= $editingService ? '<i class="bi bi-pencil-square text-teal"></i> ' . e(t('Ndrysho shërbimin')) : '<i class="bi bi-plus-circle text-teal"></i> ' . e(t('Shto shërbim të ri')) ?></h3>
     <form method="post" action="<?= e(url($back)) ?>" class="row g-3">
@@ -165,6 +175,7 @@ include ROOT_PATH . '/includes/header.php';
     </form>
 </div>
 <div class="hf-card overflow-hidden">
+    <!-- Lista e shërbimeve -->
     <div class="hf-table-wrap">
         <table class="table hf-table align-middle mb-0">
             <thead><tr><th><?= e(t('Shërbimi')) ?></th><th><?= e(t('Mjeshtri')) ?></th><th><?= e(t('Kategoria')) ?></th><th><?= e(t('Çmimi')) ?></th><th><?= e(t('Statusi')) ?></th><th class="text-end"><?= e(t('Veprime')) ?></th></tr></thead>

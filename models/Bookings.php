@@ -6,23 +6,10 @@ declare(strict_types=1);
  */
 final class Bookings
 {
+    /** Statuset e rezervimit, të njëjta me ENUM-in e kolonës Rezervimet.Statusi. */
     public const STATUSES = ['Në pritje', 'Pranuar', 'Refuzuar', 'Në proces', 'Përfunduar', 'Anuluar'];
 
-    private static function baseSql(): string
-    {
-        return "SELECT r.*, cl.ID_Perdoruesi AS KlientId, cl.Emri AS KlientEmri, cl.Mbiemri AS KlientMbiemri,
-                       cl.Telefoni AS KlientTelefoni, cl.Email AS KlientEmail,
-                       m.ID_Mjeshtri, m.Profesioni, mu.ID_Perdoruesi AS MjeshtriUserId,
-                       mu.Emri AS MjeshtriEmri, mu.Mbiemri AS MjeshtriMbiemri, mu.Telefoni AS MjeshtriTelefoni,
-                       s.Titulli AS Sherbimi, s.KohezgjatjaOre, k.Emri AS Kategoria, v.Yjet AS Vleresimi
-                FROM Rezervimet r
-                JOIN Perdoruesit cl ON cl.ID_Perdoruesi = r.ID_Klienti
-                JOIN Mjeshtrit m ON m.ID_Mjeshtri = r.ID_Mjeshtri
-                JOIN Perdoruesit mu ON mu.ID_Perdoruesi = m.ID_Perdoruesi
-                JOIN Sherbimet s ON s.ID_Sherbimi = r.ID_Sherbimi
-                JOIN Kategorite k ON k.ID_Kategoria = s.ID_Kategoria
-                LEFT JOIN Vleresimet v ON v.ID_Rezervimi = r.ID_Rezervimi";
-    }
+    /* ---------------- Krijimi dhe konfirmimi ---------------- */
 
     /**
      * Krijon rezervimin përmes procedurës sp_krijo_rezervim (OUT parametër),
@@ -94,6 +81,26 @@ final class Bookings
         return $file;
     }
 
+    /* ---------------- Leximi ---------------- */
+
+    /** SELECT-i bazë: rezervimi me klientin, mjeshtrin, shërbimin, kategorinë dhe vlerësimin. */
+    private static function baseSql(): string
+    {
+        return "SELECT r.*, cl.ID_Perdoruesi AS KlientId, cl.Emri AS KlientEmri, cl.Mbiemri AS KlientMbiemri,
+                       cl.Telefoni AS KlientTelefoni, cl.Email AS KlientEmail,
+                       m.ID_Mjeshtri, m.Profesioni, mu.ID_Perdoruesi AS MjeshtriUserId,
+                       mu.Emri AS MjeshtriEmri, mu.Mbiemri AS MjeshtriMbiemri, mu.Telefoni AS MjeshtriTelefoni,
+                       s.Titulli AS Sherbimi, s.KohezgjatjaOre, k.Emri AS Kategoria, v.Yjet AS Vleresimi
+                FROM Rezervimet r
+                JOIN Perdoruesit cl ON cl.ID_Perdoruesi = r.ID_Klienti
+                JOIN Mjeshtrit m ON m.ID_Mjeshtri = r.ID_Mjeshtri
+                JOIN Perdoruesit mu ON mu.ID_Perdoruesi = m.ID_Perdoruesi
+                JOIN Sherbimet s ON s.ID_Sherbimi = r.ID_Sherbimi
+                JOIN Kategorite k ON k.ID_Kategoria = s.ID_Kategoria
+                LEFT JOIN Vleresimet v ON v.ID_Rezervimi = r.ID_Rezervimi";
+    }
+
+    /** Një rezervim sipas ID-së, ose null. */
     public static function find(int $id): ?array
     {
         return Database::one(self::baseSql() . ' WHERE r.ID_Rezervimi = ? LIMIT 1', [$id]);
@@ -123,26 +130,6 @@ final class Bookings
         return Database::query($sql . ' ORDER BY FIELD(r.Statusi, "Në pritje", "Pranuar", "Në proces", "Përfunduar", "Refuzuar", "Anuluar"), r.DataRezervimit, r.OraRezervimit', $params);
     }
 
-    /** Rezervimet e mjeshtrit në një interval datash (kalendari). */
-    public static function calendar(int $craftsmanId, string $from, string $to): array
-    {
-        return Database::query(
-            self::baseSql() . ' WHERE r.ID_Mjeshtri = ? AND r.DataRezervimit BETWEEN ? AND ? AND r.Statusi <> "Anuluar"
-             ORDER BY r.DataRezervimit, r.OraRezervimit',
-            [$craftsmanId, $from, $to]
-        );
-    }
-
-    /** Numri i kërkesave në pritje për mjeshtrin (badge). */
-    public static function pendingForCraftsman(int $userId): int
-    {
-        return (int) Database::value(
-            "SELECT COUNT(*) FROM Rezervimet r JOIN Mjeshtrit m ON m.ID_Mjeshtri = r.ID_Mjeshtri
-             WHERE m.ID_Perdoruesi = ? AND r.Statusi = 'Në pritje'",
-            [$userId]
-        );
-    }
-
     /** Të gjitha rezervimet (admin) me filtra opsionale. */
     public static function all(array $f = []): array
     {
@@ -160,6 +147,28 @@ final class Bookings
         return Database::query($sql . ' ORDER BY r.KrijuarMe DESC LIMIT 300', $params);
     }
 
+    /** Numri i kërkesave në pritje për mjeshtrin (badge). */
+    public static function pendingForCraftsman(int $userId): int
+    {
+        return (int) Database::value(
+            "SELECT COUNT(*) FROM Rezervimet r JOIN Mjeshtrit m ON m.ID_Mjeshtri = r.ID_Mjeshtri
+             WHERE m.ID_Perdoruesi = ? AND r.Statusi = 'Në pritje'",
+            [$userId]
+        );
+    }
+
+    /** Numërimi sipas statusit për kartat e përmbledhjes. */
+    public static function countByStatus(array $rows): array
+    {
+        $counts = array_fill_keys(self::STATUSES, 0);
+        foreach ($rows as $row) {
+            $counts[$row['Statusi']] = ($counts[$row['Statusi']] ?? 0) + 1;
+        }
+        return $counts;
+    }
+
+    /* ---------------- Statusi dhe shënimet ---------------- */
+
     /** Ndryshon statusin përmes procedurës sp_perditeso_statusin_rezervimit (me validim në DB). */
     public static function changeStatus(int $rezervimiId, string $statusi, int $userId, string $roli): void
     {
@@ -169,6 +178,68 @@ final class Bookings
         Database::execute('CALL sp_perditeso_statusin_rezervimit(?, ?, ?, ?)', [$rezervimiId, $statusi, $userId, $roli]);
         Logger::info('Statusi i rezervimit u ndryshua', ['rezervimi' => $rezervimiId, 'statusi' => $statusi, 'roli' => $roli]);
     }
+
+    /** Shënimi i mjeshtrit për rezervimin. */
+    public static function updateNote(int $craftsmanId, int $rezervimiId, string $shenim): void
+    {
+        $affected = Database::execute(
+            'UPDATE Rezervimet SET ShenimMjeshtri = ? WHERE ID_Rezervimi = ? AND ID_Mjeshtri = ?',
+            [$shenim !== '' ? $shenim : null, $rezervimiId, $craftsmanId]
+        );
+        if ($affected === 0 && self::find($rezervimiId) === null) {
+            throw new AppException(t('Rezervimi nuk u gjet.'));
+        }
+    }
+
+    /* ---------------- Kalendari dhe orët e lira ---------------- */
+
+    /** Rezervimet e mjeshtrit në një interval datash (kalendari). */
+    public static function calendar(int $craftsmanId, string $from, string $to): array
+    {
+        return Database::query(
+            self::baseSql() . ' WHERE r.ID_Mjeshtri = ? AND r.DataRezervimit BETWEEN ? AND ? AND r.Statusi <> "Anuluar"
+             ORDER BY r.DataRezervimit, r.OraRezervimit',
+            [$craftsmanId, $from, $to]
+        );
+    }
+
+    /**
+     * Orët e mundshme për një datë: orari javor i mjeshtrit (DateTime + date()),
+     * me shënim se cila orë është e zënë nga rezervimet aktive.
+     *
+     * @return array<int, array{ora: string, lire: bool}>
+     */
+    public static function slotsFor(int $craftsmanId, string $date): array
+    {
+        $dt = DateTimeImmutable::createFromFormat('Y-m-d', $date);
+        if ($dt === false || $dt < new DateTimeImmutable('today')) {
+            return [];
+        }
+        $weekday = (int) $dt->format('N'); // 1 = E hënë ... 7 = E diel
+        $hours = Database::one(
+            'SELECT OraNises, OraMbarimit FROM Disponueshmeria WHERE ID_Mjeshtri = ? AND DitaJaves = ? AND Aktive = 1',
+            [$craftsmanId, $weekday]
+        );
+        if ($hours === null) {
+            return [];
+        }
+        $booked = array_column(Database::query(
+            "SELECT TIME_FORMAT(OraRezervimit, '%H:%i') AS Ora FROM Rezervimet
+             WHERE ID_Mjeshtri = ? AND DataRezervimit = ? AND Statusi IN ('Në pritje', 'Pranuar', 'Në proces')",
+            [$craftsmanId, $date]
+        ), 'Ora');
+
+        $slots = [];
+        $start = strtotime($date . ' ' . $hours['OraNises']);
+        $end = strtotime($date . ' ' . $hours['OraMbarimit']);
+        for ($t = $start; $t + 3600 <= $end; $t += 3600) {
+            $hhmm = date('H:i', $t);
+            $slots[] = ['ora' => $hhmm, 'lire' => !in_array($hhmm, $booked, true)];
+        }
+        return $slots;
+    }
+
+    /* ---------------- Vlerësimet ---------------- */
 
     /** Klienti lë vlerësim për një rezervim të përfunduar (vetëm një herë). */
     public static function leaveReview(int $klientId, int $rezervimiId, int $yjet, string $komenti): void
@@ -229,63 +300,5 @@ final class Bookings
     public static function craftsmanReviews(int $craftsmanId): array
     {
         return Craftsmen::reviews($craftsmanId, 100);
-    }
-
-    /** Shënimi i mjeshtrit për rezervimin. */
-    public static function updateNote(int $craftsmanId, int $rezervimiId, string $shenim): void
-    {
-        $affected = Database::execute(
-            'UPDATE Rezervimet SET ShenimMjeshtri = ? WHERE ID_Rezervimi = ? AND ID_Mjeshtri = ?',
-            [$shenim !== '' ? $shenim : null, $rezervimiId, $craftsmanId]
-        );
-        if ($affected === 0 && self::find($rezervimiId) === null) {
-            throw new AppException(t('Rezervimi nuk u gjet.'));
-        }
-    }
-
-    /**
-     * Orët e mundshme për një datë: orari javor i mjeshtrit (DateTime + date()),
-     * me shënim se cila orë është e zënë nga rezervimet aktive.
-     *
-     * @return array<int, array{ora: string, laire: bool}>
-     */
-    public static function slotsFor(int $craftsmanId, string $date): array
-    {
-        $dt = DateTimeImmutable::createFromFormat('Y-m-d', $date);
-        if ($dt === false || $dt < new DateTimeImmutable('today')) {
-            return [];
-        }
-        $weekday = (int) $dt->format('N'); // 1 = E hënë ... 7 = E diel
-        $hours = Database::one(
-            'SELECT OraNises, OraMbarimit FROM Disponueshmeria WHERE ID_Mjeshtri = ? AND DitaJaves = ? AND Aktive = 1',
-            [$craftsmanId, $weekday]
-        );
-        if ($hours === null) {
-            return [];
-        }
-        $booked = array_column(Database::query(
-            "SELECT TIME_FORMAT(OraRezervimit, '%H:%i') AS Ora FROM Rezervimet
-             WHERE ID_Mjeshtri = ? AND DataRezervimit = ? AND Statusi IN ('Në pritje', 'Pranuar', 'Në proces')",
-            [$craftsmanId, $date]
-        ), 'Ora');
-
-        $slots = [];
-        $start = strtotime($date . ' ' . $hours['OraNises']);
-        $end = strtotime($date . ' ' . $hours['OraMbarimit']);
-        for ($t = $start; $t + 3600 <= $end; $t += 3600) {
-            $hhmm = date('H:i', $t);
-            $slots[] = ['ora' => $hhmm, 'lire' => !in_array($hhmm, $booked, true)];
-        }
-        return $slots;
-    }
-
-    /** Numërimi sipas statusit për kartat e përmbledhjes. */
-    public static function countByStatus(array $rows): array
-    {
-        $counts = array_fill_keys(self::STATUSES, 0);
-        foreach ($rows as $row) {
-            $counts[$row['Statusi']] = ($counts[$row['Statusi']] ?? 0) + 1;
-        }
-        return $counts;
     }
 }

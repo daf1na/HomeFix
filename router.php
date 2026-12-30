@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * HOMEFIX - Router për serverin e integruar të PHP-së (php -S 127.0.0.1:8080 router.php).
+ * HOMEFIX - Router për serverin e integruar të PHP-së (php -S 127.0.0.1:8080 -t public router.php).
  * Zbaton të njëjtat rregulla sigurie dhe URL-sh të pastra si .htaccess në Apache/XAMPP.
  */
 

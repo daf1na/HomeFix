@@ -1,10 +1,14 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Kalendari i mjeshtrit: orari javor i punës dhe rezervimet e 14 ditëve të ardhshme.
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_CRAFTSMAN);
 $userId = (int) Auth::id();
+// Faqja punon mbi profilin profesional të mjeshtrit të kyçur
 $profile = Craftsmen::profileByUserId($userId);
 if ($profile === null) {
     abortWith(404, t('Profili juaj profesional nuk u gjet.'));
@@ -14,6 +18,7 @@ $pageTitle = t('Kalendari');
 $layout = 'panel';
 $weekdays = weekdays();
 
+// Ruajtja e orarit: orët validohen vetëm për ditët aktive
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     try {
         $input = $_POST['dita'] ?? [];
@@ -40,6 +45,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     redirect('mjeshter/kalendari.php');
 }
 
+// Orari i ruajtur, i indeksuar sipas ditës (1 = e hënë)
 $availability = [];
 foreach (Craftsmen::availability($cid) as $a) {
     $availability[(int) $a['DitaJaves']] = $a;
@@ -64,6 +70,7 @@ include ROOT_PATH . '/includes/header.php';
 </div>
 
 <div class="row g-4">
+    <!-- Orari javor -->
     <div class="col-xl-5">
         <div class="hf-card hf-card-pad hf-side-box">
             <h2 class="h5 mb-3"><i class="bi bi-clock-history text-teal"></i> <?= e(t('Orari javor')) ?></h2>
@@ -90,6 +97,7 @@ include ROOT_PATH . '/includes/header.php';
         </div>
     </div>
 
+    <!-- Rezervimet e 14 ditëve -->
     <div class="col-xl-7">
         <div class="hf-card hf-card-pad">
             <h2 class="h5 mb-3"><?= e(t('14 ditët e ardhshme')) ?></h2>

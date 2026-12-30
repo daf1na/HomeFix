@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Rezervimet e klientit: lista, anulimi, konfirmimi .txt dhe vlerësimet (?tab=vleresimet).
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_CLIENT);
@@ -49,6 +52,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     redirect('klient/rezervimet.php' . ($tab === 'vleresimet' ? '?tab=vleresimet' : ''));
 }
 
+// Skeda, filtri i statusit dhe të dhënat e faqes
 $tab = (string) (filter_input(INPUT_GET, 'tab', FILTER_UNSAFE_RAW) ?? 'rezervimet');
 $statusFilter = (string) (filter_input(INPUT_GET, 'statusi', FILTER_UNSAFE_RAW) ?? '');
 if (!in_array($statusFilter, Bookings::STATUSES, true)) {
@@ -69,12 +73,14 @@ include ROOT_PATH . '/includes/header.php';
     <a class="btn btn-hf-primary" href="<?= e(url('kerko.php')) ?>"><i class="bi bi-plus-lg"></i> <?= e(t('Rezervim i ri')) ?></a>
 </div>
 
+<!-- Skedat -->
 <ul class="nav hf-tabs mb-4" role="tablist">
     <li class="nav-item"><a class="nav-link <?= $tab !== 'vleresimet' ? 'active' : '' ?>" href="<?= e(url('klient/rezervimet.php')) ?>"><?= e(t('Rezervimet ({n})', ['n' => count($bookings)])) ?></a></li>
     <li class="nav-item"><a class="nav-link <?= $tab === 'vleresimet' ? 'active' : '' ?>" href="<?= e(url('klient/rezervimet.php?tab=vleresimet')) ?>" id="vleresimet"><?= e(t('Vlerësimet ({n} në pritje)', ['n' => count($awaiting)])) ?></a></li>
 </ul>
 
 <?php if ($tab !== 'vleresimet'): ?>
+    <!-- Skeda: rezervimet (statuset dhe tabela) -->
     <div class="d-flex flex-wrap gap-2 mb-3">
         <a class="btn btn-sm <?= $statusFilter === '' ? 'btn-hf-navy' : 'btn-hf-outline' ?>" href="<?= e(url('klient/rezervimet.php')) ?>"><?= e(t('Të gjitha')) ?></a>
         <?php foreach (Bookings::STATUSES as $st): ?>
@@ -123,6 +129,7 @@ include ROOT_PATH . '/includes/header.php';
         <?php endif; ?>
     </div>
 <?php else: ?>
+    <!-- Skeda: vlerësimet (në pritje dhe të shkruara) -->
     <div class="row g-4">
         <div class="col-lg-6">
             <h3 class="h5 mb-3"><?= e(t('Lini vlerësimin')) ?></h3>

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Mesazhet (të përbashkëta për klientët, mjeshtrat dhe administratorin).
+ * HOMEFIX - Mesazhet (të përbashkëta për klientët, mjeshtrat dhe administratorin).
  * Administratori ka edhe skedën e mesazheve nga formulari publik i kontaktit (Kontaktet).
  */
 require_once dirname(__DIR__) . '/config/bootstrap.php';
@@ -15,6 +15,7 @@ $layout = 'panel';
 $with = (int) (filter_input(INPUT_GET, 'with', FILTER_VALIDATE_INT) ?: 0);
 $tab = (string) (filter_input(INPUT_GET, 'tab', FILTER_UNSAFE_RAW) ?? 'bisedat');
 
+// Veprimet POST: kontakt_lexo dhe kontakt_fshi (admin), send (të gjithë)
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = (string) ($_POST['action'] ?? 'send');
     try {
@@ -28,6 +29,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             flash('success', 'Mesazhi i kontaktit u fshi.');
             redirect('mesazhet.php?tab=kontaktet');
         }
+        // Dërgimi i mesazhit, vetëm mes roleve të lejuara (Social::canMessage)
         $to = (int) ($_POST['to'] ?? 0);
         $target = Social::user($to);
         if (!$target || !Social::canMessage($role, (string) $target['Roli'])) {
@@ -41,11 +43,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
+// Lista e bisedave dhe përdoruesit me të cilët mund të fillohet bisedë
 $contacts = Social::contacts($me);
 $messageable = Social::messageableUsers($me, $role);
 $partner = null;
 $thread = [];
 $lastId = 0;
+// Biseda e hapur; $lastId përdoret nga polling-u AJAX për mesazhet e reja
 if ($with > 0) {
     $partner = Social::user($with);
     if ($partner === null || $with === $me || !Social::canMessage($role, (string) $partner['Roli'])) {
@@ -57,6 +61,7 @@ if ($with > 0) {
         $lastId = max($lastId, (int) $m['ID_Mesazhi']);
     }
 }
+// Pamjet e administratorit: të gjitha mesazhet dhe formulari publik i kontaktit
 $allMessages = ($role === Auth::ROLE_ADMIN && $with === 0 && $tab !== 'kontaktet') ? Social::allMessages(100) : [];
 $publicContacts = ($role === Auth::ROLE_ADMIN) ? Admin::contacts() : [];
 $unreadContacts = count(array_filter($publicContacts, static fn(array $c): bool => $c['Statusi'] === 'E re'));
@@ -64,6 +69,7 @@ $unreadContacts = count(array_filter($publicContacts, static fn(array $c): bool 
 include ROOT_PATH . '/includes/header.php';
 ?>
 
+<!-- Titulli dhe fillimi i një bisede të re -->
 <div class="hf-page-head">
     <div>
         <h2><?= e(t('Mesazhet')) ?></h2>
@@ -85,6 +91,7 @@ include ROOT_PATH . '/includes/header.php';
 </div>
 
 <?php if ($role === Auth::ROLE_ADMIN): ?>
+    <!-- Skedat e administratorit -->
     <ul class="nav hf-tabs mb-4">
         <li class="nav-item"><a class="nav-link <?= $tab !== 'kontaktet' ? 'active' : '' ?>" href="<?= e(url('mesazhet.php')) ?>"><?= e(t('Bisedat & monitorimi')) ?></a></li>
         <li class="nav-item"><a class="nav-link <?= $tab === 'kontaktet' ? 'active' : '' ?>" href="<?= e(url('mesazhet.php?tab=kontaktet')) ?>"><?= e(t('Formulari i kontaktit ({n} të reja)', ['n' => $unreadContacts])) ?></a></li>
@@ -92,6 +99,7 @@ include ROOT_PATH . '/includes/header.php';
 <?php endif; ?>
 
 <?php if ($role === Auth::ROLE_ADMIN && $tab === 'kontaktet'): ?>
+    <!-- Mesazhet nga formulari i kontaktit -->
     <div class="hf-card overflow-hidden">
         <div class="hf-table-wrap">
             <table class="table hf-table align-middle mb-0">
@@ -132,6 +140,7 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 <?php else: ?>
 <div class="row g-4">
+    <!-- Lista e bisedave -->
     <div class="col-lg-4 col-xl-3">
         <div class="hf-card p-3">
             <h3 class="h6 fw-bold text-navy px-2 mb-2"><?= e(t('Bisedat e mia')) ?></h3>
@@ -154,6 +163,7 @@ include ROOT_PATH . '/includes/header.php';
         </div>
     </div>
 
+    <!-- Biseda e hapur, pamja e administratorit ose gjendja bosh -->
     <div class="col-lg-8 col-xl-9">
         <?php if ($partner): ?>
             <div class="hf-card overflow-hidden">

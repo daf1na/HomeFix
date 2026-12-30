@@ -25,31 +25,39 @@ final class Auth
         'message.send'    => [self::ROLE_CLIENT, self::ROLE_CRAFTSMAN, self::ROLE_ADMIN],
     ];
 
+    /* ---------------- Përdoruesi aktual ---------------- */
+
+    /** Të dhënat e përdoruesit të kyçur nga sesioni, ose null. */
     public static function user(): ?array
     {
         return $_SESSION['user'] ?? null;
     }
 
+    /** A është dikush i kyçur? */
     public static function check(): bool
     {
         return self::user() !== null;
     }
 
+    /** ID-ja e përdoruesit të kyçur, ose null. */
     public static function id(): ?int
     {
         return isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null;
     }
 
+    /** Kodi i rolit (klient, mjeshter, admin), ose null për vizitorët. */
     public static function role(): ?string
     {
         return $_SESSION['user']['roli'] ?? null;
     }
 
+    /** A ka përdoruesi njërin nga rolet e dhëna? */
     public static function isRole(string ...$roles): bool
     {
         return in_array(self::role(), $roles, true);
     }
 
+    /** A e lejon roli aktual veprimin (shih PERMISSIONS)? Leja e panjohur kthen false. */
     public static function can(string $permission): bool
     {
         return self::isRole(...(self::PERMISSIONS[$permission] ?? []));
@@ -65,6 +73,8 @@ final class Auth
             default              => 'kycu.php',
         };
     }
+
+    /* ---------------- Kyçja dhe dalja ---------------- */
 
     /**
      * Verifikon kredencialet. Kthen ['ok' => bool, 'message' => string].
@@ -84,6 +94,7 @@ final class Auth
             Logger::warning('Kyçje e bllokuar (llogari e pezulluar)', ['user_id' => $row['ID_Perdoruesi']]);
             return ['ok' => false, 'message' => t('Llogaria juaj është pezulluar. Kontaktoni administratorin.')];
         }
+        // Rifreskon hash-in kur PHP ndryshon algoritmin ose koston e parazgjedhur
         if (password_needs_rehash((string) $row['Fjalekalimi'], PASSWORD_DEFAULT)) {
             Database::execute('UPDATE Perdoruesit SET Fjalekalimi = ? WHERE ID_Perdoruesi = ?', [
                 password_hash($password, PASSWORD_DEFAULT), $row['ID_Perdoruesi'],
@@ -126,6 +137,8 @@ final class Auth
         Security::startSession();
     }
 
+    /* ---------------- Mbrojtja e faqeve ---------------- */
+
     /** Kërkon kyçje; përndryshe ridrejton te kycu.php. */
     public static function requireLogin(): void
     {
@@ -145,6 +158,8 @@ final class Auth
             abortWith(403, t('Nuk keni leje për të hyrë në këtë faqe.'));
         }
     }
+
+    /* ---------------- Remember-me ("Më mbaj të kyçur") ---------------- */
 
     /** Krijon token remember-me (selector + validator) dhe e ruan si hash në DB. */
     public static function rememberMe(int $userId): void
@@ -195,6 +210,8 @@ final class Auth
             setcookie('hf_remember', '', ['expires' => time() - 3600, 'path' => '/', 'httponly' => true, 'samesite' => Security::sameSite(), 'secure' => Security::isHttps()]);
         }
     }
+
+    /* ---------------- Auditimi ---------------- */
 
     /**
      * Lidh përdoruesin aktual me sesionin e DB-së (përdoret nga triggerët e historikut).

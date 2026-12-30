@@ -1,10 +1,14 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Statistikat e mjeshtrit: grafikët e 6 muajve, vlerësimet dhe shërbimet më të kërkuara.
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_CRAFTSMAN);
 $userId = (int) Auth::id();
+// Faqja punon mbi profilin profesional të mjeshtrit të kyçur
 $profile = Craftsmen::profileByUserId($userId);
 if ($profile === null) {
     abortWith(404, t('Profili juaj profesional nuk u gjet.'));
@@ -13,6 +17,7 @@ $cid = (int) $profile['ID_Mjeshtri'];
 $pageTitle = t('Statistikat');
 $layout = 'panel';
 
+// Të dhënat nga procedura sp_statistikat_mjeshtri
 $stats = Craftsmen::stats($cid);
 $t = $stats['totali'];
 $reviews = Craftsmen::reviews($cid, 50);
@@ -40,9 +45,11 @@ for ($i = 5; $i >= 0; $i--) {
     $earnings[] = (float) ($monthlyMap[$key]['TeArdhurat'] ?? 0);
 }
 
+// Shërbimet sipas numrit të punëve të përfunduara
 $serviceLabels = array_map('td', array_column($stats['sherbime'], 'Sherbimi'));
 $serviceCounts = array_map('intval', array_column($stats['sherbime'], 'Numri'));
 
+// Grafikët Chart.js: mujori, vlerësimet dhe shërbimet
 $extraScripts = '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
   if (window.Chart) {
@@ -78,6 +85,7 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 </div>
 
+<!-- Kartelat e statistikave -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-collection', (string) $t['Totali'], 'Rezervime totale', '') ?></div>
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-check2-all', (string) $t['Perfunduara'], 'Punë të përfunduara', 'green') ?></div>
@@ -85,11 +93,13 @@ include ROOT_PATH . '/includes/header.php';
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-cash-coin', money($t['TeArdhurat']), 'Të ardhura totale', 'navy') ?></div>
 </div>
 
+<!-- Grafikët: performanca mujore dhe vlerësimet -->
 <div class="row g-4 mb-4">
     <div class="col-xl-8"><div class="hf-card hf-card-pad h-100 reveal"><h3 class="h5 mb-3"><?= e(t('Rezervimet dhe të ardhurat (6 muaj)')) ?></h3><div class="hf-chart-box"><canvas id="monthlyChart" role="img" aria-label="<?= e(t('Grafiku mujor')) ?>"></canvas></div></div></div>
     <div class="col-xl-4"><div class="hf-card hf-card-pad h-100 reveal"><h3 class="h5 mb-3"><?= e(t('Shpërndarja e vlerësimeve')) ?></h3><div class="hf-chart-box"><canvas id="ratingChart" role="img" aria-label="<?= e(t('Shpërndarja e yjeve')) ?>"></canvas></div></div></div>
 </div>
 
+<!-- Shërbimet më të kërkuara dhe statuset -->
 <div class="row g-4 mb-4">
     <div class="col-xl-6">
         <div class="hf-card hf-card-pad h-100 reveal">
@@ -113,6 +123,7 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 </div>
 
+<!-- Vlerësimet e klientëve -->
 <div class="hf-card hf-card-pad reveal" id="vleresimet">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h3 class="h5 mb-0"><i class="bi bi-star text-teal"></i> <?= e(t('Vlerësimet e klientëve')) ?></h3>

@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 final class Settings
 {
+    /** Vlerat e lexuara gjatë kësaj kërkese. */
     private static ?array $cache = null;
 
     /** Vlerat e paracaktuara kur nuk ka ende konfigurim të ruajtur. */
@@ -25,6 +26,7 @@ final class Settings
         ];
     }
 
+    /** Rruga e skedarit JSON. */
     private static function file(): string
     {
         return (string) config('paths.storage') . '/settings.json';
@@ -52,6 +54,7 @@ final class Settings
         return self::$cache = $values;
     }
 
+    /** Vlera e një cilësimi. */
     public static function get(string $key, string $default = ''): string
     {
         return self::all()[$key] ?? $default;

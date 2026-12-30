@@ -1,10 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - SmartMatch: klienti përshkruan problemin me fjalët e veta dhe
+ * merr mjeshtrat më të përshtatshëm, të renditur me pikë (shih models/SmartMatch.php).
+ */
 require_once dirname(__DIR__) . '/config/bootstrap.php';
 
 $pageTitle = t('SmartMatch');
 $cities = array_values(array_unique(array_merge(allCities(), Craftsmen::cities())));
+// Shembuj që plotësojnë fushën e tekstit me një klikim
 $examples = array_map('t', [
     'Më duhet një hidraulik në Prishtinë për rrjedhjen e ujit në banjë.',
     'Kam nevojë për një elektricist në Prizren për të instaluar prizat e reja.',
@@ -16,6 +21,7 @@ $city = '';
 $errors = [];
 $run = null;
 
+// Validimi i tekstit dhe ekzekutimi i analizës
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $text = trim((string) ($_POST['pershkrimi'] ?? ''));
     $city = (string) ($_POST['qyteti'] ?? '');
@@ -43,6 +49,7 @@ $role = Auth::role();
 include ROOT_PATH . '/includes/header.php';
 ?>
 
+<!-- ============ HEADER ============ -->
 <section class="hf-hero py-5" style="padding-bottom:30px!important">
     <div class="container-xxl">
         <div class="row g-4 align-items-center">
@@ -65,8 +72,10 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 </section>
 
+<!-- ============ FORMULARI DHE REZULTATET ============ -->
 <div class="container-xxl pt-4 pb-5">
     <div class="row g-4">
+        <!-- Përshkrimi i problemit -->
         <div class="col-lg-5">
             <form method="post" action="<?= e(url('smartmatch.php')) ?>" class="hf-card hf-card-pad hf-side-box" novalidate>
                 <?= Security::csrfField() ?>
@@ -87,6 +96,7 @@ include ROOT_PATH . '/includes/header.php';
             </form>
         </div>
 
+        <!-- Analiza dhe mjeshtrat e propozuar -->
         <div class="col-lg-7">
             <?php if ($run === null): ?>
                 <?= emptyState('bi-cpu', 'Gati për analizë', 'Shkruani problemin tuaj dhe klikoni “Gjej mjeshtrin më të mirë”.') ?>

@@ -8,8 +8,12 @@ declare(strict_types=1);
  */
 final class Database
 {
+    /** Lidhja e vetme e kërkesës; krijohet kur përdoret për herë të parë. */
     private static ?PDO $pdo = null;
 
+    /* ---------------- Lidhja ---------------- */
+
+    /** Kthen lidhjen PDO (e hap herën e parë, me zonën kohore të PHP-së). */
     public static function pdo(): PDO
     {
         if (self::$pdo !== null) {
@@ -31,7 +35,9 @@ final class Database
         return self::$pdo;
     }
 
-    /** Të gjitha rreshtat. */
+    /* ---------------- Pyetjet ---------------- */
+
+    /** Të gjithë rreshtat. */
     public static function query(string $sql, array $params = []): array
     {
         return self::guard(static function () use ($sql, $params): array {
@@ -78,6 +84,8 @@ final class Database
         });
     }
 
+    /* ---------------- Procedurat e ruajtura ---------------- */
+
     /** Thirr një procedurë të ruajtur dhe kthen rreshtat e rezultatit të parë. */
     public static function call(string $procedure, array $params = []): array
     {
@@ -123,6 +131,8 @@ final class Database
         return self::value("SELECT @{$outVar}");
     }
 
+    /* ---------------- Transaksionet ---------------- */
+
     /** Transaksion me rikthim automatik në rast gabimi. */
     public static function transaction(callable $callback): mixed
     {
@@ -145,6 +155,9 @@ final class Database
         }
     }
 
+    /* ---------------- Ndihmës dhe gabimet ---------------- */
+
+    /** Lidh parametrat (?) sipas tipit të vlerës: numër, null ose tekst. */
     private static function bind(PDOStatement $stmt, array $params): void
     {
         foreach (array_values($params) as $index => $value) {

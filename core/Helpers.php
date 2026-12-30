@@ -10,6 +10,8 @@ class AppException extends RuntimeException
 {
 }
 
+/* ---------------- Konfigurimi dhe URL-të ---------------- */
+
 /**
  * Lexon konfigurimin me notacion me pika, p.sh. config('db.host').
  */
@@ -37,6 +39,8 @@ function url(string $path = ''): string
     }
     return $base . '/' . ltrim($path, '/');
 }
+
+/* ---------------- Dalja, ridrejtimi dhe mesazhet flash ---------------- */
 
 /** Escape për daljen HTML (ndalon XSS). */
 function e(mixed $value): string
@@ -70,6 +74,8 @@ function getFlashes(): array
     return $messages;
 }
 
+/* ---------------- Përkthimi ---------------- */
+
 /** Përkthen tekstin e ndërfaqes (shqip → gjuha aktive). Shih Language::translate(). */
 function t(string $text, array $vars = []): string
 {
@@ -87,6 +93,8 @@ function td(?string $text): string
 {
     return Language::translateData($text);
 }
+
+/* ---------------- Formatimi: numrat, çmimet dhe datat ---------------- */
 
 /** Numër dhjetor sipas gjuhës: 4,8 (shqip) / 4.8 (anglisht). */
 function decimal(float|int|string|null $value, int $decimals = 1): string
@@ -145,6 +153,8 @@ function timeAgo(string $datetime): string
     return formatDate($datetime);
 }
 
+/* ---------------- Pamja: statuset, yjet, qytetet, logoja ---------------- */
+
 /** Klasa CSS për statusin e rezervimit. */
 function statusClass(string $status): string
 {
@@ -197,6 +207,8 @@ function logo(bool $light = false): string
         . '<span class="hf-logo-word" style="color:' . $wordColor . '">HOME<b>FIX</b></span></a>';
 }
 
+/* ---------------- Leximi i kërkesës ---------------- */
+
 /** Lexon të dhënat e POST me filter_input_array (FILTER_DEFAULT + trim). */
 function postData(array $spec): array
 {
@@ -216,13 +228,19 @@ function getParam(string $key, int $filter = FILTER_DEFAULT, mixed $options = nu
     return $value ?? null;
 }
 
+/* ---------------- Validimi ---------------- */
+
 /**
  * Validimi i formularëve. Etiketat jepen në shqip dhe përkthehen bashkë me mesazhin.
+ * Rregullat zinxhirohen dhe për çdo fushë mbahet gabimi i fundit. email(), phone() dhe length() i lejojnë
+ * vlerat bosh: përdorni required() kur fusha është e detyrueshme.
  */
 final class Validator
 {
+    /** @var array<string, string> fusha => mesazhi */
     private array $errors = [];
 
+    /** Fusha nuk mund të jetë bosh. */
     public function required(string $field, mixed $value, string $label): self
     {
         if ($value === null || (is_string($value) && trim($value) === '')) {
@@ -231,6 +249,7 @@ final class Validator
         return $this;
     }
 
+    /** Format i saktë email-i. */
     public function email(string $field, ?string $value, string $label = 'Email'): self
     {
         if ($value !== null && $value !== '' && filter_var($value, FILTER_VALIDATE_EMAIL) === false) {
@@ -239,6 +258,7 @@ final class Validator
         return $this;
     }
 
+    /** Gjatësia e tekstit mes $min dhe $max karaktereve. */
     public function length(string $field, ?string $value, string $label, int $min, int $max): self
     {
         $len = mb_strlen((string) $value);
@@ -248,6 +268,7 @@ final class Validator
         return $this;
     }
 
+    /** Numër telefoni: + opsional, shifra, hapësira, kllapa dhe viza (6–25 karaktere). */
     public function phone(string $field, ?string $value): self
     {
         if ($value !== null && $value !== '' && !preg_match('/^\+?[0-9 ()\-]{6,25}$/', $value)) {
@@ -256,6 +277,7 @@ final class Validator
         return $this;
     }
 
+    /** Të paktën 8 karaktere, me shkronja dhe numra. */
     public function password(string $field, ?string $value): self
     {
         if ($value === null || strlen($value) < 8) {
@@ -266,6 +288,7 @@ final class Validator
         return $this;
     }
 
+    /** Numër i detyrueshëm mes $min dhe $max. */
     public function number(string $field, mixed $value, string $label, float $min, float $max): self
     {
         if ($value === null || $value === '' || !is_numeric($value) || (float) $value < $min || (float) $value > $max) {
@@ -274,6 +297,7 @@ final class Validator
         return $this;
     }
 
+    /** Vlera duhet të jetë në listë (krahasim i rreptë, edhe tipi). */
     public function inList(string $field, mixed $value, array $allowed, string $label): self
     {
         if (!in_array($value, $allowed, true)) {
@@ -294,6 +318,7 @@ final class Validator
         return $this;
     }
 
+    /** Ora në formatin HH:MM (24 orë). */
     public function time(string $field, ?string $value, string $label = 'Ora'): self
     {
         if ($value === null || !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $value)) {
@@ -302,6 +327,7 @@ final class Validator
         return $this;
     }
 
+    /** Rregull i lirë: gabim kur $condition është false. */
     public function custom(string $field, bool $condition, string $message): self
     {
         if (!$condition) {
@@ -310,21 +336,26 @@ final class Validator
         return $this;
     }
 
+    /** A kaluan të gjitha rregullat? */
     public function passes(): bool
     {
         return $this->errors === [];
     }
 
+    /** Të gjitha gabimet sipas fushës. */
     public function errors(): array
     {
         return $this->errors;
     }
 
+    /** Gabimi i parë, ose tekst bosh. */
     public function first(): string
     {
         return $this->errors ? array_values($this->errors)[0] : '';
     }
 }
+
+/* ---------------- Gabimet ---------------- */
 
 /** Faqja e gabimit (404 / 403 / 419 / 500). $message jepet i përkthyer nga thirrësi. */
 function abortWith(int $code, string $message): never
@@ -347,6 +378,7 @@ function abortWith(int $code, string $message): never
 /** Trajtuesi global i gabimeve të pakapura. */
 final class Helpers
 {
+    /** Regjistron gabimin në log dhe shfaq faqen 500; detajet teknike vetëm me APP_DEBUG. */
     public static function handleUncaught(Throwable $e): void
     {
         Logger::error('Gabim i paparashikuar: ' . $e->getMessage(), [

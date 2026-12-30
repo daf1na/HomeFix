@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * API (AJAX) - Kërkimi i mjeshtrave. Kthen JSON me HTML-në e rezultateve.
+ * HOMEFIX - API (AJAX): kërkimi i mjeshtrave. Kthen JSON me HTML-në e rezultateve.
  * GET /api/kerko.php?kategoria=2&qyteti=Prishtinë&page=1 ...
  */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
@@ -10,10 +10,12 @@ require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 header('Content-Type: application/json; charset=utf-8');
 
 try {
+    // Butoni "Pastro" fshin preferencat e ruajtura
     if (!empty($_GET['clear'])) {
         Security::clearPreferences();
     }
     $filters = searchFiltersFromRequest();
+    // Përndryshe filtrat kryesorë ruhen në cookie-n e enkriptuar hf_pref (vetëm me pëlqim)
     if (empty($_GET['clear']) && ($filters['qyteti'] !== '' || $filters['renditja'] !== '' || $filters['kategoria'] > 0)) {
         $slug = '';
         if ($filters['kategoria'] > 0) {
@@ -26,6 +28,7 @@ try {
         }
         Security::savePreferences(['kategoria' => $slug, 'qyteti' => $filters['qyteti'], 'renditja' => $filters['renditja']]);
     }
+    // Rezultatet dhe HTML-ja e gatshme për #results
     $result = Craftsmen::search($filters, (int) $filters['page']);
     $favIds = Auth::can('favorite.manage') ? Social::favoriteIds((int) Auth::id()) : [];
     $query = array_filter($filters, static fn($k): bool => $k !== 'page', ARRAY_FILTER_USE_KEY);

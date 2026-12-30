@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Cilësimet e platformës (admin): kontakti publik, rrjetet sociale,
+ * gjendja e sistemit dhe mirëmbajtja. Vlerat ruhen nga klasa Settings.
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_ADMIN);
@@ -9,6 +13,7 @@ $layout = 'panel';
 $errors = [];
 $form = Settings::all();
 
+// Veprimet POST: ruaj, rivendos, pastro
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = (string) ($_POST['action'] ?? '');
     try {
@@ -27,6 +32,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ->required('telefoni', $form['telefoni'], 'Telefoni')->phone('telefoni', $form['telefoni'])
                 ->required('email', $form['email'], 'Email')->email('email', $form['email'])
                 ->required('orari', $form['orari'], 'Orari i punës')->length('orari', $form['orari'], 'Orari i punës', 3, 100);
+            // Lidhjet sociale: bosh (fshihet ikona) ose URL e plotë http(s)
             foreach (['facebook' => 'Facebook', 'instagram' => 'Instagram', 'linkedin' => 'LinkedIn', 'youtube' => 'YouTube'] as $net => $label) {
                 $url = $form[$net];
                 $valid = $url === '' || (mb_strlen($url) <= 200 && filter_var($url, FILTER_VALIDATE_URL) !== false && preg_match('#^https?://#i', $url) === 1);
@@ -55,6 +61,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
+// Të dhënat teknike për kartelën "Gjendja e sistemit"
 $info = Admin::systemInfo();
 
 include ROOT_PATH . '/includes/header.php';
@@ -73,6 +80,7 @@ include ROOT_PATH . '/includes/header.php';
 <?php endforeach; ?>
 
 <div class="row g-4">
+    <!-- Kontakti dhe rrjetet sociale -->
     <div class="col-xl-7">
         <form class="hf-card hf-card-pad mb-4" method="post" action="<?= e(url('admin/konfigurimi.php')) ?>" novalidate>
             <?= Security::csrfField() ?>
@@ -128,6 +136,7 @@ include ROOT_PATH . '/includes/header.php';
         <?php endif; ?>
     </div>
 
+    <!-- Gjendja e sistemit dhe mirëmbajtja -->
     <div class="col-xl-5">
         <div class="hf-card hf-card-pad mb-4">
             <h3 class="h5 mb-3"><i class="bi bi-cpu text-teal"></i> <?= e(t('Gjendja e sistemit')) ?></h3>

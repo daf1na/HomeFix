@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Raportet (admin): të ardhurat mujore, top mjeshtrat dhe eksportimi
+ * i rezervimeve në PDF ose CSV (storage/reports).
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_ADMIN);
@@ -8,6 +12,7 @@ $pageTitle = t('Raportet');
 $layout = 'panel';
 $reportsDir = ROOT_PATH . '/storage/reports';
 
+// Fshirja e një raporti: emri duhet të ndjekë formatin e raporteve dhe të jetë brenda dosjes
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'fshi') {
     $name = (string) ($_POST['report'] ?? '');
     if (preg_match('/^rezervimet-[0-9-]+\.(?:pdf|csv)$/', $name)) {
@@ -20,7 +25,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
     redirect('admin/raportet.php');
 }
 
-// Eksportimi i raportit CSV (krijim skedari me fopen/fputcsv)
+// Eksportimi i raportit: CSV për Excel ose PDF (parazgjedhja)
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'eksporto') {
     try {
         $file = ($_POST['format'] ?? 'pdf') === 'excel' ? Admin::exportBookingsCsv() : Admin::exportBookingsPdf();
@@ -48,12 +53,14 @@ if (is_dir($reportsDir)) {
 }
 usort($exports, static fn(array $a, array $b): int => $b['date'] <=> $a['date']);
 
+// Të dhënat e tabelave dhe të grafikut (muajt nga më i vjetri te më i riu)
 $monthly = Admin::monthlyReport();
 $top = Admin::topCraftsmen(10);
 $stats = Admin::stats();
 $t = $stats['totali'];
 $monthlyChart = array_reverse($monthly);
 
+// Grafiku Chart.js: të ardhurat mujore
 $extraScripts = '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
   if (window.Chart) {
@@ -81,6 +88,7 @@ include ROOT_PATH . '/includes/header.php';
     </form>
 </div>
 
+<!-- Kartelat e statistikave -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-calendar2-range', (string) $t['TotaliRezervimeve'], 'Rezervime gjithsej', '') ?></div>
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-check2-circle', (string) $t['TePerfunduara'], 'Të përfunduara', 'green') ?></div>
@@ -88,6 +96,7 @@ include ROOT_PATH . '/includes/header.php';
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-star-half', decimal((float) $t['VleresimiMesatar'], 2), 'Vlerësimi mesatar', 'orange') ?></div>
 </div>
 
+<!-- Grafiku dhe raportet e eksportuara -->
 <div class="row g-4 mb-4">
     <div class="col-xl-7"><div class="hf-card hf-card-pad h-100 reveal"><h3 class="h5 mb-3"><?= e(t('Të ardhurat mujore')) ?></h3><div class="hf-chart-box"><canvas id="incomeChart" role="img" aria-label="<?= e(t('Të ardhurat mujore')) ?>"></canvas></div></div></div>
     <div class="col-xl-5">
@@ -114,6 +123,7 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 </div>
 
+<!-- Tabelat: muajt dhe top mjeshtrat -->
 <div class="row g-4">
     <div class="col-xl-6">
         <div class="hf-card overflow-hidden h-100 reveal">

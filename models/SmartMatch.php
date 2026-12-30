@@ -14,6 +14,8 @@ declare(strict_types=1);
  */
 final class SmartMatch
 {
+    /* ---------------- Rregullat dhe peshat ---------------- */
+
     /** Fjalët kyçe me peshë për çdo kategori (normalizohen pa ë/ç, shkronja të vogla). */
     private const KEYWORDS = [
         'hidraulik'          => ['hidraulik' => 3, 'hidraul' => 2, 'rrjedhj' => 2, 'rrjedh' => 2, 'ujit' => 2, 'uji' => 2, 'uje' => 2, 'tubacion' => 2, 'lavaman' => 2, 'kanalizim' => 2, 'rubinet' => 2, 'sifon' => 2, 'bojler' => 2, 'wc' => 2, 'dush' => 1, 'banj' => 1, 'plumb' => 3, 'leak' => 2, 'pipe' => 2, 'water' => 2, 'drain' => 2, 'faucet' => 2, 'toilet' => 2, 'sink' => 2, 'boiler' => 2, 'shower' => 1, 'bathroom' => 1],
@@ -52,14 +54,18 @@ final class SmartMatch
         'qyteti'        => 10,
     ];
 
+    /* ---------------- Analiza e tekstit ---------------- */
+
     /** Hook për AI të jashtme: fn(string $text): array{kategoria_slug?:string, qyteti?:string} */
     private static $externalAnalyzer = null;
 
+    /** Vendos (ose heq me null) analizuesin e jashtëm që zëvendëson rregullat. */
     public static function setAnalyzer(?callable $analyzer): void
     {
         self::$externalAnalyzer = $analyzer;
     }
 
+    /** Shkronja të vogla pa ë/ç, që krahasimi të mos varet nga shkrimi. */
     public static function normalize(string $text): string
     {
         $text = mb_strtolower($text, 'UTF-8');
@@ -70,6 +76,7 @@ final class SmartMatch
     public static function analyze(string $text): array
     {
         if (self::$externalAnalyzer !== null) {
+            // Analizuesi i jashtëm, nëse është vendosur
             $external = (self::$externalAnalyzer)($text);
             $slug = $external['kategoria_slug'] ?? null;
             return [
@@ -80,6 +87,7 @@ final class SmartMatch
             ];
         }
 
+        // Kategoria: mblidhen peshat e fjalëve kyçe që gjenden në tekst; fiton shuma më e madhe
         $norm = self::normalize($text);
         $scores = [];
         $matched = [];
@@ -95,6 +103,7 @@ final class SmartMatch
         arsort($scores);
         $bestSlug = $scores === [] ? null : array_key_first($scores);
 
+        // Qyteti: alias-i i parë që gjendet në tekst
         $city = null;
         foreach (self::CITIES as $name => $aliases) {
             foreach ($aliases as $alias) {
@@ -114,6 +123,8 @@ final class SmartMatch
         ];
     }
 
+    /* ---------------- Kërkimi dhe renditja ---------------- */
+
     /**
      * Ekzekuton SmartMatch: analizë + kërkim + renditje.
      *
@@ -125,6 +136,7 @@ final class SmartMatch
         $city = $qytetiOverride ?: $analysis['qyteti'];
         $categoryId = $analysis['kategoria']['ID_Kategoria'] ?? 0;
 
+        // Kandidatët; nëse në qytet nuk ka asnjë, kërkohet pa filtrin e qytetit (fallback)
         $filters = ['kategoria' => $categoryId, 'qyteti' => $city, 'renditja' => ''];
         $candidates = Craftsmen::search($filters, 1, 40)['rows'];
         $fallback = false;
@@ -136,6 +148,7 @@ final class SmartMatch
             return ['analysis' => $analysis, 'results' => [], 'qyteti' => $city, 'fallback' => false];
         }
 
+        // Kufijtë e çmimit, për ta krahasuar secilin mjeshtër me të tjerët
         $prices = array_filter(array_map(static fn(array $c): float => (float) $c['CmimiNisjes'], $candidates));
         $minP = $prices ? min($prices) : 0.0;
         $maxP = $prices ? max($prices) : 0.0;
@@ -145,6 +158,7 @@ final class SmartMatch
             $parts = [];
             $reasons = [];
 
+            // Vlerësimi: 5 yje = 100 pikë
             $rating = (float) $c['VleresimiMesatar'];
             $parts['vleresim'] = $rating / 5 * 100;
             if ($rating >= 4.5) {
@@ -153,6 +167,7 @@ final class SmartMatch
                 $reasons[] = t('Vlerësim i mirë ({rating} / 5)', ['rating' => decimal($rating)]);
             }
 
+            // Çmimi: më i ulëti = 100, më i larti = 0; pa çmim = 50
             $price = (float) $c['CmimiNisjes'];
             $span = max($maxP - $minP, 1.0);
             $parts['cmim'] = $price > 0 ? (1 - ($price - $minP) / $span) * 100 : 50;
@@ -160,27 +175,32 @@ final class SmartMatch
                 $reasons[] = t('Çmim i konkurrueshëm (nga {price})', ['price' => money($price)]);
             }
 
+            // Përvoja: 15 vite ose më shumë = 100
             $years = (int) $c['PervojaVite'];
             $parts['pervoja'] = min($years, 15) / 15 * 100;
             if ($years >= 10) {
                 $reasons[] = t('Përvojë e gjatë ({n} vite)', ['n' => $years]);
             }
 
+            // Disponueshmëria: 100 nëse ka orar pune, përndryshe 0
             $parts['disponueshem'] = !empty($c['EshteDisponueshem']) ? 100 : 0;
             if (!empty($c['EshteDisponueshem'])) {
                 $reasons[] = t('Ka orar pune të disponueshëm');
             }
 
+            // Verifikimi: 100 i verifikuar, 40 i paverifikuar
             $parts['verifikuar'] = !empty($c['Verifikuar']) ? 100 : 40;
             if (!empty($c['Verifikuar'])) {
                 $reasons[] = t('Mjeshtër i verifikuar');
             }
 
+            // Qyteti: 100 i njëjti, 40 tjetër, 70 kur qyteti nuk dihet
             $parts['qyteti'] = ($city && $c['Qyteti'] === $city) ? 100 : ($city ? 40 : 70);
             if ($city && $c['Qyteti'] === $city) {
                 $reasons[] = t('Ndodhet në {city}', ['city' => $city]);
             }
 
+            // Shuma e peshuar (0–100)
             $total = 0.0;
             foreach (self::WEIGHTS as $key => $weight) {
                 $total += ($parts[$key] ?? 0) * $weight;
@@ -190,6 +210,7 @@ final class SmartMatch
             $results[] = $c + ['Pikët' => $score, 'Arsyet' => $reasons, 'Detajet' => $parts];
         }
 
+        // 6 mjeshtrat me më shumë pikë
         usort($results, static fn(array $a, array $b): int => $b['Pikët'] <=> $a['Pikët']);
 
         return ['analysis' => $analysis, 'results' => array_slice($results, 0, 6), 'qyteti' => $city, 'fallback' => $fallback];

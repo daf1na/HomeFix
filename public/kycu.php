@@ -1,8 +1,12 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Kyçja me email dhe fjalëkalim, me opsionin "Më mbaj të kyçur".
+ */
 require_once dirname(__DIR__) . '/config/bootstrap.php';
 
+// Përdoruesi i kyçur dërgohet direkt te paneli i vet
 if (Auth::check()) {
     redirect(Auth::homePath());
 }
@@ -36,6 +40,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     } else {
         $result = Auth::attempt($email, $password);
         if ($result['ok']) {
+            // Sukses: pastrohet numëruesi i gabimeve dhe hapet faqja e kërkuar
             unset($_SESSION['login_throttle']);
             if (!empty($_POST['remember'])) {
                 Auth::rememberMe((int) Auth::id());
@@ -43,6 +48,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             flash('success', t('Mirë se erdhët, {name}!', ['name' => Auth::user()['emri']]));
             redirect($safeRedirect !== '' ? $safeRedirect : Auth::homePath());
         }
+        // Dështim: numërohet përpjekja; pas 5 gabimeve bllokohet për 5 minuta
         $throttle['fails'] = (int) $throttle['fails'] + 1;
         if ($throttle['fails'] >= 5) {
             $throttle = ['fails' => 0, 'until' => time() + 300];
@@ -58,6 +64,7 @@ include ROOT_PATH . '/includes/header.php';
 <section class="hf-auth-wrap">
     <div class="container-xxl">
         <div class="row g-4 align-items-stretch justify-content-center">
+            <!-- Paneli anësor (vetëm në ekrane të mëdha) -->
             <div class="col-lg-5 d-none d-lg-block">
                 <div class="hf-auth-side h-100">
                     <img src="<?= e(url('assets/images/hero-craftsman.jpg')) ?>" alt="<?= e(t('Mjeshtër duke punuar në shtëpi')) ?>">
@@ -74,6 +81,7 @@ include ROOT_PATH . '/includes/header.php';
                 </div>
             </div>
 
+            <!-- Formulari i kyçjes -->
             <div class="col-md-8 col-lg-5">
                 <div class="hf-card hf-card-pad p-md-5">
                     <h1 class="h3 mb-1"><?= e(t('Kyçu')) ?></h1>

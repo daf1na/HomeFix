@@ -6,8 +6,11 @@ declare(strict_types=1);
  * Të gjitha përdoren nga faqet publike, paneli dhe API-ja (pa përsëritur kodin).
  */
 
+// Imazhet që shfaqen kur fotoja mungon
 const HF_FALLBACK_CRAFTSMAN = 'assets/images/fallback-craftsman.svg';
 const HF_FALLBACK_SERVICE = 'assets/images/fallback-service.svg';
+
+/* ---------------- Imazhet dhe avatari ---------------- */
 
 /** Imazh lokal me fallback nëse skedari mungon. */
 function imageSrc(?string $path, string $fallback = HF_FALLBACK_SERVICE): string
@@ -24,7 +27,7 @@ function imageSrc(?string $path, string $fallback = HF_FALLBACK_SERVICE): string
     return url($fallback);
 }
 
-/** Use an existing trade photo when a seeded portfolio image is missing. */
+/** Fotoja e portofolit; nëse skedari mungon, përdoret një foto e zanatit sipas kategorisë. */
 function portfolioImageSrc(?string $path, array $craftsman): string
 {
     if ($path !== null && $path !== '' && is_file(PUBLIC_PATH . '/' . $path)) {
@@ -102,6 +105,8 @@ function avatar(string $name, ?string $photo = null, string $size = ''): string
     return '<span class="hf-avatar ' . e($size) . '" aria-label="' . e($name) . '">' . e(initials($name)) . '</span>';
 }
 
+/* ---------------- Kartat ---------------- */
+
 /** Karta e mjeshtrit (përdoret në ballinë, kërkim, SmartMatch dhe të preferuarit). */
 function craftsmanCard(array $m, array $favoriteIds = [], ?string $userRole = null, ?string $reason = null): string
 {
@@ -151,6 +156,8 @@ function categoryCard(array $cat): string
         . '<h3>' . e(td((string) $cat['Emri'])) . '</h3><p>' . e(td((string) ($cat['Pershkrimi'] ?? ''))) . '</p></div></a>';
 }
 
+/* ---------------- Etiketat ---------------- */
+
 /** Badge për statusin e rezervimit (vlera ruhet në shqip në DB, shfaqet e përkthyer). */
 function statusBadge(string $status): string
 {
@@ -176,6 +183,8 @@ function roleLabel(string $role): string
         default    => t('Klient'),
     };
 }
+
+/* ---------------- Kërkimi dhe paginimi ---------------- */
 
 /** Paginimi me të njëjtat filtra (query string). */
 function pagination(int $page, int $pages, array $query = []): string
@@ -271,6 +280,8 @@ function searchResultsHtml(array $result, array $query, array $favIds, ?string $
     }
     return $html . pagination((int) $result['page'], (int) $result['pages'], $clean);
 }
+
+/* ---------------- Elementet e panelit ---------------- */
 
 /** Gjendje bosh (empty state) me ikonë. Tekstet jepen në shqip dhe përkthehen këtu. */
 function emptyState(string $icon, string $title, string $text = '', ?string $ctaHref = null, ?string $ctaLabel = null): string

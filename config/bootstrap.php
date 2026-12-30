@@ -7,6 +7,7 @@ declare(strict_types=1);
  * Demonstron: require_once, include_once, require (në config()), session, CSRF, auth dhe error handling.
  */
 
+// --- Rrugët kryesore ---
 if (!defined('ROOT_PATH')) {
     define('ROOT_PATH', dirname(__DIR__));
 }
@@ -35,6 +36,7 @@ require_once ROOT_PATH . '/models/Social.php';
 require_once ROOT_PATH . '/models/Admin.php';
 require_once ROOT_PATH . '/models/SmartMatch.php';
 
+// --- Koha, header-at dhe trajtimi i gabimeve ---
 date_default_timezone_set((string) config('app.timezone', 'Europe/Belgrade'));
 
 // Header-a bazë sigurie për përgjigjet PHP
@@ -54,9 +56,11 @@ set_error_handler(static function (int $severity, string $message, string $file,
     throw new ErrorException($message, 0, $severity, $file, $line);
 });
 
+// --- Kërkesa web: sesioni, gjuha, CSRF dhe rikthimi i kyçjes (renditja ka rëndësi) ---
 if (PHP_SAPI !== 'cli') {
     Security::startSession();
     Language::initialize();
+    // Përdoruesi pranoi vetëm cookie-t e nevojshme: hiqet cookie-ja e preferencave
     if (($_COOKIE['hf_cookie_consent'] ?? '') === 'necessary' && isset($_COOKIE['hf_pref'])) {
         Security::clearPreferences();
     }

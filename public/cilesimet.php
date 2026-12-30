@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Cilësimet e llogarisë (të gjitha rolet): profili, fjalëkalimi, preferencat (cookie) dhe sesionet.
+ * HOMEFIX - Cilësimet e llogarisë (të gjitha rolet): profili, fjalëkalimi, preferencat (cookie) dhe sesionet.
  */
 require_once dirname(__DIR__) . '/config/bootstrap.php';
 
@@ -12,6 +12,7 @@ $cities = allCities();
 $pageTitle = t('Cilësimet');
 $layout = 'panel';
 
+// Veprimet POST: profile, password, avatar, clear_prefs, logout_all
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = (string) ($_POST['action'] ?? '');
     try {
@@ -24,6 +25,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ->inList('qyteti', $d['qyteti'] ?? '', $cities, 'Qyteti')
                 ->passes() or throw new AppException(t('Të dhënat nuk janë të sakta. Kontrolloni fushat e kërkuara.'));
             Social::updateAccount($me, $d);
+            // Emri në sesion përditësohet që header-i ta shfaqë menjëherë
             $_SESSION['user']['emri'] = $d['emri'];
             $_SESSION['user']['mbiemri'] = $d['mbiemri'];
             flash('success', 'Profili juaj u përditësua me sukses.');
@@ -61,15 +63,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     } catch (AppException $e) {
         flash('danger', $e->getMessage());
     }
+    // Kthim te seksioni përkatës i faqes
     redirect('cilesimet.php' . ($action === 'password' ? '#siguria' : ($action === 'profile' ? '#profili' : '#cilesimet')));
 }
 
+// Të dhënat e faqes
 $user = Social::user($me);
 $prefs = Security::preferences();
 $rememberCount = (int) Database::value('SELECT COUNT(*) FROM RememberTokens WHERE ID_Perdoruesi = ? AND SkadonMe > NOW()', [$me]);
 $craftProfile = Auth::isRole(Auth::ROLE_CRAFTSMAN) ? Craftsmen::profileByUserId($me) : null;
 
-$accountData = $user; // header.php rishkruan $user me të dhënat e sesionit
+$accountData = $user; // Kopje rezervë: header.php përfshihet në të njëjtin scope
 include ROOT_PATH . '/includes/header.php';
 $user = $accountData;
 ?>
@@ -83,6 +87,7 @@ $user = $accountData;
 
 <div class="row g-4">
     <div class="col-xl-8">
+        <!-- Të dhënat personale -->
         <section class="hf-card hf-card-pad mb-4" id="profili">
             <h3 class="h5 mb-3"><i class="bi bi-person-circle text-teal"></i> <?= e(t('Të dhënat personale')) ?></h3>
             <form method="post" action="<?= e(url('cilesimet.php')) ?>" class="row g-3" novalidate>
@@ -125,6 +130,7 @@ $user = $accountData;
             </form>
         </section>
 
+        <!-- Ndryshimi i fjalëkalimit -->
         <section class="hf-card hf-card-pad mb-4" id="siguria">
             <h3 class="h5 mb-3"><i class="bi bi-shield-lock text-teal"></i> <?= e(t('Siguria e llogarisë')) ?></h3>
             <form method="post" action="<?= e(url('cilesimet.php')) ?>" class="row g-3" novalidate>
@@ -148,6 +154,7 @@ $user = $accountData;
     </div>
 
     <div class="col-xl-4">
+        <!-- Fotoja e profilit -->
         <section class="hf-card hf-card-pad mb-4 text-center">
             <h3 class="h5 mb-3 text-start"><i class="bi bi-camera text-teal"></i> <?= e(t('Fotoja e profilit')) ?></h3>
             <img id="avatarPreview" class="hf-upload-preview mx-auto mb-3" style="max-width:130px;border-radius:50%" src="<?= e(imageSrc($user['Avatari'] ?? null, HF_FALLBACK_CRAFTSMAN)) ?>" alt="<?= e(t('Fotoja e profilit')) ?>">
@@ -158,6 +165,7 @@ $user = $accountData;
                 <button class="btn btn-hf-outline btn-sm w-100" type="submit"><i class="bi bi-upload"></i> <?= e(t('Ngarko foton')) ?></button>
             </form>
         </section>
+        <!-- Preferencat e kërkimit (cookie) -->
         <section class="hf-card hf-card-pad mb-4" id="cilesimet">
             <h3 class="h5 mb-3"><i class="bi bi-cookie text-teal"></i> <?= e(t('Preferencat e kërkimit')) ?></h3>
             <p class="small text-secondary"><?= e(t('Ruhen si cookie e enkriptuar (AES-256-GCM) dhe nuk përmbajnë të dhëna personale.')) ?></p>
@@ -173,6 +181,7 @@ $user = $accountData;
             </form>
         </section>
 
+        <!-- Sesionet "Më mbaj të kyçur" -->
         <section class="hf-card hf-card-pad">
             <h3 class="h5 mb-3"><i class="bi bi-device-ssd text-teal"></i> <?= e(t('Sesionet e kyçura')) ?></h3>
             <p class="small text-secondary"><?= t('Keni {n} pajisje me “Më mbaj të kyçur”. Sesioni skadon automatikisht pas inaktivitetit.', ['n' => '<strong>' . (int) $rememberCount . '</strong>']) ?></p>

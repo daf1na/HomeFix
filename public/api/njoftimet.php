@@ -2,9 +2,10 @@
 declare(strict_types=1);
 
 /**
- * API (AJAX) e njoftimeve.
+ * HOMEFIX - API (AJAX) e njoftimeve.
  *  GET  ?action=list   → 10 njoftimet e fundit + numri i palexuarve
  *  GET  ?action=count  → vetëm numri i palexuarve
+ *  POST action=mark_one, id=ID → shënon një njoftim si të lexuar
  *  POST action=mark_all → shënon të gjitha si të lexuara
  */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
@@ -38,7 +39,7 @@ try {
         echo json_encode(['ok' => true, 'unread' => 0, 'message' => t('Njoftimet u shënuan si të lexuara.')], JSON_UNESCAPED_UNICODE);
         exit;
     }
-    // list
+    // list (veprimi i parazgjedhur)
     $items = array_map(static function (array $n): array {
         $n['Koha'] = timeAgo((string) $n['KrijuarMe']);
         // Njoftimet ruhen në shqip në DB; përkthehen sipas gjuhës së përdoruesit

@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Pasqyra e administratorit: statistikat, grafikët, aktiviteti i fundit
+ * dhe mjeshtrat që presin aprovim.
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_ADMIN);
@@ -18,6 +22,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
     redirect('admin/index.php');
 }
 
+// Të dhënat e pasqyrës
 $stats = Admin::stats();
 $t = $stats['totali'];
 $pending = Admin::pendingCraftsmen();
@@ -49,6 +54,7 @@ for ($i = 5; $i >= 0; $i--) {
 $catLabels = array_map('td', array_column($stats['kategori'], 'Kategoria'));
 $catValues = array_map('intval', array_column($stats['kategori'], 'Rezervime'));
 
+// Grafikët Chart.js: rezervimet mujore, regjistrimet dhe kategoritë
 $extraScripts = '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
   if (window.Chart) {
@@ -83,6 +89,7 @@ include ROOT_PATH . '/includes/header.php';
     <a class="btn btn-hf-outline" href="<?= e(url('admin/raportet.php')) ?>"><i class="bi bi-file-earmark-bar-graph"></i> <?= e(t('Raportet')) ?></a>
 </div>
 
+<!-- Lidhjet e shpejta -->
 <div class="hf-card hf-card-pad mb-4 reveal">
     <div class="d-flex flex-wrap align-items-center gap-2">
         <strong class="text-navy me-2"><i class="bi bi-lightning-charge text-teal"></i> <?= e(t('Veprime të shpejta')) ?></strong>
@@ -95,6 +102,7 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 </div>
 
+<!-- Kartelat e statistikave -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-people', (string) $t['TotaliPerdoruesve'], 'Përdorues gjithsej', '') ?></div>
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-person-workspace', (string) $t['MjeshtraAprovuar'], 'Mjeshtra të aprovuar', 'navy') ?></div>
@@ -106,11 +114,13 @@ include ROOT_PATH . '/includes/header.php';
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-clock-history', (string) $t['TotaliHistorikut'], 'Ndryshime në historik', 'green') ?></div>
 </div>
 
+<!-- Grafikët: rezervimet dhe kategoritë -->
 <div class="row g-4 mb-4">
     <div class="col-xl-8"><div class="hf-card hf-card-pad h-100 reveal"><h3 class="h5 mb-3"><?= e(t('Rezervimet mujore')) ?></h3><div class="hf-chart-box"><canvas id="bookingsChart" role="img" aria-label="<?= e(t('Rezervimet mujore')) ?>"></canvas></div></div></div>
     <div class="col-xl-4"><div class="hf-card hf-card-pad h-100 reveal"><h3 class="h5 mb-3"><?= e(t('Kategoritë më të kërkuara')) ?></h3><div class="hf-chart-box"><canvas id="catChart" role="img" aria-label="<?= e(t('Kategoritë')) ?>"></canvas></div></div></div>
 </div>
 
+<!-- Regjistrimet dhe aktiviteti i fundit -->
 <div class="row g-4 mb-4">
     <div class="col-xl-5"><div class="hf-card hf-card-pad h-100 reveal"><h3 class="h5 mb-3"><?= e(t('Regjistrimet e përdoruesve')) ?></h3><div class="hf-chart-box" style="height:250px"><canvas id="usersChart" role="img" aria-label="<?= e(t('Regjistrimet')) ?>"></canvas></div></div></div>
     <div class="col-xl-7">
@@ -134,6 +144,7 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 </div>
 
+<!-- Aprovimet në pritje dhe rezervimet e fundit -->
 <div class="row g-4">
     <div class="col-xl-5">
         <div class="hf-card hf-card-pad h-100 reveal">

@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Rezervimet dhe vlerësimet (admin), secila në skedën e vet (?tab=).
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_ADMIN);
@@ -8,6 +11,7 @@ $adminId = (int) Auth::id();
 $pageTitle = t('Rezervimet & Vlerësimet');
 $layout = 'panel';
 
+// Skeda dhe filtrat
 $tab = (string) (filter_input(INPUT_GET, 'tab', FILTER_UNSAFE_RAW) ?? 'rezervimet');
 $tab = $tab === 'vleresimet' ? 'vleresimet' : 'rezervimet';
 $statusFilter = (string) (filter_input(INPUT_GET, 'statusi', FILTER_UNSAFE_RAW) ?? '');
@@ -17,6 +21,7 @@ if (!in_array($statusFilter, Bookings::STATUSES, true)) {
 $q = mb_substr(trim((string) (filter_input(INPUT_GET, 'q', FILTER_UNSAFE_RAW) ?? '')), 0, 100);
 $back = 'admin/rezervimet.php?tab=' . $tab;
 
+// Veprimet POST: statusi, rez_fshi, vleresim_fshi
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = (string) ($_POST['action'] ?? '');
     try {
@@ -38,6 +43,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     redirect($back);
 }
 
+// Lista e filtruar, vlerësimet dhe numrat sipas statusit (pa filtra)
 $bookings = Bookings::all(['statusi' => $statusFilter, 'q' => $q]);
 $reviews = Admin::reviews();
 $counts = Bookings::countByStatus(Bookings::all([]));
@@ -53,12 +59,14 @@ include ROOT_PATH . '/includes/header.php';
     <a class="btn btn-hf-outline" href="<?= e(url('admin/raportet.php')) ?>"><i class="bi bi-download"></i> <?= e(t('Eksporto CSV')) ?></a>
 </div>
 
+<!-- Skedat -->
 <ul class="nav hf-tabs mb-4">
     <li class="nav-item"><a class="nav-link <?= $tab === 'rezervimet' ? 'active' : '' ?>" href="<?= e(url('admin/rezervimet.php')) ?>"><?= e(t('Rezervimet ({n})', ['n' => count($bookings)])) ?></a></li>
     <li class="nav-item"><a class="nav-link <?= $tab === 'vleresimet' ? 'active' : '' ?>" href="<?= e(url('admin/rezervimet.php?tab=vleresimet')) ?>"><?= e(t('Vlerësimet ({n})', ['n' => count($reviews)])) ?></a></li>
 </ul>
 
 <?php if ($tab === 'rezervimet'): ?>
+    <!-- Skeda: rezervimet (filtrat, statuset, tabela) -->
     <form class="row g-2 mb-3" method="get" action="<?= e(url('admin/rezervimet.php')) ?>">
         <div class="col-md-5"><input class="form-control" name="q" maxlength="100" value="<?= e($q) ?>" placeholder="<?= e(t('Kërko sipas kodit, klientit, mjeshtrit ose shërbimit')) ?>"></div>
         <div class="col-md-4">
@@ -113,6 +121,7 @@ include ROOT_PATH . '/includes/header.php';
         </div>
     </div>
 <?php else: ?>
+    <!-- Skeda: vlerësimet -->
     <div class="hf-card overflow-hidden reveal">
         <div class="hf-table-wrap">
             <table class="table hf-table align-middle mb-0">

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * API (AJAX) e mesazheve.
+ * HOMEFIX - API (AJAX) e mesazheve.
  *  GET  ?action=poll&with=ID&after=ID  → mesazhet e reja
  *  POST action=send, to=ID, message=...  → dërgon dhe kthen mesazhin e ri
  */
@@ -20,6 +20,7 @@ try {
     $me = (int) Auth::id();
     $action = (string) ($_REQUEST['action'] ?? '');
 
+    // poll: mesazhet më të reja se "after" në bisedën me "with"
     if ($action === 'poll') {
         $with = (int) ($_GET['with'] ?? 0);
         $after = (int) ($_GET['after'] ?? 0);
@@ -35,6 +36,7 @@ try {
         exit;
     }
 
+    // send: ruan mesazhin dhe e kthen të formatuar për shfaqje
     if ($action === 'send' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $to = (int) ($_POST['to'] ?? 0);
         $partner = Social::user($to);

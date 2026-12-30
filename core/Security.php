@@ -6,7 +6,9 @@ declare(strict_types=1);
  */
 final class Security
 {
-    private const REGENERATE_EVERY = 900; // 15 minuta
+    private const REGENERATE_EVERY = 900; // rigjenerimi i ID-së së sesionit: çdo 15 minuta
+
+    /* ---------------- HTTPS dhe SameSite ---------------- */
 
     /** Zbulon HTTPS edhe kur aplikacioni ndodhet pas një reverse proxy (X-Forwarded-Proto). */
     public static function isHttps(): bool
@@ -41,6 +43,8 @@ final class Security
         return $configured;
     }
 
+    /* ---------------- Sesioni ---------------- */
+
     /**
      * Nis sesionin me cookie të sigurt, kontrollon skadimin (timeout) dhe rigjeneron ID-në.
      */
@@ -61,6 +65,7 @@ final class Security
         ]);
         session_start();
 
+        // Skadimi pas inaktivitetit: sesioni fshihet dhe përdoruesi njoftohet
         $now = time();
         $timeout = (int) config('app.session_timeout', 1800);
         if (isset($_SESSION['_last_activity']) && ($now - (int) $_SESSION['_last_activity']) > $timeout) {
@@ -74,6 +79,7 @@ final class Security
         }
         $_SESSION['_last_activity'] = $now;
 
+        // Rigjenerimi periodik i ID-së (kundër session fixation)
         if (!isset($_SESSION['_created'])) {
             $_SESSION['_created'] = $now;
         } elseif ($now - (int) $_SESSION['_created'] > self::REGENERATE_EVERY) {
@@ -103,6 +109,7 @@ final class Security
 
     /* ---------------- CSRF ---------------- */
 
+    /** Tokeni CSRF i sesionit (krijohet herën e parë). */
     public static function csrfToken(): string
     {
         if (empty($_SESSION['_csrf'])) {
@@ -136,6 +143,7 @@ final class Security
         }
     }
 
+    /** A pret thirrësi përgjigje JSON (API ose AJAX)? */
     public static function wantsJson(): bool
     {
         return str_contains((string) ($_SERVER['REQUEST_URI'] ?? ''), '/api/')
@@ -206,6 +214,7 @@ final class Security
     /** Ruan preferencat e kërkimit në cookie të enkriptuar (30 ditë). */
     public static function savePreferences(array $prefs): void
     {
+        // Pa pëlqimin e përdoruesit nuk ruhet asgjë
         if (($_COOKIE['hf_cookie_consent'] ?? '') !== 'all') {
             self::clearPreferences();
             return;
@@ -259,6 +268,7 @@ final class Security
         return is_array($data) ? $data : [];
     }
 
+    /** Fshin cookie-n e preferencave. */
     public static function clearPreferences(): void
     {
         if (!headers_sent()) {

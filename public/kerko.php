@@ -1,12 +1,17 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Kërkimi i mjeshtrave me filtra dhe paginim.
+ * Faqja shfaqet e plotë nga serveri; më pas app.js i rifreskon rezultatet përmes api/kerko.php.
+ */
 require_once dirname(__DIR__) . '/config/bootstrap.php';
 
 $pageTitle = t('Gjej mjeshtër');
 $categories = Craftsmen::categories();
 $cities = array_values(array_unique(array_merge(allCities(), Craftsmen::cities())));
 
+// ?clear=1 fshin preferencat e ruajtura dhe e hap faqen pa filtra
 if (!empty($_GET['clear'])) {
     Security::clearPreferences();
     redirect('kerko.php');
@@ -33,6 +38,7 @@ if (!$hasQuery && $savedPrefs !== []) {
         $usedSavedPrefs = true;
     }
 }
+// Kur ka filtra në URL, kategoria dhe qyteti ruhen për vizitën tjetër (vetëm me pëlqimin e cookie-ve)
 if ($hasQuery) {
     $cookieSlug = '';
     foreach ($categories as $cat) {
@@ -43,14 +49,17 @@ if ($hasQuery) {
     Security::savePreferences(['kategoria' => $cookieSlug, 'qyteti' => $filters['qyteti']]);
 }
 
+// Rezultatet e faqes aktuale
 $result = Craftsmen::search($filters, (int) $filters['page']);
 $favIds = Auth::can('favorite.manage') ? Social::favoriteIds((int) Auth::id()) : [];
 $role = Auth::role();
+// Filtrat jo-boshë pa "page": përdoren te lidhjet e paginimit
 $queryNoPage = array_filter($filters, static fn($v, $k): bool => $k !== 'page' && $v !== '' && $v !== null && $v !== false && $v !== 0, ARRAY_FILTER_USE_BOTH);
 
 include ROOT_PATH . '/includes/header.php';
 ?>
 
+<!-- ============ HEADER ============ -->
 <section class="hf-hero py-4" style="background:#fff;padding-bottom:20px!important">
     <div class="container-xxl">
         <span class="eyebrow"><i class="bi bi-search"></i> <?= e(t('Kërkimi i avancuar')) ?></span>
@@ -59,6 +68,7 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 </section>
 
+<!-- ============ FILTRAT DHE REZULTATET ============ -->
 <div class="container-xxl pt-4 pb-5">
     <?php if ($usedSavedPrefs): ?>
         <div id="prefBanner" class="alert hf-alert hf-alert-info d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -68,6 +78,7 @@ include ROOT_PATH . '/includes/header.php';
     <?php endif; ?>
 
     <div class="row g-4">
+        <!-- Filtrat -->
         <aside class="col-lg-3">
             <form id="searchForm" class="hf-card hf-card-pad hf-filter-card" action="<?= e(url('kerko.php')) ?>" method="get" novalidate>
                 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -144,6 +155,7 @@ include ROOT_PATH . '/includes/header.php';
             </form>
         </aside>
 
+        <!-- Rezultatet (rifreskohen me AJAX) -->
         <section class="col-lg-9">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
                 <div>

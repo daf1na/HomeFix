@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Mjeshtrit (admin): aprovimi, verifikimi, pezullimi dhe fshirja.
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_ADMIN);
@@ -8,6 +11,7 @@ $adminId = (int) Auth::id();
 $pageTitle = t('Mjeshtrit');
 $layout = 'panel';
 
+// Filtrat ruhen edhe pas kthimit nga një veprim
 $status = (string) (filter_input(INPUT_GET, 'statusi', FILTER_UNSAFE_RAW) ?? '');
 if (!in_array($status, ['pritje', 'aprovuar', 'refuzuar'], true)) {
     $status = '';
@@ -16,6 +20,7 @@ $q = mb_substr(trim((string) (filter_input(INPUT_GET, 'q', FILTER_UNSAFE_RAW) ??
 $backQuery = array_filter(['statusi' => $status, 'q' => $q], static fn(string $v): bool => $v !== '');
 $back = 'admin/mjeshtrit.php' . ($backQuery !== [] ? '?' . http_build_query($backQuery) : '');
 
+// Veprimet POST: aprovo, verifiko, llogaria (aktivizo/pezullo), fshi
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $action = (string) ($_POST['action'] ?? '');
     try {
@@ -41,15 +46,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     redirect($back);
 }
 
+// Lista; kartela "në pritje" shfaqet vetëm kur nuk ka filtra
 $counts = Admin::craftsmenCounts();
 $rows = Admin::craftsmenOverview($status, $q);
 $pending = ($status === '' && $q === '') ? array_values(array_filter($rows, static fn(array $r): bool => $r['StatusiAprovimit'] === 'pritje')) : [];
 
+// HTML: etiketa e statusit të aprovimit
 $approvalBadge = static fn(string $s): string => match ($s) {
     'aprovuar' => '<span class="hf-badge hf-badge-done">' . e(t('Aprovuar')) . '</span>',
     'refuzuar' => '<span class="hf-badge hf-badge-rejected">' . e(t('Refuzuar')) . '</span>',
     default    => '<span class="hf-badge hf-badge-pending">' . e(t('Në pritje')) . '</span>',
 };
+// HTML: formular POST me një buton ikonë (me CSRF dhe konfirmim opsional)
 $postForm = static function (string $action, array $fields, string $icon, string $btnClass, string $title, string $confirm = '') use ($back): string {
     $html = '<form method="post" class="d-inline" action="' . e(url($back)) . '">' . Security::csrfField()
         . '<input type="hidden" name="action" value="' . e($action) . '">';
@@ -75,6 +83,7 @@ include ROOT_PATH . '/includes/header.php';
     </form>
 </div>
 
+<!-- Kartelat e statistikave -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-people', (string) array_sum($counts), 'Mjeshtra gjithsej', '') ?></div>
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-hourglass-split', (string) $counts['pritje'], 'Në pritje të aprovimit', 'orange') ?></div>
@@ -82,6 +91,7 @@ include ROOT_PATH . '/includes/header.php';
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-x-octagon', (string) $counts['refuzuar'], 'Të refuzuar', 'red') ?></div>
 </div>
 
+<!-- Skedat sipas statusit -->
 <ul class="nav hf-tabs mb-4">
     <li class="nav-item"><a class="nav-link <?= $status === '' ? 'active' : '' ?>" href="<?= e(url('admin/mjeshtrit.php' . ($q !== '' ? '?q=' . rawurlencode($q) : ''))) ?>"><?= e(t('Të gjithë ({n})', ['n' => array_sum($counts)])) ?></a></li>
     <?php foreach (['pritje' => 'Në pritje', 'aprovuar' => 'Aprovuar', 'refuzuar' => 'Refuzuar'] as $key => $label): ?>
@@ -89,6 +99,7 @@ include ROOT_PATH . '/includes/header.php';
     <?php endforeach; ?>
 </ul>
 
+<!-- Mjeshtrat në pritje të aprovimit -->
 <?php if ($pending !== []): ?>
     <div class="hf-card hf-card-pad mb-4 reveal" style="border-color:#f7d8b1;background:#fffaf3">
         <h3 class="h5 mb-3"><i class="bi bi-hourglass-split" style="color:#c97a2b"></i> <?= e(t('Kërkesa për aprovim ({n})', ['n' => count($pending)])) ?></h3>
@@ -118,6 +129,7 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 <?php endif; ?>
 
+<!-- Tabela e mjeshtrave -->
 <div class="hf-card overflow-hidden reveal">
     <div class="hf-table-wrap">
         <table class="table hf-table align-middle mb-0">

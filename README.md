@@ -4,7 +4,7 @@
 
 > *“Çdo riparim fillon me mjeshtrin e duhur.”*
 
-Ndërtuar me **PHP 8+ (i pastër, pa framework)**, **MySQL / MariaDB**, **PDO**, **HTML5**, **CSS3**, **JavaScript (AJAX / Fetch API)**, **Bootstrap 5** dhe **Chart.js**. E gjithë ndërfaqja është në gjuhën **shqipe**.
+Ndërtuar me **PHP 8+ (i pastër, pa framework)**, **MySQL / MariaDB**, **PDO**, **HTML5**, **CSS3**, **JavaScript (AJAX / Fetch API)**, **Bootstrap 5** dhe **Chart.js**. Ndërfaqja është në gjuhën **shqipe**, me përkthim në **anglisht** (`lang/`).
 
 ---
 
@@ -124,6 +124,7 @@ Mjeshtri `Ilir Dervishi` (`ilir@homefix.al`) është në statusin **në pritje**
 │   ├── admin/, api/, klient/, mjeshter/
 │   ├── assets/                 # css/app.css, js/app.js, images/
 │   └── uploads/                # profiles/, portfolio/ (PHP execution disabled)
+├── index.php                  # Ridrejton te public/ (vetëm për XAMPP)
 ├── router.php                 # Router i sigurt për php -S
 ├── .env.example               # Shembull konfigurimi pa sekrete
 ├── DEPLOY-SILLY-DEVELOPMENT.md # Udhëzuesi i hostimit
@@ -131,13 +132,18 @@ Mjeshtri `Ilir Dervishi` (`ilir@homefix.al`) është në statusin **në pritje**
 ├── config/
 │   ├── config.php             # Konfigurimi qendror (.env + getenv)
 │   └── bootstrap.php          # Inicializimi (require_once, include_once, sesioni, CSRF, gabimet)
-├── core/                      # Database (PDO), Security, Auth, Helpers, Logger, Upload, Menu
+├── core/                      # Database (PDO), Security, Auth, Helpers, Logger, Upload, Menu, Settings, Language
 ├── models/                    # Craftsmen, Bookings, Social, Admin, SmartMatch
 ├── includes/                  # header.php, footer.php, partials.php
-├── database/homefix_db.sql    # Skema MySQL, procedurat, triggerët, të dhënat demo
-├── storage/                   # bookings/ (konfirmime .txt/.json), reports/ (CSV)
+├── lang/                      # en.php (ndërfaqja), en-content.php (të dhënat e DB-së)
+├── database/
+│   ├── homefix_db.sql         # XAMPP: krijon bazën, procedurat, triggerët, të dhënat demo
+│   ├── homefix_silly.sql      # Hosting: e njëjta skemë për një databazë bosh
+│   └── riparo_silly.sql       # Hosting: riparon një databazë ekzistuese pa fshirë të dhëna
+├── storage/                   # bookings/ (konfirmime .txt/.json), reports/ (CSV, PDF), settings.json
 ├── logs/                      # app.log (regjistri i sigurt i ngjarjeve)
-└── scripts/start-php.sh       # Skript nisjeje për PHP 8 + MariaDB
+├── scripts/start-php.sh       # Skript nisjeje për PHP 8 + MariaDB
+└── src/, *.ts, package*.json  # Vetëm urë preview; nuk i duhen aplikacionit PHP
 ```
 
 ## 8. Mbulimi i temave të avancuara PHP & MySQL
@@ -173,9 +179,9 @@ Mjeshtri `Ilir Dervishi` (`ilir@homefix.al`) është në statusin **në pritje**
 
 ## 10. Hostimi, HTTPS dhe siguria në prodhim
 
-1. Ngarkoni skedarët PHP në hosting (cPanel/VPS) dhe drejtoni domain-in te rrënja e projektit.
+1. Ngarkoni skedarët PHP në hosting (cPanel/VPS) dhe drejtoni domain-in te dosja `public/` (pjesa tjetër e projektit mbetet jashtë dosjes publike).
 2. Krijoni një përdorues MySQL të dedikuar me privilegje minimale vetëm për `homefix_db` (mos përdorni `root`).
 3. Vendosni `APP_ENV=production`, `APP_DEBUG=false`, `COOKIE_SAMESITE=Lax` (ose `Strict`) dhe një `APP_KEY` unik si variabla mjedisi (ose `.env` jashtë `public_html`).
 4. Aktivizoni **HTTPS** (Let's Encrypt), çkomentoni ridrejtimin HTTP → HTTPS në `.htaccess` dhe aktivizoni HSTS (`Strict-Transport-Security`). Cookie-t marrin automatikisht flag-un `Secure` mbi HTTPS.
-5. Jepni leje shkrimi vetëm për `uploads/`, `storage/` dhe `logs/` (pa listim dosjesh; `uploads/.htaccess` bllokon ekzekutimin e PHP-së).
+5. Jepni leje shkrimi vetëm për `public/uploads/`, `storage/` dhe `logs/` (pa listim dosjesh; `uploads/.htaccess` bllokon ekzekutimin e PHP-së).
 6. Ndryshoni ose fshini llogaritë demonstrative dhe bëni backup të rregullt (`mysqldump homefix_db > backup.sql`).

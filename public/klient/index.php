@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * HOMEFIX - Përmbledhja e klientit: rezervimet, të preferuarit, mesazhet dhe njoftimet.
+ */
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 Auth::requireRole(Auth::ROLE_CLIENT);
@@ -9,6 +12,7 @@ $user = Auth::user();
 $pageTitle = t('Përmbledhja');
 $layout = 'panel';
 
+// Rezervimet: numrat sipas statusit dhe shuma e punëve të përfunduara
 $bookings = Bookings::forClient($me);
 $counts = Bookings::countByStatus($bookings);
 $active = $counts['Në pritje'] + $counts['Pranuar'] + $counts['Në proces'];
@@ -18,18 +22,21 @@ foreach ($bookings as $b) {
         $spent += (float) $b['Cmimi'];
     }
 }
+// Listat e shkurtra të panelit
 $recent = array_slice($bookings, 0, 5);
 $favorites = array_slice(Social::favorites($me), 0, 3);
 $contacts = array_slice(Social::contacts($me), 0, 4);
 $notifications = Social::notifications($me, 6);
 $unread = Social::unreadMessages($me);
 $favIds = Social::favoriteIds($me);
+// Përshëndetja sipas orës së ditës
 $hour = (int) date('G');
 $greeting = $hour < 12 ? t('Mirëmëngjes') : ($hour < 18 ? t('Mirëdita') : t('Mirëmbrëma'));
 
 include ROOT_PATH . '/includes/header.php';
 ?>
 
+<!-- Përshëndetja -->
 <div class="hf-greet mb-4 reveal">
     <div class="row align-items-center g-3 position-relative" style="z-index:1">
         <div class="col-lg-8">
@@ -44,6 +51,7 @@ include ROOT_PATH . '/includes/header.php';
     </div>
 </div>
 
+<!-- Kartelat e statistikave -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-calendar2-check', (string) count($bookings), 'Rezervime totale', '') ?></div>
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-hourglass-split', (string) $active, 'Rezervime aktive', 'orange') ?></div>
@@ -51,6 +59,7 @@ include ROOT_PATH . '/includes/header.php';
     <div class="col-6 col-xl-3 reveal"><?= statCard('bi-wallet2', money($spent), 'Shuma e shpenzuar', 'navy') ?></div>
 </div>
 
+<!-- Statusi i rezervimeve -->
 <div class="hf-card hf-card-pad mb-4 reveal">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h3 class="h5 mb-0"><?= e(t('Statusi i rezervimeve')) ?></h3>
@@ -72,6 +81,7 @@ include ROOT_PATH . '/includes/header.php';
 </div>
 
 <div class="row g-4">
+    <!-- Rezervimet e fundit dhe të preferuarit -->
     <div class="col-xl-7">
         <div class="hf-card hf-card-pad mb-4 reveal">
             <h3 class="h5 mb-3"><?= e(t('Rezervimet e fundit')) ?></h3>
@@ -112,6 +122,7 @@ include ROOT_PATH . '/includes/header.php';
         </div>
     </div>
 
+    <!-- Mesazhet dhe njoftimet -->
     <div class="col-xl-5">
         <div class="hf-card hf-card-pad mb-4 reveal">
             <div class="d-flex justify-content-between align-items-center mb-2">
