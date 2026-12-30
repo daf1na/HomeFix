@@ -508,6 +508,9 @@
       searchForm.querySelectorAll('input[type="text"], input[type="number"], input:not([type])').forEach((el) => { el.value = ''; });
       searchForm.querySelectorAll('input[type="checkbox"]').forEach((el) => { el.checked = false; });
       searchForm.querySelectorAll('select').forEach((el) => { el.selectedIndex = 0; });
+      // Menutë e qytetit dhe kategorisë rifreskojnë tekstin (pa bubbles, që kërkimi të niset vetëm një herë)
+      searchForm.querySelectorAll('select').forEach((el) => el.dispatchEvent(new Event('change')));
+      syncCategoryPicker();
       runSearch(1, true);
     });
   }
